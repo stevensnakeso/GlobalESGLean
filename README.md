@@ -1,0 +1,48 @@
+# GlobalESGLean
+
+A Lean 4 formalization project for ESG (Environmental, Social, and Governance) guidelines across countries and regions worldwide.
+
+## Scope
+
+This repository aims to encode jurisdiction-specific ESG guidelines as machine-checkable definitions, propositions, and proofs while preserving provenance and versioning:
+
+- **Environmental**: emissions, climate targets, resource use, biodiversity, pollution
+- **Social**: labor, human rights, inclusion, supply-chain due diligence
+- **Governance**: board oversight, controls, disclosure, ethics, risk management
+- **Jurisdictions**: national, regional, and international frameworks
+
+The project is intended as a reusable foundation for comparing requirements, detecting logical relationships, and proving consistency properties. It does not provide legal advice.
+
+## Repository layout
+
+```text
+GlobalESGLean/
+├── GlobalESGLean/        # Lean modules
+├── lakefile.toml         # Lake package definition
+├── lean-toolchain        # Lean version
+└── README.md
+```
+
+## Getting started
+
+Install Lean 4 and Lake (for example with `elan`), then run:
+
+```bash
+lake build
+```
+
+## Modeling principles
+
+1. Keep source text and jurisdiction metadata attached to every formalized rule.
+2. Separate normative requirements from derived lemmas.
+3. Version amendments rather than silently rewriting prior rules.
+4. Record interpretation choices and unresolved ambiguity in issue discussions.
+5. Add tests and proofs for cross-jurisdiction comparisons only when the source semantics justify them.
+
+## Status
+
+Early-stage scaffold. Initial modules define shared ESG dimensions and a minimal guideline representation; jurisdiction-specific modules will be added incrementally.
+
+## License
+
+Apache-2.0 (planned; add the full license text before publishing substantial contributions).
