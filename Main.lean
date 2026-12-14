@@ -1,13 +1,13 @@
 import GlobalESGLean.GRI305Demo
+import GlobalESGLean.IndiaBRSRDemo
 
 open GlobalESGLean
-open GlobalESGLean.GRI305
 
-/-- Console demo: evaluate one compliant and one non-compliant inventory. -/
+/-- Console demo for the Indian SEBI BRSR Core assurance checks. -/
 def main : IO Unit := do
-  IO.println s!"GRI 305 demo, year {compliant2024.period.year}"
-  IO.println s!"compliant2024: {isCompliant compliant2024}"
-  IO.println s!"  total: {compliant2024.disclosedTotalTCO2e} tCO₂e"
-  IO.println s!"  intensity: {intensityTCO2ePerRevenueMillion compliant2024} tCO₂e / revenue-million"
-  IO.println s!"noncompliant2024: {isCompliant noncompliant2024}"
-  IO.println s!"human-audit-items: {humanAuditItems.length}"
+  let compliant := GlobalESGLean.IndiaBRSR.compliant2024
+  let noncompliant := GlobalESGLean.IndiaBRSR.noncompliant2024
+  IO.println s!"India SEBI BRSR Core demo, year {compliant.period.year}"
+  IO.println s!"compliant2024: {GlobalESGLean.IndiaBRSR.isCompliant compliant}"
+  IO.println s!"noncompliant2024: {GlobalESGLean.IndiaBRSR.isCompliant noncompliant}"
+  IO.println s!"human-audit-items: {GlobalESGLean.IndiaBRSR.humanAuditItems.length}"
