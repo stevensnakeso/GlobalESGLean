@@ -1,5 +1,10 @@
-[package]
-name = "global-esg-lean"
+name = "global_esg_lean"
 version = "0.1.0"
+defaultTargets = ["global_esg_lean"]
 
-[dependencies]
+[[lean_lib]]
+name = "GlobalESGLean"
+
+[[lean_exe]]
+name = "global_esg_lean"
+root = "Main"

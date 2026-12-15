@@ -16,8 +16,8 @@ This directory stores a **curated seed corpus** of primary-source ESG regulation
 - European Union: URL registry entry for ESRS Delegated Regulation; EUR-Lex blocks automated mirroring in this environment.
 - United States: URL registry entry for SEC climate disclosure final rule; SEC blocks automated mirroring in this environment.
 - Hong Kong: HKEX ESG Code / ISSB implementation guide.
-- India: SEBI BRSR Core FAQ.
-- China: Ministry of Finance application guide for the basic sustainability disclosure standard.
+- India: SEBI BRSR Core FAQ, 2021 BRSR format and memorandum, 2023 BRSR Core circular, and 2024 expert committee recommendations.
+- Global: GRI 305 (Chinese translation), GHG Protocol Corporate Standard, and GRI 1 Foundation 2021.- China: Ministry of Finance application guide for the basic sustainability disclosure standard.
 - Singapore: MAS sustainability disclosure page.
 - Brazil: CVM Resolution 244/2026 URL registry entry; local mirroring may be added after access permits.
 - Japan: Ministry of the Environment green-finance guideline URL registry entry; local mirroring may be added after access permits.
