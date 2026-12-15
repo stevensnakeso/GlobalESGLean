@@ -1,0 +1,45 @@
+document_id,version_or_period,valid_or_effective_from,valid_or_effective_to,issuer,official_source_url,local_file,status,notes
+IFRS-S1-2023,2023,2023-06-26,,ISSB/IFRS Foundation,https://www.ifrs.org/issued-standards/ifrs-sustainability-standards-navigator/,,official-live-link-only,English PDF access requires IFRS navigator/download session; exact 2023 standard page retained
+IFRS-S2-2023,2023,2023-06-26,,ISSB/IFRS Foundation,https://www.ifrs.org/issued-standards/ifrs-sustainability-standards-navigator/,,official-live-link-only,English PDF access requires IFRS navigator/download session; exact 2023 standard page retained
+ISSB-Adoption-Status-2023,2023,2023-06-26,,ISSB/IFRS Foundation,https://www.ifrs.org/sustainability/,,official-live-link-only,Jurisdictional adoption report is dynamic IFRS webpage
+SASB-IFRS-Integration-Announcement,2022,2022-08-01,,ISSB/IFRS Foundation,https://www.ifrs.org/news-and-events/news/2022/08/issb-completes-consolidation-of-value-reporting-foundation/,,official-live-link-only,Announcement page
+SASB-Industry-Standards-History,2018-2023,2018-01-01,2023-06-30,SASB/ISSB,https://sasb.ifrs.org/standards/download/,,official-live-link-only,Standards catalogue is live/dynamic
+TCFD-Final-Recommendations,2017,2017-06-29,2023-06-26,TCFD,https://assets.bbhub.io/company/sites/60/2021/10/FINAL-2017-TCFD-Report.pdf,global/TCFD/history/TCFD_Final_Recommendations_2017.pdf,downloaded,sha256=6db0ec10622978b3fdbbde0623a55a1b016067cf5d8c3ec6f0a8cd6e36abfeeb
+TCFD-Status-Report-2021,2021,2021-10-14,,TCFD/FSB,https://assets.bbhub.io/company/sites/60/2021/07/2021-TCFD-Status_Report.pdf,global/TCFD/history/TCFD_Status_Report_2021.pdf,downloaded,sha256=431ba4b72b10ab58f974ac98b2d7aa82714c69f0c13b065dc61a35d5093a7748
+TCFD-Status-Report-2022,2022,2022-10-13,,TCFD/FSB,https://assets.bbhub.io/company/sites/60/2022/10/2022-TCFD-Status-Report.pdf,global/TCFD/history/TCFD_Status_Report_2022.pdf,downloaded,sha256=eb8d6c9fbd627665fed35458c461f687150904d9f20f8f58bff8b671ddc244fb
+TCFD-Status-Report-2023,2023,2023-10-12,,TCFD/FSB,https://www.fsb.org/wp-content/uploads/P121023-1.pdf,global/TCFD/history/TCFD_Status_Report_2023.pdf,downloaded,sha256=8eba0791937411dfec26a422806d124f8123e76721731552339e381a80cc7dc8
+TCFD-Transfer-Announcement-2023,2023,2023-06-26,,FSB/ISSB,https://www.fsb.org/2023/07/fsb-to-phased-out-tcfd/,,official-live-link-only,FSB transfer and TCFD disbandment notice
+TCFD-Scenario-Analysis-Guidance,2017,2017-06-29,,TCFD,https://assets.bbhub.io/company/sites/60/2020/09/2020-TCFD_Guidance-Scenario-Analysis-Full.pdf,,official-live-link-only,Official scenario analysis guidance link
+CDSB-Framework-2019,2019,2019-04-01,2022-01-31,CDSB,https://www.cdsb.net/sites/default/files/cdsb_framework_2019_v1.2.pdf,,official-live-link-only,Framework historical PDF link
+CDSB-ISSB-Merger-2022,2022,2022-01-31,,CDSB/ISSB,https://www.cdsb.net/news/2022/issb-consolidation,,official-live-link-only,CDSB consolidation announcement page
+TNFD-Recommendations-v1,2023,2023-09-18,,TNFD,https://tnfd.global/wp-content/uploads/2023/08/自然相关财务露工作组的建.pdf?v=1725286582,global/TNFD/history/TNFD_Recommendations_v1_2023.pdf,downloaded,sha256=669ad368f8429c11652c917b47624d148d541a89b2dc9836654b77b97e883089; Chinese official mirror PDF
+TNFD-LEAP-Guidance-v2,2023,2023-09-18,,TNFD,https://tnfd.global/wp-content/uploads/2023/08/TNFD-LEAP-Guidance-v2.0_WEB.pdf?v=1791832175,global/TNFD/history/TNFD_LEAP_Guidance_v2_2023.pdf,downloaded,sha256=19097f8ce67163019a88795118a5b5e37e3e87697f5830fe1037d42e46335ca5
+TNFD-Beta-Materials,2022-2023,2022-03-15,2023-09-18,TNFD,https://tnfd.global/publications/,,official-live-link-only,Beta release archive on official publications page
+GHG-Corporate-Standard,2004,2004-03-01,,GHG Protocol,https://ghgprotocol.org/corporate-standard,global/ghg_protocol/GHG_Protocol_Corporate_Standard.pdf,downloaded,sha256=cfcda4dd20a0b0936b30e5e5c7c635c26efdfa770d29c1004f549bf082c0fe3c
+GHG-Scope3-Standard,2011,2011-10-01,,GHG Protocol,https://ghgprotocol.org/scope-3-calculation-guidance-2,global/GHG_Protocol/GHG_Protocol_Scope_3_Standard.pdf,downloaded,sha256=c748e35216aedd90fff3dc580b233f37cbaf9e6cefd211c88e92965bded54b91
+GHG-Scope2-Guidance,2015,2015-01-01,,GHG Protocol,https://ghgprotocol.org/scope-2-guidance,global/GHG_Protocol/GHG_Protocol_Scope_2_Guidance.pdf,downloaded,sha256=3fd61d3eeaf31b0b4c03da2be0c72f821364165a5f38228b78b4856f6e877b2f
+GHG-Scope2-Revision,2024,2024-01-01,,GHG Protocol,https://ghgprotocol.org/scope-2-revision,global/GHG_Protocol/history/GHG_Protocol_Scope_2_Revision_Guide_2024.pdf,downloaded,sha256=75a2ecc28ce2099cbcf102622137bc6caecdb0a9803601ad3d61bae89106e136
+GHG-Product-Standard,2011,2011-01-01,,GHG Protocol,https://ghgprotocol.org/product-standard,,official-live-link-only,Official product standard page
+GHG-Value-Chain-Guidance,2014,2014-01-01,,GHG Protocol,https://ghgprotocol.org/value-chain-calculation-guidance-2,,official-live-link-only,Official value chain guidance page
+ICMA-GBP-2014,2014,2014-06-01,,ICMA,https://www.icmagroup.org/sustainable-finance/,,official-live-link-only,Historical principles archive
+ICMA-GBP-2017,2017,2017-06-01,,ICMA,https://www.icmagroup.org/sustainable-finance/,,official-live-link-only,Historical principles archive
+ICMA-GBP-2021,2021,2021-06-10,,ICMA,https://www.icmagroup.org/assets/documents/Sustainable-finance/2021-updates/Green-Bond-Principles-June-2021-140621.pdf,,official-live-link-only,PDF URL returned access challenge during download
+ICMA-SLBP-2017,2017,2017-06-01,,ICMA,https://www.icmagroup.org/sustainable-finance/,,official-live-link-only,Archive page
+ICMA-SLBP-2020,2020,2020-06-01,,ICMA,https://www.icmagroup.org/sustainable-finance/,,official-live-link-only,Archive page
+ICMA-SLBP-2023,2023,2023-06-01,,ICMA,https://www.icmagroup.org/sustainable-finance/,,official-live-link-only,Archive page
+ICMA-SLLP,2020,2020-06-01,,ICMA,https://www.icmagroup.org/sustainable-finance/,,official-live-link-only,Archive page
+ICMA-GSS-2023,2023,2023-06-01,,ICMA,https://www.icmagroup.org/sustainable-finance/,,official-live-link-only,GSS+ resources page
+PCAF-Global-Standard-2022,2022,2022-12-01,,PCAF,https://carbonaccountingfinancials.com/standard,global/PCAF/PCAF_Global_GHG_Accounting_Standard_2022.pdf,download-failed,Official host returned HTTP 403/access challenge; no PDF saved
+PCAF-Handbook-History,2020-2023,2020-01-01,2023-12-31,PCAF,https://carbonaccountingfinancials.com/publications,,official-live-link-only,Publication archive
+SBTi-Net-Zero-Standard-v1,2021,2021-10-28,,SBTi,https://sciencebasedtargets.org/resources/files/Net-Zero-Standard.pdf,,download-failed,Official host returned HTTP 403/access challenge; no PDF saved
+SBTi-Net-Zero-Updates,2022-2024,2022-01-01,2024-12-31,SBTi,https://sciencebasedtargets.org/net-zero,,official-live-link-only,Updates page
+SBTi-FLAG-Guidance,2022,2022-09-01,,SBTi,https://sciencebasedtargets.org/resources/files/SBTiFLAGGuidance.pdf,,official-live-link-only,Official FLAG guidance page/PDF requires browser access
+NGFS-Phase-I,2020,2020-06-01,,NGFS,https://www.ngfs.net/en/ngfs-climate-scenarios-central-banks-and-supervisors,,official-live-link-only,Phase I report page
+NGFS-Phase-II,2021,2021-06-01,,NGFS,https://www.ngfs.net/en/ngfs-climate-scenarios-central-banks-and-supervisors,,official-live-link-only,Phase II report page
+NGFS-Phase-III,2022,2022-09-01,,NGFS,https://www.ngfs.net/en/ngfs-climate-scenarios-central-banks-and-supervisors,,official-live-link-only,Phase III report page
+NGFS-Phase-IV,2023,2023-11-07,,NGFS,https://www.ngfs.net/en/ngfs-climate-scenarios-central-banks-and-supervisors,,official-live-link-only,Phase IV report page
+GRI-1-Foundation-2021,2021,2021-01-01,,GRI,https://www.globalreporting.org/standards/standards-development/,global/grI/GRI_1_Foundation_2021.pdf,downloaded,sha256=01d09cacf7cb7cb0891384ace8602660ec3b2cf4fe62973e6e3add4f866b693e
+GRI-305-Emissions-2016-en,2016,2016-07-01,,GRI,https://www.globalreporting.org/standards/,global/GRI/history/GRI_305_Emissions_2016_en.pdf,downloaded,sha256=fd6c10b99940e4ab96ba810658cebf182e7c0389af71f7444fa9ecf2038c3a1c
+GRI-305-Emissions-2016-zh,2016,2016-07-01,,GRI,https://www.globalreporting.org/standards/,global/GRI_305_Emissions_2016_zh.pdf,downloaded,existing file; sha256 not recomputed
+GRI-102-Climate-Change-2025,2025,2025-01-01,,GRI/GSSB,https://www.globalreporting.org/standards/standards-development/,global/GRI/history/GRI_102_Climate_Change_2025_GSSB_Approved.pdf,downloaded,sha256=dc1208cef0746225007ccd2b41c37de2f74af1e133ed95dd5cedc9ec7ec6d015
+GRI-Industry-Series,2022-2025,2022-01-01,,GRI/GSSB,https://www.globalreporting.org/standards/sector-program/,,official-live-link-only,Industry standards catalogue

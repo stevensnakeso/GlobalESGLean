@@ -4,14 +4,22 @@ This is a **versioned, best-effort archive of the documents currently indexed in
 
 ## Archive contents
 
-- `versions.csv` — available editions, applicability/effective periods, source URLs and retrieval status.
+- `versions.csv` — available editions, applicability/effective periods, source URLs and retrieval status. Master ledger; `local_file` paths are relative to the repository root.
 - `SHA256SUMS.txt` — checksums for locally mirrored source documents.
+- `MANUAL_COLLECTION_CHECKLIST.md` — consolidated manual-retrieval checklist generated from `versions.csv`: documents that failed automated mirroring (A), documents not found and needing investigation (B), live-link-only references (C), and seed entries with incomplete history coverage (D).
+- `_fragments/` — per-region collection outputs (CSV ledgers) kept for provenance of how the master ledger was assembled.
+- `_reports/` — per-region collection reports: frameworks found per jurisdiction, downloaded files with SHA256, and per-jurisdiction manual-collection notes.
 - `asia-pacific/Hong_Kong/` — Hong Kong rule materials and guidance.
 - `asia-pacific/Hong_Kong/history/` — older HKEX ESG review papers and captured Appendix C2 snapshot.
 - `asia-pacific/India/history/` — SEBI BRSR Core industry standards and version-specific materials.
-- `eu/history/` — reserved for EUR-Lex consolidated editions and amendments; direct fetches were blocked in this environment.
+- `africa/` — South Africa, Kenya, Mauritius and other African jurisdiction materials (2026-12-15 pass).
+- `middle-east/` — UAE (DFM, ADX) and other Middle East materials (2026-12-15 pass).
+- `north-america/`, `latin-america/` — reserved for US federal/state and Latin American materials; mostly ledger-only pending manual retrieval.
+- `eu/` — reserved for EUR-Lex consolidated editions and amendments; direct fetches were blocked in this environment.
 - `global/GRI/history/` — superseded GRI 305 and approved GRI 102 climate standard material.
 - `global/GHG_Protocol/history/` — revision-process documents.
+- `global/TCFD/history/` — TCFD final recommendations (2017) and status reports (2021-2023).
+- `global/TNFD/history/` — TNFD Recommendations v1 (2023) and LEAP guidance v2.
 
 ## Version coverage captured in this pass
 
@@ -21,6 +29,14 @@ This is a **versioned, best-effort archive of the documents currently indexed in
 - **GRI:** downloaded GRI 305: Emissions 2016 English and Chinese versions plus the GSSB-approved GRI 102: Climate Change 2025 text and an earlier approval-stage draft. GRI 102 takes effect on 2027-01-01; GRI 305 disclosures 305-1 through 305-5 are superseded then.
 - **GHG Protocol:** Corporate Standard, Scope 3 Standard, Scope 2 Guidance and the 2024 Scope 2 revision framework are included. The revision framework is not itself a new standard.
 - **Other jurisdictions:** the seed registry has official links for US/California, UK, Australia, Canada, China, Japan, Singapore, Brazil and South Africa. Historical-version completeness is not established for those sources; see their rows in `versions.csv`.
+
+## Global expansion pass (2026-12-15)
+
+A parallel collection pass extended the ledger from 66 to 220 rows covering ~40 jurisdictions plus the major global standards bodies, and added 11 newly mirrored documents (plus refreshed ledger/metadata checksums):
+
+- **Mirrored (new):** South Africa Green Finance Taxonomy train-the-trainer (2022), Kenya NSE ESG Disclosures Guidance (2021), Mauritius corporate & green bonds guideline (2021), DFM ESG reporting guide (2025), ADX ESG disclosure guidance (2025), TCFD final recommendations (2017) and status reports (2021/2022/2023), TNFD Recommendations v1 (2023) and LEAP guidance v2.
+- **Ledger-only:** ~110 live-link references and ~38 documented retrieval failures (EUR-Lex HTTP 202, SEC anti-bot, HKEX TLS chain, JP-MOE 403, etc.), each with the official URL and the reason. See [`MANUAL_COLLECTION_CHECKLIST.md`](MANUAL_COLLECTION_CHECKLIST.md).
+- Per-region working papers are preserved under `_reports/` and `_fragments/`.
 
 ## Retrieval limitations and integrity
 

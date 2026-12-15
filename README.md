@@ -17,7 +17,17 @@ The project is intended as a reusable foundation for comparing requirements, det
 
 ```text
 GlobalESGLean/
-├── GlobalESGLean/        # Lean modules
+├── GlobalESGLean/        # Lean modules (shared types, GRI 305 demo, India BRSR demos)
+├── Main.lean             # console demo executable entry point
+├── docs/                 # demo write-ups
+├── official_sources/     # versioned official ESG source archive
+│   ├── versions.csv      # master per-edition ledger
+│   ├── registry.csv      # seed registry of official sources
+│   ├── SHA256SUMS.txt    # checksums of mirrored documents
+│   ├── MANUAL_COLLECTION_CHECKLIST.md  # manual-retrieval checklist
+│   ├── _fragments/       # per-region collection CSV working papers
+│   ├── _reports/         # per-region collection reports
+│   └── <region>/<Jurisdiction>/  # mirrored documents (+ history/ for older editions)
 ├── lakefile.toml         # Lake package definition
 ├── lean-toolchain        # Lean version
 └── README.md

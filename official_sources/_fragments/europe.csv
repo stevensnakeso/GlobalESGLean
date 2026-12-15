@@ -1,0 +1,33 @@
+document_id,version_or_period,valid_or_effective_from,valid_or_effective_to,issuer,official_source_url,local_file,status,notes
+NFRD,2014/95/EU,2014-12-05,,European Parliament and Council,https://eur-lex.europa.eu/eli/dir/2014/95/oj,,download-failed,EUR-Lex PDF returned empty after curl attempts
+CSRD,2022/2464,2023-01-05,,European Parliament and Council,https://eur-lex.europa.eu/eli/dir/2022/2464/oj,,download-failed,EUR-Lex PDF returned empty
+ESRS,EU 2023/2772,2024-01-01,,European Commission,https://eur-lex.europa.eu/eli/reg_del/2023/2772/oj,,download-failed,EUR-Lex PDF returned empty
+ESRS-amendment,EU 2025/1416,2025-07-30,,European Commission,https://eur-lex.europa.eu/eli/reg_del/2025/1416/oj,,download-failed,EUR-Lex PDF returned empty
+EU-Taxonomy,EU 2020/852,2020-07-12,,European Parliament and Council,https://eur-lex.europa.eu/eli/reg/2020/852/oj,,download-failed,EUR-Lex PDF returned empty
+Climate-Delegated,EU 2021/2139,2022-01-01,,European Commission,https://eur-lex.europa.eu/eli/reg_del/2021/2139/oj,,download-failed,EUR-Lex PDF returned empty
+Complementary-Delegated,EU 2023/2485,2024-01-01,,European Commission,https://eur-lex.europa.eu/eli/reg_del/2023/2485/oj,,download-failed,EUR-Lex PDF returned empty
+Taxonomy-Disclosure,EU 2021/2178,2022-01-01,,European Commission,https://eur-lex.europa.eu/eli/reg_del/2021/2178/oj,,download-failed,EUR-Lex PDF returned empty
+SFDR,EU 2019/2088,2021-03-10,,European Parliament and Council,https://eur-lex.europa.eu/eli/reg/2019/2088/oj,,download-failed,EUR-Lex PDF returned empty
+UK-FCA-SDR,2023 policy statement,2023-11-28,,FCA,https://www.fca.org.uk/publications/policy-statements/ps23-16,,official-live-link-only,Dynamic FCA page
+UK-SRS,2025 UK Sustainability Reporting Standards,2025-06-26,,UK Department for Business and Trade,https://www.gov.uk/government/publications/uk-sustainability-reporting-standards,,official-live-link-only,Consultation/dynamic
+UK-Taxonomy,framework, , ,UK Government,https://www.gov.uk/government/consultations/green-taxonomy,,not-found,No final statutory taxonomy located
+Switzerland-SECO-climate,2013-2024,,,SECO,https://www.seco.admin.ch/seco/en/home/Standortfoerderung/KMU-Politik/Nachhaltigkeit.html,,official-live-link-only,Guidance page
+Switzerland-SIX-ESG,2021,,,SIX Swiss Exchange,https://www.six-group.com/en/products-services/the-swiss-stock-exchange/market-data/indices/esg.html,,official-live-link-only,Dynamic exchange page
+Swiss-Taxonomy,2024,,,Swiss Federal Council,https://www.sif.admin.ch/sif/en/home/finanzmarktpolitik/sustainable-finance.html,,official-live-link-only,Framework page
+Norway-climate-disclosure,2013-2022,,,Finanstilsynet,https://www.finanstilsynet.no/en/supervision/sustainability/,,official-live-link-only,Historical circulars linked dynamically
+France-Transition-law,2015,,,French Parliament,https://www.legifrance.gouv.fr/loda/id/JORFTEXT000031044385,,official-live-link-only,Legifrance
+France-AGEC,2020,,,French Parliament,https://www.legifrance.gouv.fr/loda/id/JORFTEXT000041553759,,official-live-link-only,Legifrance
+Germany-FCSG,2021,,,German Bundestag,https://www.bundestag.de/dokumente/textarchiv/2021/kw25-de-lieferkettengesetz-846662,,official-live-link-only,Official page
+Netherlands-ESG,framework,,,Dutch Government,https://www.government.nl/topics/sustainable-finance,,not-found,No standalone national framework beyond EU
+Sweden-ESG,framework,,,Swedish Government,https://www.government.se/government-policy/financial-market-policy/,,not-found,No standalone national framework found
+Spain-ESG,framework,,,Spanish Government,https://www.cnmv.es/portal/Finanzas-Sostenibles,,official-live-link-only,CNMV dynamic portal
+Italy-ESG,framework,,,Italian Ministry Economy,https://www.dt.mef.gov.it/en/attivita_istituzionali/finanza_sostenibile/,,official-live-link-only,Dynamic portal
+Denmark-ESG,framework,,,Danish FSA,https://www.finanstilsynet.dk/Regler-og-praksis/baeredygtig-finansiering,,official-live-link-only,Dynamic portal
+Finland-ESG,framework,,,Finnish Government,https://valtioneuvosto.fi/en/information-on-sustainable-development,,not-found,No standalone national ESG reporting framework located
+Ireland-ESG,framework,,,Irish Government,https://www.gov.ie/en/campaigns/1f4d5-sustainable-finance/,,official-live-link-only,Dynamic campaign
+Poland-ESG,framework,,,Polish Ministry Finance,https://www.gov.pl/web/finanse/zrownowazone-finansowanie,,official-live-link-only,Dynamic portal
+Portugal-ESG,framework,,,Portuguese CMVM,https://www.cmvm.pt/en/areas/sustainable-finance,,official-live-link-only,Dynamic portal
+Belgium-ESG,framework,,,Belgian FSMA,https://www.fsma.be/en/sustainable-finance,,official-live-link-only,Dynamic portal
+Turkey-ESG,framework,,,KGK Turkey,https://www.kgk.gov.tr/Portalv2Eng/,,official-live-link-only,Official standards portal
+Russia-ESG,framework,,,Bank of Russia,https://cbr.ru/eng/,,not-found,No accessible current official ESG framework download
+Ukraine-ESG,framework,,,NSSMC Ukraine,https://www.nssmc.gov.ua/en/,,not-found,No standalone framework located

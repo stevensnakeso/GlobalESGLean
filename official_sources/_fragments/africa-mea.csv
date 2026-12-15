@@ -1,0 +1,24 @@
+document_id,version_or_period,valid_or_effective_from,valid_or_effective_to,issuer,official_source_url,local_file,status,notes
+ZA-JSE-SDG-2022,June 2022,2022,,Johannesburg Stock Exchange,https://www.jse.co.za/sites/default/files/media/documents/JSE%20Sustainability%20Disclosure%20Guidance_1.pdf,,download-failed,JSE server returned HTML/anti-bot; official link retained
+ZA-GFT-2022,1st edition 2022,2022,,South African National Treasury/SFI,https://sustainablefinanceinitiative.org.za/wp-content/uploads/2022/11/Train-the-Trainer.pdf,africa/South-Africa/South_Africa_Green_Finance_Taxonomy_TrainTrainer_2022_en.pdf,downloaded,sha256 ac65771db0b9702284d519b301421fa013787ba9ad563ac02e658ed7f7e10914
+ZA-Companies-Act-s51,Companies Act 2008 s51,2008,,Republic of South Africa,https://www.gov.za/documents/companies-act,,official-live-link-only,Act text and historical amendments; inspect s51 manually
+NG-NSE-SDG-2018,2018,2018,,Nigerian Stock Exchange/SEC,http://www.nse.com.ng/Listings-site/corporate-disclosure-site/Documents/Circular%20on%20Sustainability%20Disclosure%20Guidelines.pdf,,download-failed,HTTP endpoint returned HTML error; official URL
+NG-NGX-ESG,latest,2023,,NGX,https://ngxgroup.com/exchange/regulation/,,official-live-link-only,dynamic regulation portal
+KE-NSE-ESG-2021,November 2021,2021,,Nairobi Securities Exchange,https://sseinitiative.org/sites/sseinitiative/files/documents/nse-esg-disclosures-guidance.pdf,africa/Kenya/NSE_ESG_Disclosures_Guidance_2021_en.pdf,downloaded,sha256 4301feb5ec898382179cf53e3495e45aa173852461e9aea52bdb08d7a33ef978
+MU-Green-Bonds-2021,2021,2021,,Financial Services Commission Mauritius,https://www.fscmauritius.org/media/110088/guideline-on-corporate-and-green-bonds.pdf,africa/Mauritius/Guideline_Corporate_and_Green_Bonds_2021_en.pdf,downloaded,sha256 b10d4a7cce82386ab8ce328cfb4e329f9b14f7fd2c467edc1538332061610bee
+EG-FRA-ESG,latest,2021,,Financial Regulatory Authority Egypt,https://fra.gov.eg/,,official-live-link-only,portal requires manual navigation
+MA-CMAS-ESG,latest,,,Moroccan Capital Market Authority,https://www.ammc.ma/,,official-live-link-only,official portal; ESG circulars dynamic
+TN-CMF-ESG,latest,,,Conseil du Marché Financier Tunisia,https://www.cmf.tn/,,official-live-link-only,official portal; sustainability guidance to verify
+GH-GSE-ESG,latest,,,Ghana Stock Exchange,https://gse.com.gh/,,official-live-link-only,official portal; ESG guidance search required
+CI-BRVM-ESG,latest,,,BRVM,https://www.brvm.org/,,official-live-link-only,regional exchange portal
+SN-BVMT-ESG,latest,,,Bourse Régionale des Valeurs Mobilières,https://www.brvm.org/,,official-live-link-only,Senegal issuers covered by BRVM
+AE-DFM-ESG-2025,2025,2025,,Dubai Financial Market,http://assets.dfm.ae/docs/default-source/dfm-documents/dfm-guide-to-esg-reporting-2025.pdf?sfvrsn=d0b98b81_4,middle-east/UAE/DFM_ESG_Reporting_Guide_2025_en.pdf,downloaded,sha256 3a0aa8cb2198a486cd464ab788c409aa23b914a8e657854cd9bce05b464e0fd4
+AE-ADX-ESG-2025,June 2025,2025,,Abu Dhabi Securities Exchange,https://www.adx.ae/-/media/adx/related-documents/sustainability/esg-disclosure-guidance-for-listed-companies-eng.pdf,middle-east/UAE/ADX_ESG_Disclosure_Guidance_2025_en.pdf,downloaded,sha256 689db635c0a53c128e09322a2b9fe356c5acaeff2889df0311abbb76b9d26213
+AE-SCA-ESG-2021,2021 and updates,2021,,UAE Securities and Commodities Authority,https://www.sca.gov.ae/,,official-live-link-only,corporate governance/integrated reporting rules; manual Arabic/English retrieval
+SA-CMA-ESG,latest,2021,,Capital Market Authority Saudi Arabia,https://cma.org.sa/RulesRegulations/Regulations/Pages/default.aspx,,official-live-link-only,ESG disclosure and sustainable debt rules portal
+SA-SRB-Taxonomy,consultation/latest,2024,,Saudi Responsible Business/SRB,https://www.srb.gov.sa/,,official-live-link-only,taxonomy materials may require portal search
+QA-QSE-ESG,latest,,,Qatar Stock Exchange,https://www.qe.com.qa/,,official-live-link-only,ESG guidance portal
+BH-BHB-ESG,latest,,,Bahrain Bourse,https://bahrainbourse.com/,,official-live-link-only,ESG reporting guide portal
+KW-BK-ESG,latest,,,Boursa Kuwait,https://www.boursakuwait.com.kw/,,official-live-link-only,sustainability disclosure circulars portal
+OM-MS-ESG,latest,,,Muscat Stock Exchange,https://www.msx.om/,,official-live-link-only,ESG disclosure circulars portal
+IL-TASE-ESG-2023,2023 onward,2023,,Tel Aviv Stock Exchange,https://www.tase.co.il/en/market_data/rules_and_regulations,,official-live-link-only,rules portal; ESG amendments from 2023

@@ -1,0 +1,31 @@
+document_id,version_or_period,valid_or_effective_from,valid_or_effective_to,issuer,official_source_url,local_file,status,notes
+US_SEC_Climate_Rule,2024,2024-03-06,,SEC,https://www.sec.gov/files/rules/final/2024/33-11275.pdf,north-america/US-Federal/SEC_Climate_Rule_2024_en.pdf,downloaded,Final rule; stayed pending litigation
+US_SEC_Human_Capital,2020,2020-11-09,,SEC,https://www.sec.gov/files/rules/final/2020/33-10825.pdf,north-america/US-Federal/SEC_Human_Capital_2020_en.pdf,downloaded,Modernization of Regulation S-K
+US_SEC_Cybersecurity,2023,2023-12-15,,SEC,https://www.sec.gov/files/rules/final/2023/33-11216.pdf,north-america/US-Federal/SEC_Cybersecurity_2023_en.pdf,downloaded,Incident and risk management disclosures
+US_SEC_Climate_Rule,2024,2024-03-06,,SEC,https://www.sec.gov/files/rules/final/2024/33-11275.pdf,,download-failed,SEC returned anti-bot HTML (HTTP 403)
+US_SEC_Human_Capital,2020,2020-11-09,,SEC,https://www.sec.gov/files/rules/final/2020/33-10825.pdf,,download-failed,SEC returned anti-bot HTML (HTTP 403)
+US_SEC_Cybersecurity,2023,2023-12-15,,SEC,https://www.sec.gov/files/rules/final/2023/33-11216.pdf,,download-failed,SEC returned anti-bot HTML (HTTP 403)
+US_CA_SB253,2023,2023-01-01,,California Legislature,https://leginfo.legislature.ca.gov/faces/billTextClient.xhtml?bill_id=202320240SB253,,official-live-link-only,Statutory HTML
+US_CA_SB261,2023,2026-01-01,,California Legislature,https://leginfo.legislature.ca.gov/faces/billTextClient.xhtml?bill_id=202320240SB261,,official-live-link-only,Climate-related financial risk disclosure
+US_CA_CARB_SB253,2024,,,CARB,https://ww2.arb.ca.gov/our-work/programs/climate-corporate-data-accountability-act,,official-live-link-only,Implementation page dynamic
+US_CA_CAL_ESG_Taxonomy,current,,,California,https://www.treasurer.ca.gov/greenbonds,,official-live-link-only,No single codified taxonomy PDF located
+US_NY_LL95,2019,,,NYC,https://www.nyc.gov/site/capitalplanning/ll97/ll95.page,,official-live-link-only,NYC Local Law 95 energy grades
+US_WA_ESG,2024,,,Washington Legislature,https://app.leg.wa.gov/billsummary?BillNumber=1181&Year=2023,,official-live-link-only,Climate disclosure related legislation
+US_OR_ESG,2023,,,Oregon Legislature,https://olis.oregonlegislature.gov/liz/2023R1/Measures/Overview/SB%20543,,not-found,No standalone ESG reporting law verified
+US_IL_ESG,2021,,,Illinois Legislature,https://www.ilga.gov/legislation/BillStatus.asp?DocNum=3910&GAID=16&DocTypeID=HB&SessionID=110,,official-live-link-only,Climate and Equitable Jobs Act provisions
+US_NJ_ESG,2023,,,New Jersey Legislature,https://legiscan.com/NJ/bill/S2814/2022,,not-found,No standalone ESG framework verified
+CA_CSA_NI51_522,2019,,,Canadian Securities Administrators,https://www.osc.ca/en/securities-law/instruments-rules-policies/5/51-522-disclosure-climate-related-risks,,official-live-link-only,CSA notice 51-522
+CA_OSFI_B15,2023,,,OSFI,https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/climate-risk-management,,official-live-link-only,B-15 guideline and 2024 update on page
+CA_FED_NET_ZERO_ACT,2016,,,Parliament of Canada,https://laws-lois.justice.gc.ca/eng/acts/C-19.3/,,official-live-link-only,Canadian Net-Zero Emissions Accountability Act
+CA_SUSTAINABLE_FINANCE,2023,,,Government of Canada,https://www.canada.ca/en/department-finance/programs/financial-sector-policy/sustainable-finance.html,,official-live-link-only,Taxonomy roadmap/green taxonomy
+BR_CVM_193,2023,2024-01-01,,CVM,https://conteudo.cvm.gov.br/legislacao/resolucoes/resolucao193.html,,official-live-link-only,IFRS S1/S2 adoption
+BR_CVM_244,2026,,,CVM,https://conteudo.cvm.gov.br/legislacao/resolucoes.html,,not-found,Future 244/2026 not yet verifiable
+BR_B3_ESG,current,,,B3,https://www.b3.com.br/en_us/products-and-services/solutions-for-issuers/esg/,,official-live-link-only,B3 ESG guidance
+BR_GREEN_TAXONOMY,2023,,,Ministry of Finance Brazil,https://www.gov.br/fazenda/pt-br/assuntos/sustentabilidade/taxonomia-sustentavel-brasileira,,official-live-link-only,Taxonomia Sustentável Brasileira
+MX_ESG,current,,,CNBV,https://www.gob.mx/cnbv/acciones-y-programas/finanzas-sustentables,,official-live-link-only,Regulatory sustainable finance page
+CL_CMF_461,2021,2022-01-01,,CMF Chile,https://www.cmfchile.cl/portal/principal/613/w3-article-49823.html,,official-live-link-only,NCG 461 sustainability disclosures
+CO_ESG,current,,,Superintendencia Financiera de Colombia,https://www.superfinanciera.gov.co/publicaciones/10111503/finanzas-verdes-y-cambio-climatico/,,official-live-link-only,Green finance framework
+AR_ESG,current,,,CNV Argentina,https://www.argentina.gob.ar/cnv/finanzas-sostenibles,,official-live-link-only,Sustainable finance regulations
+PE_ESG,current,,,SMV Peru,https://www.smv.gob.pe/Frm_SIL_Detalle.aspx?CNORMA=RSMV0000200000001,,official-live-link-only,Sustainability reporting guidance
+UY_ESG,current,,,BCU Uruguay,https://www.bcu.gub.uy/Servicios-Financieros-SSF/Paginas/Regulacion-y-Control.aspx,,official-live-link-only,No standalone taxonomy found
+CA_OSFI_B15_PDF,2023,2023-09-01,,OSFI,https://www.osfi-bsif.gc.ca/sites/default/files/documents/b15-eng.pdf,,download-failed,OSFI site returned HTML wrapper instead of PDF

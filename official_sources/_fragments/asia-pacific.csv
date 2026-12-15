@@ -1,0 +1,26 @@
+document_id,version_or_period,valid_or_effective_from,valid_or_effective_to,issuer,official_source_url,local_file,status,notes
+China_MOF_standards,current,,,财政部,https://kjs.mof.gov.cn/,,official-live-link-only,检索并保存《企业可持续披露准则——基本准则（试行）》及其后续具体准则、历史版。
+China_exchange_ESG,2024-current,,,沪深交易所,https://www.sse.com.cn/lawandrules/sselawsrules/stocks/main/,,official-live-link-only,在规则库下载上交所可持续发展报告指引及深交所对应规则和历史版本。
+China_green_catalog,2021,,,中国人民银行等,https://www.pbc.gov.cn/,,official-live-link-only,检索《中国绿色债券支持项目目录（2021年版）》和相关绿色分类目录，核实适用范围。
+Japan_TSE_climate,current,,,日本交易所集团,https://www.jpx.co.jp/english/equities/listing/cg/index.html,,official-live-link-only,人工获取TSE气候/可持续披露指南及历次修订。
+Japan_JBRC_guidance,current,,,JBRC/JICPA,https://www.jicpa.or.jp/english/,,official-live-link-only,核实用户所称JBRC可持续会计指南准确名称、出版机构及历版，保存原文。
+Japan_METI_green_guidelines,current,,,经产省,https://www.meti.go.jp/english/,,official-live-link-only,检索Green Guidelines相关官方指引及历版。
+Korea_KESG,current,,,韩国工业通商资源部,https://www.motie.go.kr/eng/,,official-live-link-only,获取K-ESG Guidelines正式PDF及修订版；确认韩文版本。
+Korea_KRX_ESG,current,,,KRX,https://global.krx.co.kr/contents/GLB/06/0602/0602010000/GLB0602010000.jsp,,official-live-link-only,获取KRX ESG披露指南及历史版本。
+Korea_Ktaxonomy,current,,,韩国环境部,https://eng.me.go.kr/eng/web/main.do,,official-live-link-only,获取K-Taxonomy及指南修订版，核对韩文正式文本。
+SG_MAS,current,,,MAS,https://www.mas.gov.sg/regulation/sustainability-reporting,,official-live-link-only,获取MAS现行可持续披露规则、过渡安排和历史版。
+SG_SGX_Rule_711,2021-current,,,SGX,https://rulebook.sgx.com/rulebook/711a,,official-live-link-only,保存711A/711B现行条文及历史修订；用户所称第171条须进一步核对。
+MY_Bursa_ESG,current,,,Bursa Malaysia,https://www.bursamalaysia.com/regulation/sustainability,,official-live-link-only,获取上市要求和Sustainability Reporting Guide及历史版。
+TH_SET_ESG,current,,,Stock Exchange of Thailand,https://www.set.or.th/en/sustainable/,,official-live-link-only,获取SET披露指南/One Report配套文件和历史版本。
+IDX_sustainability,2021-current,,,IDX,https://www.idx.co.id/en/listed-companies/sustainability-report/,,official-live-link-only,获取上市公司报告规则和历史指南。
+PH_SEC_ESG,current,,,Philippines SEC,https://www.sec.gov.ph/mc-2020/,,official-live-link-only,检索SEC Memorandum Circular No. 4 s.2019可持续报告指南及后续修订。
+VN_Circular_96,2020,,,越南财政部,https://vanban.chinhphu.vn/,,official-live-link-only,按96/2020/TT-BTC检索正式越文法规及修订版本。
+India_BRSR_2024_2025-26,2024-2025/26,,,SEBI,https://www.sebi.gov.in/legal/circulars.html,,official-live-link-only,核对2024和2025-26 BRSR/BRSR Core适用更新，检索下载官方通告并确认年份齐备。
+AU_ASIC_sustainability,2024-current,,,ASIC,https://asic.gov.au/regulatory-resources/sustainability-reporting/,,official-live-link-only,获取气候报告实施指引、过渡安排和更新。
+AU_ASX_CG,4th edition,,,ASX,https://www.asx.com.au/about/regulation/asx-corporate-governance-council,,official-live-link-only,获取公司治理原则建议及历版（含气候风险建议）。
+NZ_XRB_climate,current,,,XRB,https://www.xrb.govt.nz/standards/climate-related-disclosures/,,official-live-link-only,下载NZ CS 1/2/3、修订和生效信息；用户写XCB，按XRB核对。
+BD_BSEC_ESG,current,,,BSEC,https://sec.gov.bd/,,official-live-link-only,检索可持续/ESG披露命令和历史通告，确认是否存在跨行业框架。
+PK_SECP_ESG,current,,,SECP,https://www.secp.gov.pk/,,official-live-link-only,核实ESG披露指南及适用范围，取得官方文件。
+LK_CSE_ESG,current,,,Colombo Stock Exchange,https://www.cse.lk/,,official-live-link-only,核实交易所ESG指南、上市规则及版本/强制性。
+OJK_PO51_2017_en,2017,,,OJK,"https://www.ojk.go.id/en/kanal/perbankan/regulasi/peraturan-ojk/Documents/Pages/POJK-51-POJK.03-2017-Sustainable-Finance-for-Financial-Services-Institutions,-Issuers,-and-Publicly-Listed-Companies/Sustainable%20Finance%20POJK%2051%20-%202017.pdf",,download-failed,curl响应不是PDF；未保留错误页。
+SEBI_BRSR_2021_direct,2021,,,SEBI,https://www.sebi.gov.in/sebi_data/attachdocs/jul-2021/1626421316961.pdf,,download-failed,curl返回HTML而非PDF；未保留错误页。
