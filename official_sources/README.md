@@ -1,29 +1,29 @@
-# Official ESG regulation and guidance corpus
+# Official ESG Sources and Version Archive
 
-This directory stores a **curated seed corpus** of primary-source ESG regulations, standards, and official guidance. It is not yet exhaustive: every country and sub-national jurisdiction needs a dedicated collection pass.
+This is a **versioned, best-effort archive of the documents currently indexed in this repository**, not an exhaustive archive of every ESG law or every historical edition worldwide. For each captured edition, retain the official source URL, local path where retrieval succeeded, and checksum. Live regulator/standard-setter sources remain authoritative. The per-edition ledger is [`versions.csv`](versions.csv).
 
-## Provenance rules
+## Archive contents
 
-- Prefer the issuing regulator, ministry, official gazette, stock exchange, or standard-setter.
-- Keep the original URL and retrieval date in [`registry.csv`](registry.csv).
-- Do not silently overwrite superseded editions; add a new record and preserve the old file.
-- Before Lean formalization, record jurisdiction, legal status, effective date, language, version, and copyright/license constraints.
-- A local file is a convenience mirror; the official URL remains authoritative.
+- `versions.csv` — available editions, applicability/effective periods, source URLs and retrieval status.
+- `SHA256SUMS.txt` — checksums for locally mirrored source documents.
+- `asia-pacific/Hong_Kong/` — Hong Kong rule materials and guidance.
+- `asia-pacific/Hong_Kong/history/` — older HKEX ESG review papers and captured Appendix C2 snapshot.
+- `asia-pacific/India/history/` — SEBI BRSR Core industry standards and version-specific materials.
+- `eu/history/` — reserved for EUR-Lex consolidated editions and amendments; direct fetches were blocked in this environment.
+- `global/GRI/history/` — superseded GRI 305 and approved GRI 102 climate standard material.
+- `global/GHG_Protocol/history/` — revision-process documents.
 
-## Current local files
+## Version coverage captured in this pass
 
-- Global: GRI 305 (Chinese translation), 2016.
-- European Union: URL registry entry for ESRS Delegated Regulation; EUR-Lex blocks automated mirroring in this environment.
-- United States: URL registry entry for SEC climate disclosure final rule; SEC blocks automated mirroring in this environment.
-- Hong Kong: expanded local collection in `asia-pacific/Hong_Kong/` with HKEX climate rules guidance/conclusions, current consolidated FAQs (EN/TC), HKFRS/ISSB mapping guidance, FSTB roadmap and 2026 Hong Kong building GHG accounting guidance.
-- India: SEBI BRSR Core FAQ, 2021 BRSR format and memorandum, 2023 BRSR Core circular, and 2024 expert committee recommendations.
-- Global: GRI 305 (Chinese translation), GHG Protocol Corporate Standard, and GRI 1 Foundation 2021.- China: Ministry of Finance application guide for the basic sustainability disclosure standard.
-- Singapore: MAS sustainability disclosure page.
-- Brazil: CVM Resolution 244/2026 URL registry entry; local mirroring may be added after access permits.
-- Japan: Ministry of the Environment green-finance guideline URL registry entry; local mirroring may be added after access permits.
+- **Hong Kong:** HKEX 2015 and 2019 ESG consultation/conclusion materials; archived Appendix C2 in Traditional Chinese for the period 2023-12-31 to 2024-12-31; HKEX 2024 climate consultation conclusions and implementation guidance; HKFRS/ISSB materials; policy roadmap; local building GHG guide. The live English Appendix C2 and other historical snapshots are referenced in `versions.csv`; some were not downloadable because of the HKEX rule subdomain's certificate chain.
+- **India:** 2021 BRSR format, 2023 BRSR Core circular and FAQ, 2024 expert recommendations, and the 2024 Industry Standards on Reporting of BRSR Core.
+- **EU:** original ESRS delegated regulation and later 2025/1416 amendment are recorded; EUR-Lex returned HTTP 202 / zero-byte responses to automated requests in this environment. Use its official live/consolidated pages and the status notes in `versions.csv`.
+- **GRI:** downloaded GRI 305: Emissions 2016 English and Chinese versions plus the GSSB-approved GRI 102: Climate Change 2025 text and an earlier approval-stage draft. GRI 102 takes effect on 2027-01-01; GRI 305 disclosures 305-1 through 305-5 are superseded then.
+- **GHG Protocol:** Corporate Standard, Scope 3 Standard, Scope 2 Guidance and the 2024 Scope 2 revision framework are included. The revision framework is not itself a new standard.
+- **Other jurisdictions:** the seed registry has official links for US/California, UK, Australia, Canada, China, Japan, Singapore, Brazil and South Africa. Historical-version completeness is not established for those sources; see their rows in `versions.csv`.
 
-See `registry.csv` for additional official sources covering the UK, Australia, Canada, California, and South Africa.
+## Retrieval limitations and integrity
 
-## Scope warning
+A request for “all files and all versions” cannot be guaranteed from this seed corpus: some issuing bodies provide only a changing live rule page, some source editions are superseded without a public archive, and some file servers rejected automated requests. These cases are marked `official-live-link-only`, `download-failed`, or `blocked-http-202` rather than silently treated as complete. Do not bypass TLS validation or copy copyrighted standards that are not authorized for redistribution.
 
-“ESG regulation” is not one globally uniform legal category. The corpus therefore distinguishes mandatory rules, comply-or-explain listing rules, voluntary standards, supervisory guidance, and official translations. Applicability must be checked against the relevant entity, listing status, size threshold, reporting period, and jurisdiction.
+Checksums are generated for every captured source artifact. File names encode document/version where known. Original names and effective dates should be retained when adding further editions.
