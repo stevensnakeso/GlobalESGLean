@@ -138,7 +138,7 @@ CA_OSFI_B15,2023,,,OSFI,https://www.osfi-bsif.gc.ca/en/guidance/guidance-library
 CA_FED_NET_ZERO_ACT,2016,,,Parliament of Canada,https://laws-lois.justice.gc.ca/eng/acts/C-19.3/,,official-live-link-only,Canadian Net-Zero Emissions Accountability Act
 CA_SUSTAINABLE_FINANCE,2023,,,Government of Canada,https://www.canada.ca/en/department-finance/programs/financial-sector-policy/sustainable-finance.html,,official-live-link-only,Taxonomy roadmap/green taxonomy
 BR_CVM_193,2023,2024-01-01,,CVM,https://conteudo.cvm.gov.br/legislacao/resolucoes/resolucao193.html,,official-live-link-only,IFRS S1/S2 adoption
-BR_CVM_244,2026,,,CVM,https://conteudo.cvm.gov.br/legislacao/resolucoes.html,official_sources/latin-america/Brazil/CVM_Resolution_244_2026.html,downloaded,sha256=26ae0e172d7721fa858882445aeb5bcf2786af36e9c6e31e16d59c79c9e888d8; official gov.br announcement HTML; resolution PDF direct URL returned 403 challenge
+BR_CVM_244,2026,,,CVM,https://conteudo.cvm.gov.br/legislacao/resolucoes.html,official_sources/latin-america/Brazil/CVM_Resolution_244_2026.html,downloaded,sha256=26ae0e172d7721fa858882445aeb5bcf2786af36e9e6c31e16d59c79c9e888d8; official gov.br announcement HTML; resolution PDF direct URL returned 403 challenge
 BR_B3_ESG,current,,,B3,https://www.b3.com.br/en_us/products-and-services/solutions-for-issuers/esg/,,official-live-link-only,B3 ESG guidance
 BR_GREEN_TAXONOMY,2023,,,Ministry of Finance Brazil,https://www.gov.br/fazenda/pt-br/assuntos/sustentabilidade/taxonomia-sustentavel-brasileira,,official-live-link-only,Taxonomia Sustentável Brasileira
 MX_ESG,current,,,CNBV,https://www.gob.mx/cnbv/acciones-y-programas/finanzas-sustentables,,official-live-link-only,Regulatory sustainable finance page
