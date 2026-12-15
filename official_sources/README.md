@@ -4,7 +4,8 @@ This is a **versioned, best-effort archive of the documents currently indexed in
 
 ## Archive contents
 
-- `versions.csv` — available editions, applicability/effective periods, source URLs and retrieval status. Master ledger; `local_file` paths are relative to the repository root.
+- `versions.csv` — current source edition ledger; `local_file` paths are relative to the repository root.
+- `JURISDICTION_SCOPE_M49.csv` — UN Statistics Division M49 country-or-area baseline (248 entries); `review_status=pending` until a regional collection pass records the jurisdiction-specific ESG instrument(s) or a sourced no-independent-framework conclusion.
 - `SHA256SUMS.txt` — checksums for locally mirrored source documents.
 - `COVERAGE_AUDIT_2026-12-15.md` — jurisdiction coverage crosswalk against the IFRS Foundation 2026 progress list, with missing-jurisdiction backlog and scope limitations.
 - `MANUAL_COLLECTION_CHECKLIST.md` — consolidated manual-retrieval checklist generated from `versions.csv`: documents that failed automated mirroring (A), documents not found and needing investigation (B), live-link-only references (C), and seed entries with incomplete history coverage (D).

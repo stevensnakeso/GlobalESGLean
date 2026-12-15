@@ -21,9 +21,10 @@ GlobalESGLean/
 ├── Main.lean             # console demo executable entry point
 ├── docs/                 # demo write-ups
 ├── official_sources/     # versioned official ESG source archive
-│   ├── versions.csv      # master per-edition ledger
-│   ├── registry.csv      # seed registry of official sources
-│   ├── SHA256SUMS.txt    # checksums of mirrored documents
+│   ├── versions.csv      # master per-edition source ledger
+│   ├── registry.csv      # seed source registry
+│   ├── JURISDICTION_SCOPE_M49.csv # UN M49 countries/areas review inventory
+│   ├── SHA256SUMS.txt    # checksums of mirrored source documents
 │   ├── COVERAGE_AUDIT_2026-12-15.md # jurisdiction/path coverage audit
 │   ├── MANUAL_COLLECTION_CHECKLIST.md # manual-retrieval checklist
 │   ├── _fragments/       # collection-time CSV snapshots (historical paths)
