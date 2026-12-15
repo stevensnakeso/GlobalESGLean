@@ -2,16 +2,15 @@
 
 Generated 2026-12-15 from `versions.csv` (220 ledger rows). These documents could not be mirrored automatically and need manual retrieval, or are live-only references kept for provenance.
 
-- Automated mirror failures / blocked: **38** (must collect manually)
+- Automated mirror failures / blocked: **37** (must collect manually)
 - Not found via automation (needs investigation): **9** (subset above)
-- Live-link-only references: **109** (mirror optional)
+- Live-link-only references: **108** (mirror optional)
 - History coverage incomplete: **35**
 
 ## A. Must collect manually (download failed or blocked)
 
 | Document | Version | Issuer | Source URL | Why automated fetch failed |
 |---|---|---|---|---|
-| HKEX-APP-C2 | 2023-12-31 snapshot | HKEX | https://en-rules.hkex.com.hk/node/3841/revisions/31171/view | Official English version URL; certificate chain failed validation so no copy kept |
 | EU-ESRS | Delegated Regulation 2023/2772 original OJ | European Commission | https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX:32023R2772 | Official EUR-Lex HTML/PDF endpoints returned HTTP 202 with zero-byte body in collector environment |
 | EU-ESRS | Consolidated version 2025-01-01 | European Commission | https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX:02023R2772-20250101 | Official EUR-Lex legal text page remains accessible in browser/index; server fetch was empty |
 | EU-ESRS | Delegated Regulation 2025/1416 stop-the-clock amendment | European Commission | https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=OJ:L_202501416 | Official amendment indexed; download request returned HTTP 202 with zero bytes |
@@ -59,7 +58,6 @@ Generated 2026-12-15 from `versions.csv` (220 ledger rows). These documents coul
 
 | Document | Version | Issuer | Source URL |
 |---|---|---|---|
-| HKEX-APP-C2 | 2025 climate amendments/current text | HKEX | https://en-rules.hkex.com.hk/rulebook/appendix-c2-environmental-social-and-governance-reporting-code?rbid=4476&element_id=1892 |
 | US-SEC-CLIMATE | Final rule 2024-03 | SEC | https://www.sec.gov/rules-regulations/2024/03/s7-10-22 |
 | JP-MOE-GF | Green bond and sustainability-linked guidelines | Japan MOE | https://www.env.go.jp/press/press_05339.html |
 | JP-MOE-GF | Green Bond Guidelines 2017 | Japan MOE | https://greenfinanceportal.env.go.jp/en/bond/guideline/guideline.html |

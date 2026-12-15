@@ -9,6 +9,7 @@ This is a **versioned, best-effort archive of the documents currently indexed in
 - `MANUAL_COLLECTION_CHECKLIST.md` — consolidated manual-retrieval checklist generated from `versions.csv`: documents that failed automated mirroring (A), documents not found and needing investigation (B), live-link-only references (C), and seed entries with incomplete history coverage (D).
 - `_fragments/` — per-region collection outputs (CSV ledgers) kept for provenance of how the master ledger was assembled.
 - `_reports/` — per-region collection reports: frameworks found per jurisdiction, downloaded files with SHA256, and per-jurisdiction manual-collection notes.
+- `_certs/` — CA bundles assembled to repair incomplete server certificate chains (e.g. `ca-bundle-hkex-r36.crt` adds the Sectigo OV R36 intermediate required by `*.hkex.com.hk` rulebook hosts).
 - `asia-pacific/Hong_Kong/` — Hong Kong rule materials and guidance.
 - `asia-pacific/Hong_Kong/history/` — older HKEX ESG review papers and captured Appendix C2 snapshot.
 - `asia-pacific/India/history/` — SEBI BRSR Core industry standards and version-specific materials.
@@ -23,7 +24,7 @@ This is a **versioned, best-effort archive of the documents currently indexed in
 
 ## Version coverage captured in this pass
 
-- **Hong Kong:** HKEX 2015 and 2019 ESG consultation/conclusion materials; archived Appendix C2 in Traditional Chinese for the period 2023-12-31 to 2024-12-31; HKEX 2024 climate consultation conclusions and implementation guidance; HKFRS/ISSB materials; policy roadmap; local building GHG guide. The live English Appendix C2 and other historical snapshots are referenced in `versions.csv`; some were not downloadable because of the HKEX rule subdomain's certificate chain.
+- **Hong Kong:** HKEX 2015 and 2019 ESG consultation/conclusion materials; archived Appendix C2 in Traditional Chinese for the period 2023-12-31 to 2024-12-31; HKEX 2024 climate consultation conclusions and implementation guidance; HKFRS/ISSB materials; policy roadmap; local building GHG guide. The `en-rules.hkex.com.hk` rulebook host serves an incomplete TLS chain (missing the Sectigo OV R36 intermediate); retrieval was repaired on 2026-12-15 by appending that intermediate (AIA: `http://crt.sectigo.com/SectigoPublicServerAuthenticationCAOVR36.crt`) to a local CA bundle kept at `_certs/ca-bundle-hkex-r36.crt`, which unlocked the Appendix C2 English snapshot and current rulebook text (both now mirrored).
 - **India:** 2021 BRSR format, 2023 BRSR Core circular and FAQ, 2024 expert recommendations, and the 2024 Industry Standards on Reporting of BRSR Core.
 - **EU:** original ESRS delegated regulation and later 2025/1416 amendment are recorded; EUR-Lex returned HTTP 202 / zero-byte responses to automated requests in this environment. Use its official live/consolidated pages and the status notes in `versions.csv`.
 - **GRI:** downloaded GRI 305: Emissions 2016 English and Chinese versions plus the GSSB-approved GRI 102: Climate Change 2025 text and an earlier approval-stage draft. GRI 102 takes effect on 2027-01-01; GRI 305 disclosures 305-1 through 305-5 are superseded then.
