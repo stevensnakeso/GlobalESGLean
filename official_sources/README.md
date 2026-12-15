@@ -6,21 +6,17 @@ This is a **versioned, best-effort archive of the documents currently indexed in
 
 - `versions.csv` — available editions, applicability/effective periods, source URLs and retrieval status. Master ledger; `local_file` paths are relative to the repository root.
 - `SHA256SUMS.txt` — checksums for locally mirrored source documents.
+- `COVERAGE_AUDIT_2026-12-15.md` — jurisdiction coverage crosswalk against the IFRS Foundation 2026 progress list, with missing-jurisdiction backlog and scope limitations.
 - `MANUAL_COLLECTION_CHECKLIST.md` — consolidated manual-retrieval checklist generated from `versions.csv`: documents that failed automated mirroring (A), documents not found and needing investigation (B), live-link-only references (C), and seed entries with incomplete history coverage (D).
 - `_fragments/` — per-region collection outputs (CSV ledgers) kept for provenance of how the master ledger was assembled.
 - `_reports/` — per-region collection reports: frameworks found per jurisdiction, downloaded files with SHA256, and per-jurisdiction manual-collection notes.
 - `_certs/` — CA bundles assembled to repair incomplete server certificate chains (e.g. `ca-bundle-hkex-r36.crt` adds the Sectigo OV R36 intermediate required by `*.hkex.com.hk` rulebook hosts).
-- `asia-pacific/Hong_Kong/` — Hong Kong rule materials and guidance.
-- `asia-pacific/Hong_Kong/history/` — older HKEX ESG review papers and captured Appendix C2 snapshot.
-- `asia-pacific/India/history/` — SEBI BRSR Core industry standards and version-specific materials.
-- `africa/` — South Africa, Kenya, Mauritius and other African jurisdiction materials (2026-12-15 pass).
-- `middle-east/` — UAE (DFM, ADX) and other Middle East materials (2026-12-15 pass).
-- `north-america/`, `latin-america/` — reserved for US federal/state and Latin American materials; mostly ledger-only pending manual retrieval.
-- `eu/` — reserved for EUR-Lex consolidated editions and amendments; direct fetches were blocked in this environment.
-- `global/GRI/history/` — superseded GRI 305 and approved GRI 102 climate standard material.
-- `global/GHG_Protocol/history/` — revision-process documents.
-- `global/TCFD/history/` — TCFD final recommendations (2017) and status reports (2021-2023).
-- `global/TNFD/history/` — TNFD Recommendations v1 (2023) and LEAP guidance v2.
+- Geography folders use **ISO 3166-1 alpha-2 jurisdiction codes** after the region, e.g. `africa/ZA/`, `asia-pacific/HK/`, `latin-america/BR/`, and `middle-east/AE/`. US/Canada federal documents are nested as `north-america/US/Federal/` and `north-america/CA/Federal/`.
+- `europe/EU/` contains EU-wide supranational instruments; `europe/RU/` contains Russian Federation sources (UN M49 Eastern Europe classification).
+- `global/<Organization>/` contains international standards bodies. Canonical slugs include `GRI`, `GHG_Protocol`, `TCFD`, `TNFD`, `IFRS`, `SBTi`, `PCAF`, `ICMA`, `CDSB`, `SASB`, and `NGFS`.
+- `asia-pacific/HK/history/` and `asia-pacific/IN/history/` hold historic local editions.
+- `africa/`, `asia-pacific/`, `europe/`, `latin-america/`, `middle-east/`, and `north-america/` contain the geographic jurisdiction materials; `global/` is reserved for international standards bodies.
+- `_fragments/` are immutable collection-time snapshots; if their file paths differ from today’s layout, use `versions.csv` (canonical) for the current path.
 
 ## Version coverage captured in this pass
 
@@ -52,17 +48,24 @@ Four parallel sub-agent passes attacked the blocked/not-found groups using a hea
 
 ## Alternative-methods round (2026-12-15, round 3)
 
-Three parallel sub-agent passes (plus lead-fetched items) attacked the remaining blocked groups using methods other than browser automation — primarily **Wayback Machine snapshots**, official alternate endpoints, and legal-database mirrors. Result: 12 new mirrored documents; mandatory-collection list cut from 20 to 1:
+Three parallel sub-agent passes (plus lead-fetched items) attacked the remaining blocked groups using methods other than browser automation — primarily **Wayback Machine snapshots**, official alternate endpoints, and legal-database mirrors. Result: 11 new validated mirrors (plus one truncated Japan 2020 PDF now marked failed); see current gaps in `MANUAL_COLLECTION_CHECKLIST.md`.
 
 - **EUR-Lex (2):** consolidated ESRS text as of 2025-01-01 and the 2025/1416 stop-the-clock amendment — both retrieved as PDF via Wayback snapshots (the live PDF endpoint still returns HTTP 202 zero-byte). The original 2023/2772 PDF remains blocked; its HTML page is already mirrored.
-- **Japan MOE (3):** Green Bond / Sustainability-Linked Bond Guidelines 2020, 2022 (Japanese), and 2024 editions — all HTTP 403 from the collector host (likely geo/bot restriction), but Wayback snapshots supplied all three PDFs.
+- **Japan MOE (2 verified + 1 invalid):** Green Bond / Sustainability-Linked Bond Guidelines 2022 (Japanese) and 2024 editions were structurally valid PDFs. The 2020 Wayback object was exactly 5 MiB and is truncated (missing trailer/xref), now removed from the usable source directory and preserved under `_reports/invalid_downloads/`; it is marked `download-failed` pending a complete replacement.
 - **US SEC (3):** climate rule (33-11275), human capital (33-10825), cybersecurity (33-11216) final-rule PDFs via Wayback snapshots, bypassing the anti-bot 403.
 - **Canada OSFI (2):** Guideline B-15 climate risk management final (2023-03-31) in English and French, via the `print/pdf` endpoint that the document-library path 404s on.
 - **Indonesia OJK (1):** POJK 51/2017 obtained via the national legal database mirror (peraturan.bpk.go.id); flagged for verification against the OJK original.
 - **South Africa JSE (1):** 2022 sustainability disclosure guidance via an alternate official JSE path after the documented link 403'd.
 - **SFDR survey:** no adopted amendment yet; the review proposal (COM/2025/841, aligning with the Omnibus simplification package) is recorded as a live-link ledger row.
-- **Still manual (0):** the last blocker — Nigerian NSE 2018 sustainability disclosure guidelines — was manually retrieved by the user on 2026-12-15 and verified (SEC approval 2018-11-09, rule-making history intact); mirrored as `africa/Nigeria/NG_NSE_Sustainability_Disclosure_Guidelines_2018_en.pdf`.
+- **Nigeria (manual retrieval):** NSE 2018 sustainability disclosure guidelines were manually retrieved by the user on 2026-12-15 and verified (SEC approval 2018-11-09); mirrored as `africa/NG/NG_NSE_Sustainability_Disclosure_Guidelines_2018_en.pdf`.
 - Working papers: `_fragments/*-round3*`/`asia-alt3` CSVs and `_reports/*` equivalents.
+
+## Jurisdiction coverage audit (2026-12-15)
+
+The archive is **not a complete global country-by-country collection**. The crosswalk in [`COVERAGE_AUDIT_2026-12-15.md`](COVERAGE_AUDIT_2026-12-15.md) compares the ledger with a 45-jurisdiction ISSB progress reference set: 8 have at least one related local artifact (often partial), 19 have only links, and 18 have no corresponding country-specific ledger row. The report lists those 18 high-priority gaps and wider regional screening omissions. Missing rows are **not evidence that no local framework exists**; they are unassessed until checked against regulator/official-gazette sources.
+
+The 2020 Japan MOE PDF has also been reclassified: the Wayback copy was truncated at 5 MiB and fails PDF trailer/xref validation. It is marked `download-failed` and preserved only as an invalid-download audit sample under `_reports/invalid_downloads/`.
+
 
 ## Retrieval limitations and integrity
 

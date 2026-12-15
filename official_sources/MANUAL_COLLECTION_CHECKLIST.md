@@ -1,11 +1,18 @@
 # Manual collection checklist
 
-Generated 2026-12-15 (round 3 final) from `versions.csv` (219 ledger rows). Documents needing manual retrieval, plus live-only references kept for provenance.
 
-- Automated mirror failures: **0** (must collect manually)
+Generated 2026-12-15 (coverage/integrity re-audit) from `versions.csv` (219 ledger rows). Documents needing manual retrieval, plus live-only references kept for provenance.
+
+- Automated mirror failures: **1** (must collect manually)
 - Investigated, no standalone instrument: **6**
 - Live-link-only references: **110** (mirror optional)
 - History coverage incomplete: **35**
+
+## A. Must collect manually (download failed or blocked)
+
+| Document | Version | Issuer | Source URL | Why fetch failed |
+|---|---|---|---|---|
+| JP-MOE-GF | Green Bond and Sustainability-Linked Bond Guidelines 2020 | Japan MOE | https://www.env.go.jp/content/000042340.pdf | Wayback snapshot 20250522073340 was truncated at 5 MiB (original 7,860,066 bytes); starts with %PDF but pdfinfo cannot read trailer/xref. Preserved only as _reports/invalid_downloads/JP-MOE-GF_2020_truncated_wayback.pdf for audit evidence; replacement required. |
 
 ## B. Investigated — no standalone instrument found
 

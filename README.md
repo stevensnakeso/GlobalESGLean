@@ -24,10 +24,15 @@ GlobalESGLean/
 │   ├── versions.csv      # master per-edition ledger
 │   ├── registry.csv      # seed registry of official sources
 │   ├── SHA256SUMS.txt    # checksums of mirrored documents
-│   ├── MANUAL_COLLECTION_CHECKLIST.md  # manual-retrieval checklist
-│   ├── _fragments/       # per-region collection CSV working papers
-│   ├── _reports/         # per-region collection reports
-│   └── <region>/<Jurisdiction>/  # mirrored documents (+ history/ for older editions)
+│   ├── COVERAGE_AUDIT_2026-12-15.md # jurisdiction/path coverage audit
+│   ├── MANUAL_COLLECTION_CHECKLIST.md # manual-retrieval checklist
+│   ├── _fragments/       # collection-time CSV snapshots (historical paths)
+│   ├── _reports/         # reports and validation evidence
+│   ├── africa/ZA/        # geography / ISO 3166-1 alpha-2 jurisdiction code
+│   ├── asia-pacific/HK/  # country or territory sources
+│   ├── europe/EU/        # EU supranational instruments
+│   ├── north-america/US/Federal/ # federal sources vs subnational sources
+│   └── global/GRI/       # international standards body sources
 ├── lakefile.toml         # Lake package definition
 ├── lean-toolchain        # Lean version
 └── README.md

@@ -56,7 +56,7 @@ Live links retained (not mirrored):
 
 Downloaded files:
 
-- `global/ghg_protocol/GHG_Protocol_Corporate_Standard.pdf` (2004) — sha256=cfcda4dd20a0b0936b30e5e5c7c635c26efdfa770d29c1004f549bf082c0fe3c
+- `global/GHG_Protocol/GHG_Protocol_Corporate_Standard.pdf` (2004) — sha256=cfcda4dd20a0b0936b30e5e5c7c635c26efdfa770d29c1004f549bf082c0fe3c
 - `global/GHG_Protocol/GHG_Protocol_Scope_3_Standard.pdf` (2011) — sha256=c748e35216aedd90fff3dc580b233f37cbaf9e6cefd211c88e92965bded54b91
 - `global/GHG_Protocol/GHG_Protocol_Scope_2_Guidance.pdf` (2015) — sha256=3fd61d3eeaf31b0b4c03da2be0c72f821364165a5f38228b78b4856f6e877b2f
 - `global/GHG_Protocol/history/GHG_Protocol_Scope_2_Revision_Guide_2024.pdf` (2024) — sha256=75a2ecc28ce2099cbcf102622137bc6caecdb0a9803601ad3d61bae89106e136
@@ -122,9 +122,9 @@ Live links retained (not mirrored):
 
 Failed / not found (manual collection needed):
 
-- GRI-1-Foundation-2021 (2021): https://www.globalreporting.org/standards/standards-development/ — status `global/grI/GRI_1_Foundation_2021.pdf`; downloaded
+- GRI-1-Foundation-2021 (2021): https://www.globalreporting.org/standards/standards-development/ — status `global/GRI/GRI_1_Foundation_2021.pdf`; downloaded
 - GRI-305-Emissions-2016-en (2016): https://www.globalreporting.org/standards/ — status `global/GRI/history/GRI_305_Emissions_2016_en.pdf`; downloaded
-- GRI-305-Emissions-2016-zh (2016): https://www.globalreporting.org/standards/ — status `global/GRI_305_Emissions_2016_zh.pdf`; downloaded
+- GRI-305-Emissions-2016-zh (2016): https://www.globalreporting.org/standards/ — status `global/GRI/history/GRI_305_Emissions_2016_zh.pdf`; downloaded
 - GRI-102-Climate-Change-2025 (2025): https://www.globalreporting.org/standards/standards-development/ — status `global/GRI/history/GRI_102_Climate_Change_2025_GSSB_Approved.pdf`; downloaded
 
 ## Manual collection checklist (global standards)
