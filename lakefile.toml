@@ -4,6 +4,7 @@ defaultTargets = ["global_esg_lean"]
 
 [[lean_lib]]
 name = "GlobalESGLean"
+globs = ["GlobalESGLean.+"]
 
 [[lean_exe]]
 name = "global_esg_lean"
