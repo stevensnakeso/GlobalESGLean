@@ -15,7 +15,7 @@ This directory stores a **curated seed corpus** of primary-source ESG regulation
 - Global: GRI 305 (Chinese translation), 2016.
 - European Union: URL registry entry for ESRS Delegated Regulation; EUR-Lex blocks automated mirroring in this environment.
 - United States: URL registry entry for SEC climate disclosure final rule; SEC blocks automated mirroring in this environment.
-- Hong Kong: HKEX ESG Code / ISSB implementation guide.
+- Hong Kong: expanded local collection in `asia-pacific/Hong_Kong/` with HKEX climate rules guidance/conclusions, current consolidated FAQs (EN/TC), HKFRS/ISSB mapping guidance, FSTB roadmap and 2026 Hong Kong building GHG accounting guidance.
 - India: SEBI BRSR Core FAQ, 2021 BRSR format and memorandum, 2023 BRSR Core circular, and 2024 expert committee recommendations.
 - Global: GRI 305 (Chinese translation), GHG Protocol Corporate Standard, and GRI 1 Foundation 2021.- China: Ministry of Finance application guide for the basic sustainability disclosure standard.
 - Singapore: MAS sustainability disclosure page.
