@@ -2,16 +2,10 @@
 
 Generated 2026-12-15 (round 3 final) from `versions.csv` (219 ledger rows). Documents needing manual retrieval, plus live-only references kept for provenance.
 
-- Automated mirror failures: **1** (must collect manually)
+- Automated mirror failures: **0** (must collect manually)
 - Investigated, no standalone instrument: **6**
 - Live-link-only references: **110** (mirror optional)
 - History coverage incomplete: **35**
-
-## A. Must collect manually (download failed or blocked)
-
-| Document | Version | Issuer | Source URL | Why automated fetch failed |
-|---|---|---|---|---|
-| NG-NSE-SDG-2018 | 2018 | Nigerian Stock Exchange/SEC | http://www.nse.com.ng/Listings-site/corporate-disclosure-site/Documents/Circular%20on%20Sustainability%20Disclosure%20Guidelines.pdf | Round3: no Wayback snapshots; legacy NSE URL dead; NGX replacement PDF returned HTTP 504. Manual: contact NGX/SEC Nigeria or retry later. |
 
 ## B. Investigated — no standalone instrument found
 

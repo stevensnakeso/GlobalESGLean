@@ -61,7 +61,7 @@ Three parallel sub-agent passes (plus lead-fetched items) attacked the remaining
 - **Indonesia OJK (1):** POJK 51/2017 obtained via the national legal database mirror (peraturan.bpk.go.id); flagged for verification against the OJK original.
 - **South Africa JSE (1):** 2022 sustainability disclosure guidance via an alternate official JSE path after the documented link 403'd.
 - **SFDR survey:** no adopted amendment yet; the review proposal (COM/2025/841, aligning with the Omnibus simplification package) is recorded as a live-link ledger row.
-- **Still manual (1):** Nigerian NSE 2018 sustainability disclosure guidelines — no Wayback snapshot, legacy NSE domain dead, NGX replacement PDF returns HTTP 504. See checklist group A.
+- **Still manual (0):** the last blocker — Nigerian NSE 2018 sustainability disclosure guidelines — was manually retrieved by the user on 2026-12-15 and verified (SEC approval 2018-11-09, rule-making history intact); mirrored as `africa/Nigeria/NG_NSE_Sustainability_Disclosure_Guidelines_2018_en.pdf`.
 - Working papers: `_fragments/*-round3*`/`asia-alt3` CSVs and `_reports/*` equivalents.
 
 ## Retrieval limitations and integrity
