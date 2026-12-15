@@ -1,0 +1,8 @@
+"document_id","version_or_period","valid_or_effective_from","valid_or_effective_to","issuer","official_source_url","local_file","status","notes"
+"US_SEC_Climate_Rule","2024","2024-03-06","","SEC","https://www.sec.gov/files/rules/final/2024/33-11275.pdf","","download-failed","Browser PDF viewer reached SEC but download did not complete; curl HTTP 403 anti-bot"
+"US_SEC_Human_Capital","2020","2020-11-09","","SEC","https://www.sec.gov/files/rules/final/2020/33-10825.pdf","","download-failed","Browser/curl attempts; SEC anti-bot blocking"
+"US_SEC_Cybersecurity","2023","2023-12-15","","SEC","https://www.sec.gov/files/rules/final/2023/33-11216.pdf","","download-failed","Browser/curl attempts; SEC anti-bot blocking"
+"CA_OSFI_B15_PDF","2023","2023-09-01","","OSFI","https://www.osfi-bsif.gc.ca/sites/default/files/documents/b15-eng.pdf","","download-failed","curl HTTP 404 HTML wrapper; no PDF"
+"US_OR_ESG","2023","","","Oregon Legislature","https://olis.oregonlegislature.gov/liz/2023R1/Measures/Overview/SB%20543","","not-found","Search found SB543 is polystyrene/foodware bill, not ESG; no standalone ESG disclosure law verified"
+"US_NJ_ESG","2023","","","New Jersey Legislature","https://legiscan.com/NJ/bill/S2814/2022","","not-found","Search found no comprehensive NJ ESG law; environmental disclosure requirements are sectoral"
+"US-CAL-SB253","history check","","","California Air Resources Board","https://ww2.arb.ca.gov/our-work/programs/ab-1305-climate-corporate-data-accountability-act","","history-not-complete","Implementation page dynamic; no historical downloadable guidance obtained"

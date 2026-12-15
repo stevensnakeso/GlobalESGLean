@@ -39,6 +39,17 @@ A parallel collection pass extended the ledger from 66 to 220 rows covering ~40 
 - **Ledger-only:** ~110 live-link references and ~38 documented retrieval failures (EUR-Lex HTTP 202, SEC anti-bot, HKEX TLS chain, JP-MOE 403, etc.), each with the official URL and the reason. See [`MANUAL_COLLECTION_CHECKLIST.md`](MANUAL_COLLECTION_CHECKLIST.md).
 - Per-region working papers are preserved under `_reports/` and `_fragments/`.
 
+## Browser-assisted retrieval round (2026-12-15, round 2)
+
+Four parallel sub-agent passes attacked the blocked/not-found groups using a headless-browser toolkit (remote Firefox + geckodriver; sessions created with `-headless`, PDF retrieval via `pdfjs.disabled` preference). Result: 14 new mirrored documents, mandatory-collection list cut from 37 to 20:
+
+- **EUR-Lex (8):** NFRD 2014/95, CSRD 2022/2464, ESRS 2023/2772, EU Taxonomy 2020/852, Climate DA 2021/2139, Complementary DA 2023/2485, Disclosure DA 2021/2178, SFDR 2019/2088 — captured as EUR-Lex HTML pages, breaking the HTTP-202 zero-byte block that defeated plain curl. Still blocked: consolidated ESRS 2025-01-01 text and the 2025/1416 amendment (browser session timeouts).
+- **India SEBI (1):** BRSR Circular 562 (2021-05-10) located via the circulars index; verified distinct from the existing Annexure I format mirror.
+- **Global standards (4):** PCAF Global GHG Accounting & Reporting Standard Part A 2nd edition (2022); SBTi Corporate Net-Zero Standard — note the mutable URL now serves v1.3.2 (Nov 2026), mirrored as such, plus the archived legacy v1.1 (2023); Bank of Russia sustainability XBRL taxonomy v7.5.1.0 (HTML); CVM Resolution 244/2026 official announcement (HTML; resolution PDF still behind a 403 challenge).
+- **Investigated not-found conclusions:** UK green taxonomy formally abandoned (gov.uk consultation outcome, 2025-07-15); Netherlands/Sweden/Ukraine/Oregon/New Jersey have no standalone national ESG disclosure framework (CSRD/ESRS or sectoral rules apply); Finland routed to Finlex/CSRD implementation.
+- **Still manual:** JP-MOE green bond guidelines (403 on all paths, likely geo/bot restriction), OJK POJK 51/2017 (Request Rejected), JSE sustainability guidance (anti-bot challenge), Nigerian NSE legacy domain (redirects to unrelated site), SEC final-rule PDFs (rate-threshold 403), OSFI B-15 PDF (404). See checklist group A.
+- Working papers: `_fragments/*-round2.csv` and `_reports/*-round2.md`.
+
 ## Retrieval limitations and integrity
 
 A request for “all files and all versions” cannot be guaranteed from this seed corpus: some issuing bodies provide only a changing live rule page, some source editions are superseded without a public archive, and some file servers rejected automated requests. These cases are marked `official-live-link-only`, `download-failed`, or `blocked-http-202` rather than silently treated as complete. Do not bypass TLS validation or copy copyrighted standards that are not authorized for redistribution.
