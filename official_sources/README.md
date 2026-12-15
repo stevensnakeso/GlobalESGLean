@@ -50,6 +50,20 @@ Four parallel sub-agent passes attacked the blocked/not-found groups using a hea
 - **Still manual:** JP-MOE green bond guidelines (403 on all paths, likely geo/bot restriction), OJK POJK 51/2017 (Request Rejected), JSE sustainability guidance (anti-bot challenge), Nigerian NSE legacy domain (redirects to unrelated site), SEC final-rule PDFs (rate-threshold 403), OSFI B-15 PDF (404). See checklist group A.
 - Working papers: `_fragments/*-round2.csv` and `_reports/*-round2.md`.
 
+## Alternative-methods round (2026-12-15, round 3)
+
+Three parallel sub-agent passes (plus lead-fetched items) attacked the remaining blocked groups using methods other than browser automation — primarily **Wayback Machine snapshots**, official alternate endpoints, and legal-database mirrors. Result: 12 new mirrored documents; mandatory-collection list cut from 20 to 1:
+
+- **EUR-Lex (2):** consolidated ESRS text as of 2025-01-01 and the 2025/1416 stop-the-clock amendment — both retrieved as PDF via Wayback snapshots (the live PDF endpoint still returns HTTP 202 zero-byte). The original 2023/2772 PDF remains blocked; its HTML page is already mirrored.
+- **Japan MOE (3):** Green Bond / Sustainability-Linked Bond Guidelines 2020, 2022 (Japanese), and 2024 editions — all HTTP 403 from the collector host (likely geo/bot restriction), but Wayback snapshots supplied all three PDFs.
+- **US SEC (3):** climate rule (33-11275), human capital (33-10825), cybersecurity (33-11216) final-rule PDFs via Wayback snapshots, bypassing the anti-bot 403.
+- **Canada OSFI (2):** Guideline B-15 climate risk management final (2023-03-31) in English and French, via the `print/pdf` endpoint that the document-library path 404s on.
+- **Indonesia OJK (1):** POJK 51/2017 obtained via the national legal database mirror (peraturan.bpk.go.id); flagged for verification against the OJK original.
+- **South Africa JSE (1):** 2022 sustainability disclosure guidance via an alternate official JSE path after the documented link 403'd.
+- **SFDR survey:** no adopted amendment yet; the review proposal (COM/2025/841, aligning with the Omnibus simplification package) is recorded as a live-link ledger row.
+- **Still manual (1):** Nigerian NSE 2018 sustainability disclosure guidelines — no Wayback snapshot, legacy NSE domain dead, NGX replacement PDF returns HTTP 504. See checklist group A.
+- Working papers: `_fragments/*-round3*`/`asia-alt3` CSVs and `_reports/*` equivalents.
+
 ## Retrieval limitations and integrity
 
 A request for “all files and all versions” cannot be guaranteed from this seed corpus: some issuing bodies provide only a changing live rule page, some source editions are superseded without a public archive, and some file servers rejected automated requests. These cases are marked `official-live-link-only`, `download-failed`, or `blocked-http-202` rather than silently treated as complete. Do not bypass TLS validation or copy copyrighted standards that are not authorized for redistribution.

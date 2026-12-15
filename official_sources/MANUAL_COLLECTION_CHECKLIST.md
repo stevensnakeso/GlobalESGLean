@@ -1,48 +1,35 @@
 # Manual collection checklist
 
-Generated 2026-12-15 (round 2) from `versions.csv` (218 ledger rows). Documents needing manual retrieval, plus live-only references kept for provenance.
+Generated 2026-12-15 (round 3 final) from `versions.csv` (219 ledger rows). Documents needing manual retrieval, plus live-only references kept for provenance.
 
-- Automated mirror failures / blocked: **20** (must collect manually)
-- Not found via automation (investigated): **6** (subset above)
-- Live-link-only references: **109** (mirror optional)
+- Automated mirror failures: **1** (must collect manually)
+- Investigated, no standalone instrument: **6**
+- Live-link-only references: **110** (mirror optional)
 - History coverage incomplete: **35**
 
 ## A. Must collect manually (download failed or blocked)
 
 | Document | Version | Issuer | Source URL | Why automated fetch failed |
 |---|---|---|---|---|
-| EU-ESRS | Delegated Regulation 2023/2772 original OJ | European Commission | https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX:32023R2772 | Official EUR-Lex HTML/PDF endpoints returned HTTP 202 with zero-byte body in collector environment |
-| EU-ESRS | Consolidated version 2025-01-01 | European Commission | https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX:02023R2772-20250101 | Browser session timeouts; remote fallback HTTP 202 zero-byte (2026-12-15 round2). Consolidated text needs manual retrieval. |
-| EU-ESRS | Delegated Regulation 2025/1416 stop-the-clock amendment | European Commission | https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=OJ:L_202501416 | Official amendment indexed; download request returned HTTP 202 with zero bytes |
-| JP-MOE-GF | Green Bond and Sustainability-Linked Bond Guidelines 2020 | Japan MOE | https://www.env.go.jp/content/000042340.pdf | Round2: HTTP 403 from all paths incl. browser; likely geo/bot restriction (2026-12-15). Manual: Japan-accessible network. |
-| JP-MOE-GF | Green Bond and Sustainability-Linked Bond Guidelines 2022 (Japanese) | Japan MOE | https://www.env.go.jp/content/000062348.pdf | Official ministry file returned HTTP 403 from this collection host. |
-| JP-MOE-GF | Green Bond and Sustainability-Linked Bond/Loan Guidelines 2024 | Japan MOE | https://www.env.go.jp/content/000128193.pdf | Official ministry file returned HTTP 403 from this collection host. |
-| OJK_PO51_2017_en | 2017 | OJK | https://www.ojk.go.id/en/kanal/perbankan/regulasi/peraturan-ojk/Documents/Pages/POJK-51-POJK.03-2017-Sustainable-Finance-for-Financial-Services-Institutions,-Issuers,-and-Publicly-Listed-Companies/Sustainable%20Finance%20POJK%2051%20-%202017.pdf | Round2 retry: OJK landing page found via search but endpoint returned 245-byte Request Rejected; no OJK-hosted PDF validated (2026-12-15). |
-| ESRS-amendment | EU 2025/1416 | European Commission | https://eur-lex.europa.eu/eli/reg_del/2025/1416/oj | Browser session timeouts; remote fallback HTTP 202 zero-byte (2026-12-15 round2). |
-| US_SEC_Climate_Rule | 2024 | SEC | https://www.sec.gov/files/rules/final/2024/33-11275.pdf | Round2: browser PDF viewer reached SEC but download incomplete; curl HTTP 403 anti-bot (2026-12-15). |
-| US_SEC_Human_Capital | 2020 | SEC | https://www.sec.gov/files/rules/final/2020/33-10825.pdf | Round2: browser PDF viewer reached SEC but download incomplete; curl HTTP 403 anti-bot (2026-12-15). |
-| US_SEC_Cybersecurity | 2023 | SEC | https://www.sec.gov/files/rules/final/2023/33-11216.pdf | Round2: browser PDF viewer reached SEC but download incomplete; curl HTTP 403 anti-bot (2026-12-15). |
-| CA_OSFI_B15_PDF | 2023 | OSFI | https://www.osfi-bsif.gc.ca/sites/default/files/documents/b15-eng.pdf | Round2: HTTP 404 HTML wrapper at documented URL (2026-12-15). |
-| ZA-JSE-SDG-2022 | June 2022 | Johannesburg Stock Exchange | https://www.jse.co.za/sites/default/files/media/documents/JSE%20Sustainability%20Disclosure%20Guidance_1.pdf | Round2: JSE anti-bot challenge (44KB HTML) not bypassed (2026-12-15). |
-| NG-NSE-SDG-2018 | 2018 | Nigerian Stock Exchange/SEC | http://www.nse.com.ng/Listings-site/corporate-disclosure-site/Documents/Circular%20on%20Sustainability%20Disclosure%20Guidelines.pdf | Round2: legacy NSE domain redirects to unrelated site (2026-12-15). |
+| NG-NSE-SDG-2018 | 2018 | Nigerian Stock Exchange/SEC | http://www.nse.com.ng/Listings-site/corporate-disclosure-site/Documents/Circular%20on%20Sustainability%20Disclosure%20Guidelines.pdf | Round3: no Wayback snapshots; legacy NSE URL dead; NGX replacement PDF returned HTTP 504. Manual: contact NGX/SEC Nigeria or retry later. |
 
-## B. Not found — investigated conclusions
+## B. Investigated — no standalone instrument found
 
-| Document | Version | Issuer | Source URL | Notes |
-|---|---|---|---|---|
-| UK-Taxonomy | framework | UK Government | https://www.gov.uk/government/consultations/green-taxonomy | Round2: gov.uk consultation outcome (2025-07-15) concludes taxonomy would not be effective / not adopted. |
-| Netherlands-ESG | framework | Dutch Government | https://www.government.nl/topics/sustainable-finance | Round2: no standalone national ESG framework; CSRD/ESRS applies via EU law. |
-| Sweden-ESG | framework | Swedish Government | https://www.government.se/government-policy/financial-market-policy/ | Round2: no standalone all-company framework; CSRD/ESRS; SOE sustainability reporting obligations. |
-| Ukraine-ESG | framework | NSSMC Ukraine | https://www.nssmc.gov.ua/en/ | Round2: NSSMC/IFC describing guidance under development, not an issued instrument. |
-| US_OR_ESG | 2023 | Oregon Legislature | https://olis.oregonlegislature.gov/liz/2023R1/Measures/Overview/SB%20543 | Round2 investigation: SB 543 is polystyrene/foodware, not ESG; no standalone Oregon ESG disclosure law verified. |
-| US_NJ_ESG | 2023 | New Jersey Legislature | https://legiscan.com/NJ/bill/S2814/2022 | Round2 investigation: S2814 is STEM fellowship bill; no comprehensive NJ ESG law; sectoral disclosure only. |
+| Document | Issuer | Conclusion |
+|---|---|---|
+| UK-Taxonomy | UK Government | Round2: gov.uk consultation outcome (2025-07-15) concludes taxonomy would not be effective / not adopted. |
+| Netherlands-ESG | Dutch Government | Round2: no standalone national ESG framework; CSRD/ESRS applies via EU law. |
+| Sweden-ESG | Swedish Government | Round2: no standalone all-company framework; CSRD/ESRS; SOE sustainability reporting obligations. |
+| Ukraine-ESG | NSSMC Ukraine | Round2: NSSMC/IFC describing guidance under development, not an issued instrument. |
+| US_OR_ESG | Oregon Legislature | Round2 investigation: SB 543 is polystyrene/foodware, not ESG; no standalone Oregon ESG disclosure law verified. |
+| US_NJ_ESG | New Jersey Legislature | Round2 investigation: S2814 is STEM fellowship bill; no comprehensive NJ ESG law; sectoral disclosure only. |
 
 ## C. Live-link-only references (mirror optional)
 
 | Document | Version | Issuer | Source URL |
 |---|---|---|---|
+| EU-ESRS | Delegated Regulation 2023/2772 original OJ | European Commission | https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX:32023R2772 |
 | US-SEC-CLIMATE | Final rule 2024-03 | SEC | https://www.sec.gov/rules-regulations/2024/03/s7-10-22 |
-| JP-MOE-GF | Green bond and sustainability-linked guidelines | Japan MOE | https://www.env.go.jp/press/press_05339.html |
 | JP-MOE-GF | Green Bond Guidelines 2017 | Japan MOE | https://greenfinanceportal.env.go.jp/en/bond/guideline/guideline.html |
 | JP-MOE-GF | Green Bond and Sustainability-Linked Bond/Loan Guidelines 2026 | Japan MOE | https://www.env.go.jp/press/press_05339.html |
 | China_MOF_standards | current | 财政部 | https://kjs.mof.gov.cn/ |
@@ -150,6 +137,7 @@ Generated 2026-12-15 (round 2) from `versions.csv` (218 ledger rows). Documents 
 | NGFS-Phase-III | 2022 | NGFS | https://www.ngfs.net/en/ngfs-climate-scenarios-central-banks-and-supervisors |
 | NGFS-Phase-IV | 2023 | NGFS | https://www.ngfs.net/en/ngfs-climate-scenarios-central-banks-and-supervisors |
 | GRI-Industry-Series | 2022-2025 | GRI/GSSB | https://www.globalreporting.org/standards/sector-program/ |
+| SFDR-Review-Proposal-2025 | proposal (COM/2025/841) | European Commission | https://eur-lex.europa.eu/legal-content/EN/ALL/?uri=CELEX:52025PC0841 |
 
 ## D. History coverage incomplete (seed registry entries)
 
