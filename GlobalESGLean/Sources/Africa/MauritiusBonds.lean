@@ -1,6 +1,6 @@
 import GlobalESGLean.Basic
 namespace GlobalESGLean.Sources.Africa.MauritiusBonds
-/-- Mauritius Guidelines for Issue of Corporate and Green Bonds (Sep 2021), SHA256 b10d4a7cce82. -/
+/-- Mauritius Guidelines for Issue of Corporate and Green Bonds (Sep 2021), Source: `official_sources/africa/MU/Guideline_Corporate_and_Green_Bonds_2021_en.pdf` (SHA256 b10d4a7cce82). -/
 structure Bond where
   principal : Nat
   maturityYears : Nat

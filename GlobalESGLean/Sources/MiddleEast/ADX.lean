@@ -1,6 +1,6 @@
 import GlobalESGLean.Basic
 namespace GlobalESGLean.Sources.MiddleEast.ADX
-/-- ADX ESG Disclosure Guidance for Listed Companies (June 2025), SHA256 689db635c0a5. -/
+/-- ADX ESG Disclosure Guidance for Listed Companies (June 2025), Source: `official_sources/middle-east/AE/ADX_ESG_Disclosure_Guidance_2025_en.pdf` (SHA256 689db635c0a5). -/
 structure Disclosure where
   emissionsScope1TCO2e : Nat
   emissionsScope2TCO2e : Nat

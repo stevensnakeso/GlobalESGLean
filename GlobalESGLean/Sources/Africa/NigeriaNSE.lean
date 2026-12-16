@@ -1,6 +1,6 @@
 import GlobalESGLean.Basic
 namespace GlobalESGLean.Sources.Africa.NigeriaNSE
-/-- Nigerian Exchange Sustainability Disclosure Guidelines (2018), SHA256 360cb5fbb0cc. -/
+/-- Nigerian Exchange Sustainability Disclosure Guidelines (2018), Source: `official_sources/africa/NG/NG_NSE_Sustainability_Disclosure_Guidelines_2018_en.pdf` (SHA256 360cb5fbb0cc). -/
 structure SustainabilityReport where
   year : Nat
   scope1TCO2e : Nat

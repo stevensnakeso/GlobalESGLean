@@ -1,6 +1,6 @@
 import GlobalESGLean.Basic
 namespace GlobalESGLean.Sources.Africa.JSE
-/-- JSE Sustainability Disclosure Guidance (draft 6 Dec 2021), SHA256 dac92bbefb10; voluntary guidance. -/
+/-- JSE Sustainability Disclosure Guidance (draft 6 Dec 2021). Source: `official_sources/africa/ZA/ZA-JSE-SDG-2022.pdf` (SHA256 dac92bbefb10); voluntary guidance. -/
 structure GuidanceReport where
   climateRisk : Bool
   socialImpact : Bool

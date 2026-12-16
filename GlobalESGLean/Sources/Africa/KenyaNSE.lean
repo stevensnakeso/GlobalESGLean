@@ -1,6 +1,6 @@
 import GlobalESGLean.Basic
 namespace GlobalESGLean.Sources.Africa.KenyaNSE
-/-- NSE Kenya ESG Disclosures Guidance Manual (Nov 2021), SHA256 4301feb5ec89. Normative core metrics. -/
+/-- NSE Kenya ESG Disclosures Guidance Manual (Nov 2021), Source: `official_sources/africa/KE/NSE_ESG_Disclosures_Guidance_2021_en.pdf` (SHA256 4301feb5ec89). Normative core metrics. -/
 structure Disclosure where
   scope1TCO2e : Nat
   scope2TCO2e : Nat

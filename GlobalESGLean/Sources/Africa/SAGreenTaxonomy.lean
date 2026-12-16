@@ -1,6 +1,6 @@
 import GlobalESGLean.Basic
 namespace GlobalESGLean.Sources.Africa.SAGreenTaxonomy
-/-- South African Green Finance Taxonomy Train-the-Trainer (Sep 2022), SHA256 ac65771db0b9. -/
+/-- South African Green Finance Taxonomy Train-the-Trainer (Sep 2022), Source: `official_sources/africa/ZA/South_Africa_Green_Finance_Taxonomy_TrainTrainer_2022_en.pdf` (SHA256 ac65771db0b9). -/
 inductive Objective | climateMitigation | climateAdaptation | water | circularity | pollution | biodiversity deriving DecidableEq, Repr
 structure Activity where
   substantialObjective : Objective

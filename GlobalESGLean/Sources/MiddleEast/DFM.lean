@@ -1,6 +1,6 @@
 import GlobalESGLean.Basic
 namespace GlobalESGLean.Sources.MiddleEast.DFM
-/-- DFM ESG Reporting Guide (2025), SHA256 3a0aa8cb2198. -/
+/-- DFM ESG Reporting Guide (2025), Source: `official_sources/middle-east/AE/DFM_ESG_Reporting_Guide_2025_en.pdf` (SHA256 3a0aa8cb2198). -/
 structure ESGReport where
   scope1TCO2e : Nat
   scope2TCO2e : Nat
