@@ -53,8 +53,10 @@ def recommendedDisclosures : List RecommendedDisclosure :=
   , { pillar := Pillar.strategy, identifier := "c"
       subject := "Describe the resilience of the organization's strategy, taking into consideration different climate-related scenarios, including a 2°C or lower scenario" }
   , { pillar := Pillar.riskManagement, identifier := "a"
-      subject := "Describe how the organization identifies, assesses, and manages climate-related risks" }
+      subject := "Describe the organization's processes for identifying and assessing climate-related risks" }
   , { pillar := Pillar.riskManagement, identifier := "b"
+      subject := "Describe the organization's processes for managing climate-related risks" }
+  , { pillar := Pillar.riskManagement, identifier := "c"
       subject := "Describe how processes for identifying, assessing, and managing climate-related risks are integrated into the organization's overall risk management" }
   , { pillar := Pillar.metricsAndTargets, identifier := "a"
       subject := "Disclose the metrics used by the organization to assess climate-related risks and opportunities in line with its strategy and risk management process" }

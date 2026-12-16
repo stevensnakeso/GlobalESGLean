@@ -5,10 +5,8 @@ namespace GlobalESGLean.Standards.TCFD
 /-!
 # TCFD Status Report series — shared structures
 
-The TCFD published annual status reports documenting progress in the adoption
-and implementation of its recommendations (monitoring documents, not new
-normative instruments). This module defines the shared record structure used by
-`StatusReport2021.lean`, `StatusReport2022.lean`, and `StatusReport2023.lean`.
+Annual reports are monitoring documents, not normative instruments. The selected
+facts below support comparable retrieval, not proof of qualitative conclusions.
 -/
 
 /-- A monitored supporter or adopter population mentioned in a status report. -/
@@ -24,18 +22,33 @@ structure JurisdictionFact where
   fact : String
   deriving Repr
 
-/-- An annual TCFD status report as modeled here: headline monitoring facts. -/
+/-- Comparable headline metric with its units and source locator/qualifier. -/
+structure MonitoringFact where
+  label : String
+  value : Nat
+  unit : String
+  sourceNote : String
+  deriving Repr
+
+instance : Inhabited MonitoringFact :=
+  ⟨{ label := "", value := 0, unit := "", sourceNote := "" }⟩
+
+/-- An annual TCFD status report as modeled here: selected monitoring facts. -/
 structure StatusReport where
   reportYear : Nat
   reportTitle : String
   supportEndorsements : SupporterPopulation
   jurisdictionFacts : List JurisdictionFact
+  monitoringFacts : List MonitoringFact
   sourcePath : String
   sha256Short : String
   deriving Repr
 
-/-- Status reports form a versioned monitoring series; each year's report is
-    preserved as a separate version rather than rewriting prior reports. -/
+/-- Status reports form a versioned monitoring series. -/
 def seriesYears : List Nat := [2021, 2022, 2023]
+
+/-- Arithmetic comparison of two comparable counts; conclusions remain bounded
+    to the stated source figures and do not imply causal or qualitative change. -/
+def countIncrease (earlier later : MonitoringFact) : Nat := later.value - earlier.value
 
 end GlobalESGLean.Standards.TCFD
