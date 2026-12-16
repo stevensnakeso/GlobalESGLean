@@ -4,7 +4,7 @@ import GlobalESGLean.Basic
 # Japan MOE Green Finance Guidelines — 2022 Japanese edition
 
 Provenance: `official_sources/asia-pacific/JP/JP-MOE-GF_2022-Japanese.pdf`
-SHA-256 (first 12): `82713c82b437`. The Japanese text layer is extractable
+SHA-256 (first 12): `82713c442418`. The Japanese text layer is extractable
 (about 7,500 words); this bounded model captures the green bond/loan and
 sustainability-linked process headings, not a translation of every detailed
 criterion. This remains a distinct version from the 2024 guideline

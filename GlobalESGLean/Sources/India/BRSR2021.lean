@@ -22,19 +22,31 @@ inductive Edition where
 /-- Listed entity metrics used for applicability. -/
 structure Report where
   edition : Edition
+  fiscalYearStart : Nat
   marketCapRank : Nat
   essentialReported : Bool
   leadershipReported : Bool
   deriving DecidableEq, Repr
 
-/-- Mandatory filing applies to top 1000 entities from FY 2022-23. -/
-def mandatory (r : Report) : Prop := r.marketCapRank ≤ 1000
+/-- Mandatory filing applies to the top 1000 listed entities by market
+    capitalization from FY 2022-23; FY 2021-22 was voluntary. -/
+def mandatory (r : Report) : Prop :=
+  r.marketCapRank ≤ 1000 ∧ 2022 ≤ r.fiscalYearStart
 
 /-- Essential indicators are mandatory; leadership indicators are voluntary. -/
 def valid (r : Report) : Prop := mandatory r → r.essentialReported = true
 
-/-- Illustrative listed entity. -/
-example : valid { edition := .circular, marketCapRank := 500, essentialReported := true, leadershipReported := false } := by
+/-- Illustrative listed entity, FY 2022-23 (mandatory year). -/
+example : mandatory { edition := .circular, fiscalYearStart := 2022, marketCapRank := 500, essentialReported := true, leadershipReported := false } := by
+  unfold mandatory
+  exact ⟨by decide, by decide⟩
+
+/-- FY 2021-22: the same entity was not yet mandatory. -/
+example : ¬ mandatory { edition := .format, fiscalYearStart := 2021, marketCapRank := 500, essentialReported := true, leadershipReported := false } := by
+  unfold mandatory
+  exact fun h => absurd h.2 (by decide)
+
+example : valid { edition := .circular, fiscalYearStart := 2022, marketCapRank := 500, essentialReported := true, leadershipReported := false } := by
   unfold valid mandatory
   exact fun _ => rfl
 
