@@ -32,17 +32,17 @@ def scoreFor (a : AssetClass) (o : DataOption) : Option DataQualityScore :=
   | .projectFinance, .option3b => some .score4
   | .projectFinance, .option3c => some .score5
   | .commercialRealEstate, .option1a => some .score1
-  | .commercialRealEstate, .option1b => some .score1
-  | .commercialRealEstate, .option2a => some .score2
-  | .commercialRealEstate, .option2b => some .score3
-  | .commercialRealEstate, .option3 => some .score4
+  | .commercialRealEstate, .option1b => some .score2
+  | .commercialRealEstate, .option2a => some .score3
+  | .commercialRealEstate, .option2b => some .score4
+  | .commercialRealEstate, .option3 => some .score5
   | .mortgages, .option1a => some .score1
-  | .mortgages, .option1b => some .score1
-  | .mortgages, .option2a => some .score2
-  | .mortgages, .option2b => some .score3
-  | .mortgages, .option3 => some .score4
+  | .mortgages, .option1b => some .score2
+  | .mortgages, .option2a => some .score3
+  | .mortgages, .option2b => some .score4
+  | .mortgages, .option3 => some .score5
   | .motorVehicleLoans, .option1a => some .score1
-  | .motorVehicleLoans, .option1b => some .score2
+  | .motorVehicleLoans, .option1b => some .score1
   | .motorVehicleLoans, .option2a => some .score2
   | .motorVehicleLoans, .option2b => some .score3
   | .motorVehicleLoans, .option3a => some .score4
@@ -76,7 +76,7 @@ def estimationConditions (e : EstimationEvidence) : Prop :=
 
 example : scoreFor .listedEquityAndCorporateBonds .option1a = some .score1 := by decide
 example : scoreFor .listedEquityAndCorporateBonds .option3c = some .score5 := by decide
-example : scoreFor .commercialRealEstate .option3 = some .score4 := by decide
+example : scoreFor .commercialRealEstate .option3 = some .score5 := by decide
 example : scoreFor .sovereignDebt .option3b = some .score5 := by decide
 example : scoreFor .mortgages .option3a = none := by decide
 end GlobalESGLean.Standards.PCAF.DataHierarchy
