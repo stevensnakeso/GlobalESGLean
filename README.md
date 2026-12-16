@@ -84,4 +84,4 @@ tracked in the conversion reports.
 
 ## License
 
-Apache-2.0 (planned; add the full license text before publishing substantial contributions).
+Apache-2.0 — see [LICENSE](LICENSE).
