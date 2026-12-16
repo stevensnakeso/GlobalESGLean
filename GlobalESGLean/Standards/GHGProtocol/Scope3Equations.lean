@@ -85,6 +85,69 @@ allocation, portfolio snapshot/representative average, and scope 1/2 screening. 
 def cat15Boundary (applicable proportionalAllocation portfolioBasis excludesScope12 evidence : Bool) : Bool :=
   applicable && proportionalAllocation && portfolioBasis && excludesScope12 && evidence
 
+/-- Category 2: purchased/acquired capital goods in the reporting year multiplied by
+cradle-to-gate factor. The standard's minimum boundary is production of acquired
+capital goods; source-described methods include supplier-specific, hybrid, average-data,
+and spend-based. Units and factor compatibility remain an external audit. -/
+def cat2 (capitalGoodsAcquired cradleToGateFactor scale : Nat) : Nat :=
+  emissions capitalGoodsAcquired cradleToGateFactor scale
+/-- Attests acquisition during reporting year, cradle-to-gate boundary, separation
+from category 1, and exclusion of reporter-owned/controlled Scope 1/2 emissions. -/
+def cat2Boundary (acquiredThisYear cradleToGate distinctFromCat1 excludesOwnScope12 evidence : Bool) : Bool :=
+  acquiredThisYear && cradleToGate && distinctFromCat1 && excludesOwnScope12 && evidence
+
+/-- Category 6: business-trip passenger-distance or trip activity × mode-specific
+emission factor. Mode, class, and supplier/activity data choices are not prescribed
+by this normalized equation; carrier life-cycle emissions are optional, not minimum. -/
+def cat6 (businessTravelActivity modeFactor scale : Nat) : Nat :=
+  emissions businessTravelActivity modeFactor scale
+/-- Attests business-related employee travel in the reporting year, excludes owned
+or operated vehicles (Scope 1/2), and documents transport-carrier operational emissions;
+vehicle/infrastructure manufacture is optional. -/
+def cat6Boundary (businessTripThisYear nonOwnedOrOperated carrierScope12Included evidence : Bool) : Bool :=
+  businessTripThisYear && nonOwnedOrOperated && carrierScope12Included && evidence
+
+/-- Category 7: employee commute distance or commute activity × mode-specific factor.
+Teleworking is an optional boundary element in the standard, not an asserted minimum. -/
+def cat7 (commutingActivity modeFactor scale : Nat) : Nat :=
+  emissions commutingActivity modeFactor scale
+/-- Attests home-to-worksite employee transportation in the reporting year and
+Scope 1/2 emissions from employees and transport providers; teleworking is optional. -/
+def cat7Boundary (homeToWorkThisYear employeeAndProviderScope12 evidence : Bool) : Bool :=
+  homeToWorkThisYear && employeeAndProviderScope12 && evidence
+
+/-- Category 9: downstream distribution activity (e.g. tonne-distance) × mode/storage
+factor for sold products. Methods may use distance-, activity-, or spend-based data. -/
+def cat9 (downstreamDistributionActivity factor scale : Nat) : Nat :=
+  emissions downstreamDistributionActivity factor scale
+/-- Attests reporting-year sold products transported between reporter operations and
+end consumer when not paid for by reporter, including retail/storage, and provider,
+distributor, retailer Scope 1/2 use emissions; life-cycle manufacture is optional. -/
+def cat9Boundary (soldThisYear afterOperationsNotPaidByReporter retailStorageIncluded providerScope12Included evidence : Bool) : Bool :=
+  soldThisYear && afterOperationsNotPaidByReporter && retailStorageIncluded && providerScope12Included && evidence
+
+/-- Category 10: intermediate products sold this reporting year × downstream processing
+factor. The standard specifies the downstream processors' Scope 1/2 processing emissions
+as minimum; activity/factor unit construction is a normalized screening equation. -/
+def cat10 (intermediateProductsSold processingFactor scale : Nat) : Nat :=
+  emissions intermediateProductsSold processingFactor scale
+/-- Attests intermediate products sold in reporting year and downstream-company
+Scope 1/2 emissions arising during processing; documents data, allocation, and assumptions. -/
+def cat10Boundary (intermediateSoldThisYear downstreamProcessingScope12 evidence : Bool) : Bool :=
+  intermediateSoldThisYear && downstreamProcessingScope12 && evidence
+
+/-- Category 13: attestational screening only. The standard defines emissions from
+operation of reporter-owned assets leased to other entities (lessor), excluding amounts
+in Scope 1/2; it does not provide a universal arithmetic activity/factor formula here. -/
+def cat13Boundary (ownedAndLeasedThisYear lessorScope12OfLesseeUse excludesOwnScope12 evidence : Bool) : Bool :=
+  ownedAndLeasedThisYear && lessorScope12OfLesseeUse && excludesOwnScope12 && evidence
+
+/-- Category 14: attestational screening only. The standard's minimum is franchisee
+Scope 1/2 emissions from operation of franchises in the reporting year not included
+in reporter Scope 1/2; no universal arithmetic formula is specified here. -/
+def cat14Boundary (franchiseOperatedThisYear franchiseeScope12 excludesReporterScope12 evidence : Bool) : Bool :=
+  franchiseOperatedThisYear && franchiseeScope12 && excludesReporterScope12 && evidence
+
 /-- Category-level evidence record: these flags record review, not independent verification. -/
 structure EquationEvidence where
   boundaryReviewed : Bool
@@ -94,20 +157,32 @@ structure EquationEvidence where
   deriving DecidableEq, Repr
 
 example : cat1 100 1200 1000 = 120 := by decide
+example : cat2 100 1200 1000 = 120 := by decide
 example : cat3 80 250 100 = 200 := by decide
 example : cat4 500 40 1000 = 20 := by decide
 example : cat5 10 250 10 = 250 := by decide
+example : cat6 20 750 10 = 1500 := by decide
+example : cat7 15 200 10 = 300 := by decide
 example : cat8 1000 180 365 = 493 := by decide
+example : cat9 40 50 10 = 200 := by decide
+example : cat10 60 90 10 = 540 := by decide
 example : cat11 100 3650 100 = 3650 := by decide
 example : cat12 40 125 10 = 500 := by decide
 example : cat15 5000 2500 = 1250 := by decide
 example : cat1Boundary true true true true true = true := by decide
+example : cat2Boundary true true true true true = true := by decide
 example : cat3Boundary true true true true true = true := by decide
 example : cat4Boundary true true true true true true = true := by decide
 example : cat5Boundary true true true true true = true := by decide
+example : cat6Boundary true true true true = true := by decide
+example : cat7Boundary true true true = true := by decide
 example : cat8Boundary true true true true true = true := by decide
+example : cat9Boundary true true true true true = true := by decide
+example : cat10Boundary true true true = true := by decide
 example : cat11Boundary true true true true true = true := by decide
 example : cat12Boundary true true true = true := by decide
+example : cat13Boundary true true true true = true := by decide
+example : cat14Boundary true true true true = true := by decide
 example : cat15Boundary true true true true true = true := by decide
 
 end GlobalESGLean.Standards.GHGProtocol.Scope3Equations

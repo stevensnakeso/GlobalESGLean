@@ -109,7 +109,7 @@ def coverageMatrix : List CoverageRow := [
   ⟨.employeeCommuting, .boundedMethodAndAttestations⟩,
   ⟨.upstreamLeasedAssets, .attestationOnly⟩,
   ⟨.downstreamTransport, .boundedMethodAndAttestations⟩,
-  ⟨.processingSoldProducts, .attestationOnly⟩,
+  ⟨.processingSoldProducts, .boundedMethodAndAttestations⟩,
   ⟨.useSoldProducts, .boundedMethodAndAttestations⟩,
   ⟨.endOfLife, .attestationOnly⟩,
   ⟨.downstreamLeasedAssets, .attestationOnly⟩,
