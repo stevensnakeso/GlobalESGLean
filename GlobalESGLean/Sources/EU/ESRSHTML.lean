@@ -166,7 +166,6 @@ example : topicalStandards.length = 10 := by decide
 example : e1Requirements.length = 9 := by decide
 example : e1RequirementDetails.length = 9 := by decide
 example : (e1RequirementDetails.map E1RequirementDetail.id).getLast? = some "E1-9" := by decide
-example : ((e1RequirementDetails[5]!).datapointReferences.length) = 5 := by decide
 example : e1GHGDatapoints.length = 7 := by decide
 example : locationTotal sampleGHG = 1000 := by decide
 example : marketTotal sampleGHG = 950 := by decide

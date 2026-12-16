@@ -83,4 +83,32 @@ theorem illustrative_checks : selectedChecks illustrativeProfile illustrativeDis
 def humanAuditItems : List String :=
   ["materiality of climate risks, targets and Scope 1/2 emissions", "issuer-specific filer status and exemptions", "operative compliance-year calendar and transition provisions", "financial statement weather-related cost thresholds and de minimis rules", "attestation scope, assurance level and assurance-provider independence"]
 
+/-- Complete Subpart 1500 inventory (subjects summarized from adopted rule text). -/
+structure DisclosureItem where
+  identifier : String
+  subject : String
+  applicability : String
+  deriving DecidableEq, Repr
+
+ def disclosureItemInventory : List DisclosureItem := [
+  ⟨"Item 1500", "Definitions of climate-related risks and opportunities", "Definitions apply throughout Subpart 1500"⟩,
+  ⟨"Item 1501", "Governance: board oversight and management role", "Registrants; disclose material climate-risk governance"⟩,
+  ⟨"Item 1502(a)", "Material climate-related risks and time horizons", "Risks reasonably likely to materially affect business, results, or financial condition"⟩,
+  ⟨"Item 1502(b)", "Material impacts on strategy, business model, and outlook", "If material climate-related risks identified"⟩,
+  ⟨"Item 1502(c)", "Expenditures and financial-estimate impacts of mitigation or adaptation", "If mitigation or adaptation activities undertaken"⟩,
+  ⟨"Item 1502(e)", "Transition plan and implementation updates", "If registrant adopts a transition plan for a material transition risk"⟩,
+  ⟨"Item 1502(f)", "Scenario analysis disclosures", "If scenario analysis is used and indicates reasonably likely material impact"⟩,
+  ⟨"Item 1502(g)", "Internal carbon price", "If material to evaluating or managing a material climate risk"⟩,
+  ⟨"Item 1503", "Processes for identifying, assessing, and managing climate risks; integration with overall risk management", "If registrant has material climate-related risks"⟩,
+  ⟨"Item 1504", "Material climate-related targets and goals, progress, expenditures, and financial impacts", "If target or goal has materially affected or is reasonably likely to materially affect business, results, or financial condition"⟩,
+  ⟨"Item 1505", "Scope 1 and Scope 2 greenhouse-gas emissions metrics", "LAFs and non-exempt AFs when emissions are material"⟩,
+  ⟨"Item 1506", "Attestation report on Scope 1 and Scope 2 emissions disclosure", "LAF/AF registrants required to report emissions; phased assurance"⟩,
+  ⟨"Item 1507", "Safe harbor for certain climate disclosures", "Forward-looking disclosures under Items 1502(e)-(g) and 1504, subject to exceptions"⟩,
+  ⟨"Item 1508", "Interactive data (Inline XBRL) tagging", "Climate disclosures required by Items 1500-1507"⟩,
+  ⟨"Form 10-K / 10-Q", "Domestic filing placement and quarterly update structure", "Subpart 1500 disclosures generally in Form 10-K; Scope 1/2 metrics may be in second-quarter Form 10-Q or amendment"⟩,
+  ⟨"Form 20-F", "Foreign private issuer annual-report placement", "FPIs provide Subpart 1500 disclosures in Form 20-F or amendment as specified"⟩
+ ]
+
+ theorem disclosureItemInventory_nonempty : disclosureItemInventory ≠ [] := by decide
+
 end GlobalESGLean.Sources.US.SECClimate

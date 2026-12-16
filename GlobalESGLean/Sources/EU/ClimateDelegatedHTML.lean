@@ -58,7 +58,10 @@ structure ScreeningCriteriaRow where
   activityName : String
   objective : ClimateObjective
   substantialContributionForm : CriterionForm
+  substantialContributionCondition : String
   dnsHRequired : Bool
+  dnsHConditions : List String
+  sourceReference : String
   deriving DecidableEq, Repr
 
 /-- A row meets the modeled screen only when substantial contribution and all
@@ -76,13 +79,36 @@ DNSH. This is only the logical shape, not a full legal assessment. -/
 def assessmentCheck (row : ScreeningCriteriaRow) (a : CriteriaAssessment) : Bool :=
   a.substantialContribution && (!row.dnsHRequired || a.dnsHChecksSatisfied)
 
+ /-- Representative enacted activity rows, not a full transcription of the Annexes.
+Conditions are concise paraphrases; all six environmental objectives and detailed
+thresholds/application rules are not exhaustively encoded. -/
+def representativeCriteriaRows : List ScreeningCriteriaRow := [
+  ⟨"4.1", "Electricity generation using solar photovoltaic technology", .mitigation,
+    .activityDescription, "The activity generates electricity using solar PV technology.", true,
+    ["Adaptation: comply with Annex I Appendix A", "Water: N/A", "Circular economy: assess availability and, where feasible, use durable, recyclable, dismantlable and refurbishable equipment", "Pollution: N/A", "Biodiversity: comply with Annex I Appendix D"],
+    "Annex I, section 4.1"⟩,
+  ⟨"4.3", "Electricity generation from wind power", .mitigation,
+    .activityDescription, "The activity generates electricity from wind power.", true,
+    ["Adaptation: comply with Annex I Appendix A", "Water: N/A", "Circular economy: assess availability and, where feasible, use durable, recyclable, dismantlable and refurbishable equipment", "Pollution: N/A", "Biodiversity: comply with Annex I Appendix D"],
+    "Annex I, section 4.3"⟩,
+  ⟨"1.1", "Afforestation", .adaptation, .processOrPractice,
+    "Implement physical and non-physical adaptation solutions that substantially reduce the most important material physical climate risks, identified by a robust climate risk and vulnerability assessment.", true,
+    ["Mitigation: prior afforestation plan of at least five years (or national minimum), continuously updated; subsequent forest management plan of at least ten years", "Water: apply relevant DNSH criteria", "Circular economy/pollution/biodiversity: apply relevant DNSH criteria", "Adaptation solutions must not adversely affect others' resilience, should favour nature-based solutions where possible, align with adaptation plans, and be monitored"],
+    "Annex II, section 1.1"⟩,
+  ⟨"1.2", "Rehabilitation and restoration of forests, including restoration of forest ecosystems", .adaptation,
+    .processOrPractice, "Implement physical and non-physical adaptation solutions that substantially reduce the most important material physical climate risks, identified by robust assessment.", true,
+    ["Mitigation: meet the activity's Annex II forest-management and mitigation DNSH criteria", "Other environmental objectives: meet applicable Annex II DNSH criteria"],
+    "Annex II, section 1.2"⟩]
+
 /-- Illustrative row shape only (no claim about its precise criterion). -/
 def illustrativeMitigationRow : ScreeningCriteriaRow :=
-  ⟨"sample", "illustrative economic activity", .mitigation, .quantitativeThreshold, true⟩
+  ⟨"sample", "illustrative economic activity", .mitigation, .quantitativeThreshold,
+    "illustrative contribution condition", true, ["illustrative DNSH condition"], "illustrative only"⟩
 
 /-- Illustrative row shape only. -/
 def illustrativeAdaptationRow : ScreeningCriteriaRow :=
-  ⟨"sample", "illustrative economic activity", .adaptation, .processOrPractice, true⟩
+  ⟨"sample", "illustrative economic activity", .adaptation, .processOrPractice,
+    "illustrative contribution condition", true, ["illustrative DNSH condition"], "illustrative only"⟩
 
 example : annexFor .mitigation = 1 := by decide
 example : annexFor .adaptation = 2 := by decide

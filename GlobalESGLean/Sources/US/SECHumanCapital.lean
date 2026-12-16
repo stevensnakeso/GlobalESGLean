@@ -47,4 +47,21 @@ theorem material_omission_fails : materialTopicDisclosed ⟨true, false, false, 
 def humanAuditItems : List String :=
   ["identify material workforce topics for the registrant", "choose meaningful entity-specific measures", "validate workforce boundaries and methodology", "assess privacy, estimation and year-to-year comparability"]
 
+/-- Source's non-exclusive human-capital topic examples under Item 101(c); no universal metric set. -/
+structure DisclosureItem where
+  identifier : String
+  subject : String
+  applicability : String
+  deriving DecidableEq, Repr
+
+ def disclosureItemInventory : List DisclosureItem := [
+  ⟨"Regulation S-K Item 101(c)(1)(xiii)", "Description of human capital resources", "To the extent material to understanding the registrant's business as a whole"⟩,
+  ⟨"Item 101(c)(1)(xiii) example", "Attraction of personnel", "Non-exclusive example; disclose when material"⟩,
+  ⟨"Item 101(c)(1)(xiii) example", "Development of personnel", "Non-exclusive example; disclose when material"⟩,
+  ⟨"Item 101(c)(1)(xiii) example", "Retention of personnel", "Non-exclusive example; disclose when material"⟩,
+  ⟨"Item 101(c)(1)(xiii)", "Human-capital measures or objectives management focuses on in managing the business", "Include material measures or objectives; entity and industry specific"⟩
+ ]
+
+ theorem disclosureItemInventory_nonempty : disclosureItemInventory ≠ [] := by decide
+
 end GlobalESGLean.Sources.US.SECHumanCapital

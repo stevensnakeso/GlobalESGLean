@@ -53,4 +53,24 @@ theorem late_incident_fails : incidentChecks ⟨true, true, true, 5, false⟩ = 
 def humanAuditItems : List String :=
   ["materiality determination and time of determination", "incident scope and impact based on known information", "Attorney General delay eligibility and duration", "risk disclosure completeness and Inline XBRL presentation"]
 
-end GlobalESGLean.Sources.US.SECCybersecurity
+
+/-- Source inventory of adopted cybersecurity disclosure items; applicability text is descriptive, not a compliance engine. -/
+structure DisclosureItem where
+  identifier : String
+  subject : String
+  applicability : String
+  deriving DecidableEq, Repr
+
+ def disclosureItemInventory : List DisclosureItem := [
+  ⟨"Form 8-K Item 1.05(a)", "Material cybersecurity incident: nature, scope, and timing", "Any registrant determining a cybersecurity incident is material"⟩,
+  ⟨"Form 8-K Item 1.05(a)", "Material cybersecurity incident: impact or reasonably likely impact", "Any registrant determining a cybersecurity incident is material"⟩,
+  ⟨"Form 8-K Item 1.05(b)", "Amendment supplying information unavailable at initial filing", "When information called for by 1.05(a) was not determined or unavailable"⟩,
+  ⟨"Regulation S-K Item 106(b)", "Processes for assessing, identifying, and managing material cyber risks", "Registrants subject to Regulation S-K"⟩,
+  ⟨"Regulation S-K Item 106(b)", "Whether cyber risks materially affected or are reasonably likely to materially affect strategy, results, or financial condition", "Registrants subject to Regulation S-K"⟩,
+  ⟨"Regulation S-K Item 106(c)(1)", "Board oversight of risks from cybersecurity threats", "Registrants subject to Regulation S-K"⟩,
+  ⟨"Regulation S-K Item 106(c)(2)", "Management role in assessing and managing material cyber risks", "Registrants subject to Regulation S-K"⟩,
+  ⟨"Form 20-F Item 16K", "Foreign private issuer cybersecurity governance disclosures", "Foreign private issuers filing Form 20-F"⟩
+ ]
+
+ theorem disclosureItemInventory_nonempty : disclosureItemInventory ≠ [] := by decide
+
