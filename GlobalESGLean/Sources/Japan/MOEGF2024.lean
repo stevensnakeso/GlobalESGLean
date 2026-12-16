@@ -1,12 +1,17 @@
 import GlobalESGLean.Basic
 
 /-!
-# Japan MOE Green Finance Guidelines — 2024 edition
+# Japan MOE Green Finance Guidelines — English text (filename `2024`)
 
 Provenance: `official_sources/asia-pacific/JP/JP-MOE-GF_2024.pdf`
 SHA-256 (first 12): `0df7d628ae25`. Issuer: Ministry of the Environment,
 Japan. Green bonds/loans and sustainability-linked instruments. Bounded model;
-distinct version from the 2022 Japanese edition (see `MOEGF2022.lean`).
+distinct text from the 2022 Japanese edition (see `MOEGF2022.lean`).
+
+Provenance note: although the mirrored filename says `2024`, the document's
+own cover and revision history state the July 2022 revised edition
+("Revised in July 2022", 139 pages). The filename appears to reflect the
+mirror date, not the edition. Recorded here to prevent version confusion.
 -/
 
 namespace GlobalESGLean.Sources.Japan.MOEGF2024
