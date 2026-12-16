@@ -15,6 +15,10 @@ recommended by the TNFD for identifying and assessing nature-related
 dependencies, impacts, risks and opportunities. The guidance describes a
 scoping step, a working-hypothesis generation step, and the four phases.
 This module models the phase structure and the phase-gating logic.
+
+Provenance note: although the mirrored filename says `2023`, the document's
+own cover states "Version 2.0 — October 2026". The filename appears to
+reflect an earlier draft or the mirror naming, not the edition date.
 -/
 
 /-- The four LEAP phases, in assessment order. -/
