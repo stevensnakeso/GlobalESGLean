@@ -1,6 +1,17 @@
 import GlobalESGLean.Standards.PCAF.AssetClasses
 
-/-! PCAF Part A (2022), Annex 10.1, Tables 10.1-1–10.1-7, printed pp. 141–148. Option-to-score mapping and attestation of qualitative estimation guidance. -/
+/-!
+PCAF Part A (2022), Annex 10.1, Tables 10.1-1–10.1-7, printed pp. 141–148.
+Option-to-score mapping and attestation of qualitative estimation guidance.
+
+Verification status (layout-preserving source audit, 2026-12-16): Tables
+10.1-1 (listed equity/corporate bonds, after correction), 10.1-4 (CRE),
+10.1-5 (mortgages), 10.1-6 (motor vehicle loans) and 10.1-7 (sovereign
+debt) were verified against the source tables; the business-loans/unlisted-
+equity (10.1-2) and project-finance (10.1-3) mappings could NOT be fully
+verified from the extracted layout and should be audited against the
+rendered pages before being treated as authoritative.
+-/
 namespace GlobalESGLean.Standards.PCAF.DataHierarchy
 open GlobalESGLean.Standards.PCAF.AssetClasses
 inductive DataOption where
@@ -12,10 +23,10 @@ def scoreFor (a : AssetClass) (o : DataOption) : Option DataQualityScore :=
   match a, o with
   | .listedEquityAndCorporateBonds, .option1a => some .score1
   | .listedEquityAndCorporateBonds, .option1b => some .score2
-  | .listedEquityAndCorporateBonds, .option2a => some .score2
+  | .listedEquityAndCorporateBonds, .option2a => some .score3
   | .listedEquityAndCorporateBonds, .option2b => some .score3
-  | .listedEquityAndCorporateBonds, .option3a => some .score3
-  | .listedEquityAndCorporateBonds, .option3b => some .score4
+  | .listedEquityAndCorporateBonds, .option3a => some .score4
+  | .listedEquityAndCorporateBonds, .option3b => some .score5
   | .listedEquityAndCorporateBonds, .option3c => some .score5
   | .businessLoansAndUnlistedEquity, .option1a => some .score1
   | .businessLoansAndUnlistedEquity, .option1b => some .score2
