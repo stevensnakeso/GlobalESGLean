@@ -3,7 +3,7 @@ import GlobalESGLean.Basic
 /-!
 Source: `official_sources/asia-pacific/HK/HKEX_ESG_Climate_FAQ_Consolidated_2026_en.pdf`.
 SHA-256 `2002ddd84106`; HKEX consolidated issuer FAQs, November 2026, Hong Kong; ESG, climate and governance.
-FAQ guidance is interpretive; the Listing Rules control in case of conflict. Chinese translation duplicate `HKEX_ESG_Climate_FAQ_Consolidated_2026_zh.pdf` is represented here, not formalized separately.
+FAQ guidance is interpretive; the Listing Rules control in case of conflict. Chinese translation duplicate `official_sources/asia-pacific/HK/HKEX_ESG_Climate_FAQ_Consolidated_2026_zh.pdf` (SHA256 ead9a4c10e02) is represented here, not formalized separately. Note: the source is HKEX's consolidated "Guidance Materials for Listed Issuers" (approx. 270k words); this module models only the climate-related FAQ content, not the entire document.
 -/
 namespace GlobalESGLean.Sources.HK.ClimateFAQ2026
 

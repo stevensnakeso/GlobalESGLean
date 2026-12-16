@@ -4,6 +4,7 @@ import GlobalESGLean.Basic
 Source: `official_sources/asia-pacific/HK/HKEX_ESG_Code_ISSB_Implementation_Guide_2025_en.pdf`.
 SHA-256 `60899ec71fc6`; HKEX, September 2025; Hong Kong; environmental, social, governance and ISSB alignment.
 This model preserves equivalence mapping and applicability dates as simplified attestations.
+Chinese (Traditional) translation duplicate `official_sources/asia-pacific/HK/HKEX_ESG_Code_ISSB_Implementation_Guide.pdf` (SHA256 fd22ed23d14c, dated 2025-09) is represented by this English module; unique Chinese-only wording is not systematically compared.
 -/
 namespace GlobalESGLean.Sources.HK.ISSBGuide2025
 

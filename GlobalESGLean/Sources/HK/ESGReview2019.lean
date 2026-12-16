@@ -3,7 +3,7 @@ import GlobalESGLean.Basic
 /-!
 Source: `official_sources/asia-pacific/HK/history/HKEX_ESG_Review_2019_Consultation_Conclusions_en.pdf`.
 SHA-256 `56e2939804ac`; HKEX consultation conclusions, December 2019; Hong Kong; environmental, social and governance.
-Versioned historical decision record; it must not be silently equated with current Appendix C2. Chinese translation duplicate `history/HKEX_ESG_Review_2019_Consultation_Conclusions_zh.pdf` is represented by this English module.
+Versioned historical decision record; it must not be silently equated with current Appendix C2. Chinese translation duplicate `official_sources/asia-pacific/HK/history/HKEX_ESG_Review_2019_Consultation_Conclusions_zh.pdf` (SHA256 746d0b91d1f2) is represented by this English module; unique Chinese-only wording is not systematically compared.
 -/
 namespace GlobalESGLean.Sources.HK.ESGReview2019
 
