@@ -17,27 +17,43 @@ The project is intended as a reusable foundation for comparing requirements, det
 
 ```text
 GlobalESGLean/
-├── GlobalESGLean/        # Lean modules (shared types, GRI 305 demo, India BRSR demos)
+├── GlobalESGLean/        # Lean modules
+│   ├── Basic.lean        # shared ESG types and guideline representation
+│   ├── GRI305Demo.lean, IndiaBRSR*.lean # early demo modules
+│   ├── Sources/          # jurisdiction formalizations
+│   │   ├── Africa/ Canada/ China/ EU/ Europe/ HK/ India/
+│   │   ├── Indonesia/ Japan/ LatinAmerica/ MiddleEast/
+│   │   ├── Singapore/ UN/ US/
+│   └── Standards/        # global standards-body formalizations
+│       ├── GHGProtocol/ GRI/ PCAF/ SBTi/ TCFD/ TNFD/
 ├── Main.lean             # console demo executable entry point
 ├── docs/                 # demo write-ups
 ├── official_sources/     # versioned official ESG source archive
 │   ├── versions.csv      # master per-edition source ledger
 │   ├── registry.csv      # seed source registry
-│   ├── JURISDICTION_SCOPE_M49.csv # UN M49 countries/areas review inventory
 │   ├── SHA256SUMS.txt    # checksums of mirrored source documents
-│   ├── COVERAGE_AUDIT_2026-12-15.md # jurisdiction/path coverage audit
-│   ├── MANUAL_COLLECTION_CHECKLIST.md # manual-retrieval checklist
-│   ├── _fragments/       # collection-time CSV snapshots (historical paths)
-│   ├── _reports/         # reports and validation evidence
-│   ├── africa/ZA/        # geography / ISO 3166-1 alpha-2 jurisdiction code
-│   ├── asia-pacific/HK/  # country or territory sources
-│   ├── europe/EU/        # EU supranational instruments
-│   ├── north-america/US/Federal/ # federal sources vs subnational sources
-│   └── global/GRI/       # international standards body sources
+│   ├── _reports/         # collection audits and conversion reports
+│   │   ├── LEAN_CONVERSION_MANIFEST.md # source → module manifest
+│   │   └── lean-conversion-*.md         # per-batch conversion reports
+│   ├── africa/ asia-pacific/ europe/ middle-east/
+│   ├── north-america/ latin-america/ global/ # geography sources
 ├── lakefile.toml         # Lake package definition
 ├── lean-toolchain        # Lean version
 └── README.md
 ```
+
+## Source-to-Lean conversion workflow
+
+Every convertible document in `official_sources/` (PDF/HTML) is converted in a
+two-stage pipeline: (1) the document is rendered into readable natural-language
+text (`pdftotext` for PDFs, tag-stripping for HTML); (2) the text is formalized
+into a Lean module under `GlobalESGLean/Sources/` (jurisdiction) or
+`GlobalESGLean/Standards/` (global standards body). Each module carries a
+provenance docstring (source path, SHA-256 prefix, issuer, version) and
+`decide`-checked illustrative examples. Translation duplicates (zh/ja/fr
+mirrors) are cross-referenced rather than re-formalized; head-only HTML
+captures are preserved as metadata-only modules. See
+`official_sources/_reports/LEAN_CONVERSION_MANIFEST.md` for the full mapping.
 
 ## Getting started
 
@@ -57,7 +73,14 @@ lake build
 
 ## Status
 
-Early-stage scaffold. Initial modules define shared ESG dimensions and a minimal guideline representation; jurisdiction-specific modules will be added incrementally.
+Active. All 74 mirrored source documents in `official_sources/` (PDF/HTML) have
+been converted into 70 Lean modules (66 conversion modules plus 4 early demo
+modules), verified with `lake build GlobalESGLean` (Lean 4.19.0). Formalizations
+are bounded, selective models of normative content — not exhaustive reproductions
+or legal opinions; coverage boundaries are recorded in each module's docstrings
+and in `official_sources/_reports/`. Known limitations and planned deepening
+(e.g. EUR-Lex full-text retrieval, per-category GHG Scope 3 equations) are
+tracked in the conversion reports.
 
 ## License
 
