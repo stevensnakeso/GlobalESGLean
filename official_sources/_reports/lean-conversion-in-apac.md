@@ -1,0 +1,20 @@
+# APAC source-to-Lean conversion report
+
+Bounded formalizations of selected normative content; not exhaustive legal interpretations.
+
+| Source path | SHA-256 (12) | Module path | What was formalized | Notes / skips |
+|---|---|---|---|---|
+| `official_sources/asia-pacific/IN/India_SEBI_BRSR_Circular_2021.pdf` | `573d7f29c75b` | `GlobalESGLean/Sources/India/BRSR2021.lean` | FY2022-23 top-1000 mandatory transition; essential vs voluntary leadership indicators. | Shared module with paired format. |
+| `official_sources/asia-pacific/IN/India_SEBI_BRSR_Format_2021.pdf` | `056f2e33aed0` | `GlobalESGLean/Sources/India/BRSR2021.lean` | Reporting version tag and essential/leadership reporting fields. | Format's detailed fields are not exhaustively modeled. |
+| `official_sources/asia-pacific/IN/India_SEBI_BRSR_2021_Memorandum.pdf` | `79576e5a05fd` | `GlobalESGLean/Sources/India/BRSRMemorandum2021.lean` | ESG dimensions represented as the three-dimensional disclosure record. | Simplified memorandum themes. |
+| `official_sources/asia-pacific/IN/India_SEBI_BRSR_Core_Circular_2023.pdf` | `f9f437f1d4a9` | `GlobalESGLean/Sources/India/BRSRCore2023.lean` | Core metrics, positive revenue and renewable-energy bound, integer Scope 1+2 intensity. | HTML twin `India_SEBI_BRSR_Core_Circular_2023.html` (`20cd41ebbdf`) is the same document; formalized once from PDF. Phase enum records later phasing without claiming full phase detail. |
+| `official_sources/asia-pacific/IN/India_SEBI_BRSR_Core_FAQ_2023.pdf` | `e2b4a33728fa` | `GlobalESGLean/Sources/India/BRSRCoreFAQ2023.lean` | Evidence flags for boundary, methodology and assurance. | FAQ interpretations summarized, not fully transcribed. |
+| `official_sources/asia-pacific/IN/India_SEBI_BRSR_Recommendations_2024.pdf` | `635d9ff92abd` | `GlobalESGLean/Sources/India/BRSRRecommendations2024.lean` | Separate recommendation status with value-chain and assurance flags. | Preserves recommendation distinction from earlier binding rules. |
+| `official_sources/asia-pacific/IN/history/SEBI_BRSR_Core_Industry_Standards_2024.pdf` | `f9c9d8a3a315` | `GlobalESGLean/Sources/India/BRSRCoreIndustryStandards2024.lean` | Minimal industry/metric identifier and assurance expectation. | PDF text layer is only 312 words, effectively a pointer/stub; HTML twin `history/SEBI_BRSR_Core_Industry_Standards_2024.html` (`69e72be79ea2`) noted; only surfaced content represented. |
+| `official_sources/asia-pacific/ID/ID-OJK-POJK-51-2017.pdf` | `bc9cd0c6e563` | `GlobalESGLean/Sources/Indonesia/OJK51.lean` | Covered institution/issuer/public company and sustainable finance plan plus ESG dimensions. | Bounded entity-level check; full phased schedules omitted. |
+| `official_sources/asia-pacific/JP/JP-MOE-GF_2022-Japanese.pdf` | `82713c82b437` | `GlobalESGLean/Sources/Japan/MOEGF2022.lean` | Green bond/loan and sustainability-linked categories; project/KPI, reporting, review. | Japanese text layer extractable (7,503 words); only high-level structure modeled, not a full translation. |
+| `official_sources/asia-pacific/JP/JP-MOE-GF_2024.pdf` | `0df7d628ae25` | `GlobalESGLean/Sources/Japan/MOEGF2024.lean` | Four instrument categories and core framework documentation fields. | Edition is distinct from 2022. |
+| `official_sources/asia-pacific/SG/Singapore_MAS_Sustainability_Disclosures.html` | `b9af1fb377c2` | `GlobalESGLean/Sources/Singapore/MASSustainabilityDisclosures.lean` | Availability state and guard against treating unavailable text as a rule. | Captured HTML showed service maintenance/unavailable message, not substantive MAS disclosures; no normative provisions formalized. |
+| `official_sources/asia-pacific/CN/China_Sustainability_Disclosure_Application_Guide.html` | `ac876411c30d` | `GlobalESGLean/Sources/China/DisclosureGuide.lean` | Trial basic standard, four core disclosure pillars, impacts, reasonable support and proportionate estimates. | Bounded summary; source says voluntary before implementation scope/requirements are issued. |
+
+Build verification: `PATH="$HOME/.elan/bin:$PATH" lake build` completed successfully with exit code 0 after all modules were written.

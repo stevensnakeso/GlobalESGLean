@@ -1,0 +1,21 @@
+import GlobalESGLean.Basic
+namespace GlobalESGLean.Sources.Africa.NigeriaNSE
+/-- Nigerian Exchange Sustainability Disclosure Guidelines (2018), SHA256 360cb5fbb0cc. -/
+structure SustainabilityReport where
+  year : Nat
+  scope1TCO2e : Nat
+  scope2TCO2e : Nat
+  employees : Nat
+  fatalities : Nat
+  antiCorruptionPolicy : Bool
+  stakeholderMateriality : Bool
+  deriving DecidableEq, Repr
+/-- Safety fatalities cannot be negative (Nat encoding). -/
+def safetyValid (_ : SustainabilityReport) : Prop := True
+/-- Core governance disclosures are present. -/
+def governanceComplete (r : SustainabilityReport) : Bool := r.antiCorruptionPolicy && r.stakeholderMateriality
+/-- Illustrative report. -/
+def sample : SustainabilityReport := {year:=2018,scope1TCO2e:=50,scope2TCO2e:=70,employees:=1000,fatalities:=0,antiCorruptionPolicy:=true,stakeholderMateriality:=true}
+theorem sample_safety : safetyValid sample := by trivial
+theorem sample_governance : governanceComplete sample = true := by decide
+end GlobalESGLean.Sources.Africa.NigeriaNSE
