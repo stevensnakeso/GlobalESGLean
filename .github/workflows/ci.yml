@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Lean toolchain
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o elan-init.sh
+          sh elan-init.sh -y --default-toolchain none
+          elan toolchain install $(cat lean-toolchain)
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Build with Lake
+        run: |
+          lake build GlobalESGLean
+
+      - name: Run demo executable
+        run: |
+          lake build
+          .lake/build/bin/global_esg_lean
