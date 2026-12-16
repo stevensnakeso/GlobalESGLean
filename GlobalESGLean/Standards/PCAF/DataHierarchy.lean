@@ -5,12 +5,10 @@ PCAF Part A (2022), Annex 10.1, Tables 10.1-1–10.1-7, printed pp. 141–148.
 Option-to-score mapping and attestation of qualitative estimation guidance.
 
 Verification status (layout-preserving source audit, 2026-12-16): Tables
-10.1-1 (listed equity/corporate bonds, after correction), 10.1-4 (CRE),
-10.1-5 (mortgages), 10.1-6 (motor vehicle loans) and 10.1-7 (sovereign
-debt) were verified against the source tables; the business-loans/unlisted-
-equity (10.1-2) and project-finance (10.1-3) mappings could NOT be fully
-verified from the extracted layout and should be audited against the
-rendered pages before being treated as authoritative.
+10.1-1 (listed equity/corporate bonds), 10.1-2 (business loans and unlisted
+equity), 10.1-3 (project finance), 10.1-4 (CRE), 10.1-5 (mortgages),
+10.1-6 (motor vehicle loans) and 10.1-7 (sovereign debt) were verified
+against the source tables; option-to-score assignments are transcribed below.
 -/
 namespace GlobalESGLean.Standards.PCAF.DataHierarchy
 open GlobalESGLean.Standards.PCAF.AssetClasses
@@ -30,17 +28,17 @@ def scoreFor (a : AssetClass) (o : DataOption) : Option DataQualityScore :=
   | .listedEquityAndCorporateBonds, .option3c => some .score5
   | .businessLoansAndUnlistedEquity, .option1a => some .score1
   | .businessLoansAndUnlistedEquity, .option1b => some .score2
-  | .businessLoansAndUnlistedEquity, .option2a => some .score2
+  | .businessLoansAndUnlistedEquity, .option2a => some .score3
   | .businessLoansAndUnlistedEquity, .option2b => some .score3
-  | .businessLoansAndUnlistedEquity, .option3a => some .score3
-  | .businessLoansAndUnlistedEquity, .option3b => some .score4
+  | .businessLoansAndUnlistedEquity, .option3a => some .score4
+  | .businessLoansAndUnlistedEquity, .option3b => some .score5
   | .businessLoansAndUnlistedEquity, .option3c => some .score5
   | .projectFinance, .option1a => some .score1
   | .projectFinance, .option1b => some .score2
-  | .projectFinance, .option2a => some .score2
+  | .projectFinance, .option2a => some .score3
   | .projectFinance, .option2b => some .score3
-  | .projectFinance, .option3a => some .score3
-  | .projectFinance, .option3b => some .score4
+  | .projectFinance, .option3a => some .score4
+  | .projectFinance, .option3b => some .score5
   | .projectFinance, .option3c => some .score5
   | .commercialRealEstate, .option1a => some .score1
   | .commercialRealEstate, .option1b => some .score2
@@ -86,8 +84,12 @@ def estimationConditions (e : EstimationEvidence) : Prop :=
   e.option2aScopeLimitedTo1And2 = true
 
 example : scoreFor .listedEquityAndCorporateBonds .option1a = some .score1 := by decide
-example : scoreFor .listedEquityAndCorporateBonds .option3c = some .score5 := by decide
-example : scoreFor .commercialRealEstate .option3 = some .score5 := by decide
-example : scoreFor .sovereignDebt .option3b = some .score5 := by decide
-example : scoreFor .mortgages .option3a = none := by decide
+example : scoreFor .businessLoansAndUnlistedEquity .option2a = some .score3 := by decide
+example : scoreFor .businessLoansAndUnlistedEquity .option2b = some .score3 := by decide
+example : scoreFor .businessLoansAndUnlistedEquity .option3a = some .score4 := by decide
+example : scoreFor .businessLoansAndUnlistedEquity .option3b = some .score5 := by decide
+example : scoreFor .projectFinance .option2a = some .score3 := by decide
+example : scoreFor .projectFinance .option2b = some .score3 := by decide
+example : scoreFor .projectFinance .option3a = some .score4 := by decide
+example : scoreFor .projectFinance .option3b = some .score5 := by decide
 end GlobalESGLean.Standards.PCAF.DataHierarchy

@@ -83,9 +83,32 @@ def e1Requirements : List DisclosureRequirement := [
   ⟨.e1ClimateChange, "E1-4", "Targets related to climate change mitigation and adaptation"⟩,
   ⟨.e1ClimateChange, "E1-5", "Energy consumption and mix"⟩,
   ⟨.e1ClimateChange, "E1-6", "Gross Scopes 1, 2, 3 and Total GHG emissions"⟩,
-  ⟨.e1ClimateChange, "E1-7", "GHG removals and mitigation projects financed through carbon credits"⟩,
+  ⟨.e1ClimateChange, "E1-7", "GHG removals and GHG mitigation projects financed through carbon credits"⟩,
   ⟨.e1ClimateChange, "E1-8", "Internal carbon pricing"⟩,
-  ⟨.e1ClimateChange, "E1-9", "Anticipated financial effects from material climate risks and opportunities"⟩]
+  ⟨.e1ClimateChange, "E1-9", "Anticipated financial effects from material physical and transition risks and potential climate-related opportunities"⟩]
+
+/-- Selective, structured E1 provision map: requirement identifier, operative
+paragraph span, and the principal disclosed content. Paragraph spans cite the
+main disclosure requirement, not all application guidance, phase-ins, or
+cross-references. -/
+structure E1RequirementDetail where
+  id : String
+  paragraphs : String
+  datapointReferences : List String
+  deriving DecidableEq, Repr
+
+/-- Main-text E1 requirement map (OJ Annex I, ESRS E1 paragraphs 14-72). The
+listed content is selective and does not imply a complete datapoint catalogue. -/
+def e1RequirementDetails : List E1RequirementDetail := [
+  ⟨"E1-1", "14-17", ["transition plan", "1.5°C compatibility", "decarbonisation levers and key actions", "CapEx/funding", "locked-in emissions", "Taxonomy alignment plans"]⟩,
+  ⟨"E1-2", "25", ["climate mitigation and adaptation policies"]⟩,
+  ⟨"E1-3", "26-29", ["mitigation/adaptation actions", "allocated resources"]⟩,
+  ⟨"E1-4", "30-34", ["climate targets", "GHG reduction targets", "target methodology and progress"]⟩,
+  ⟨"E1-5", "35-43", ["total energy consumption", "fossil/nuclear/renewable energy mix", "energy intensity"]⟩,
+  ⟨"E1-6", "44-55", ["gross Scope 1", "gross Scope 2 location-based and market-based", "significant Scope 3 categories", "total GHG emissions by Scope 2 basis", "GHG intensity"]⟩,
+  ⟨"E1-7", "56-61", ["GHG removals and storage", "carbon-credit projects financed", "quality and integrity information"]⟩,
+  ⟨"E1-8", "62-63", ["internal carbon pricing schemes", "price per metric tonne CO2eq", "covered emissions and application"]⟩,
+  ⟨"E1-9", "64-69", ["anticipated financial effects of material physical and transition risks", "potential climate-related opportunities"]⟩]
 
 /-- E1-6's core disclosed emission datapoints; units follow paragraph 44. -/
 def e1GHGDatapoints : List Datapoint := [
@@ -141,6 +164,9 @@ def selectedE1Gate (e : E1DisclosureEvidence) : Prop :=
 def sampleGHG : E1GHGRecord := ⟨100, 200, 150, 700⟩
 example : topicalStandards.length = 10 := by decide
 example : e1Requirements.length = 9 := by decide
+example : e1RequirementDetails.length = 9 := by decide
+example : (e1RequirementDetails.map E1RequirementDetail.id).getLast? = some "E1-9" := by decide
+example : ((e1RequirementDetails[5]!).datapointReferences.length) = 5 := by decide
 example : e1GHGDatapoints.length = 7 := by decide
 example : locationTotal sampleGHG = 1000 := by decide
 example : marketTotal sampleGHG = 950 := by decide
