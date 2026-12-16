@@ -19,3 +19,15 @@ Generated from the assigned EU source set. Checksums are the first 12 hex charac
 ## Verification
 
 `lake --version` with `$HOME/.elan/bin` on PATH reported Lake 5.0.0-6caaee8 (Lean 4.19.0). The final project build is run by the lead agent after sibling modules settle; these modules avoid edits to existing files and lakefile.
+
+## EUR-Lex full-text retrieval attempts (2026-12-16)
+
+A dedicated retrieval pass over all eight instruments (CSRD, ESRS, Taxonomy,
+Climate-Delegated, Taxonomy-Disclosure, Complementary-Delegated, NFRD, SFDR)
+obtained **no authentic body text**: remote `curl` with browser User-Agent and
+Accept headers, `format=HTML` variants, ELI URLs and the OJ-PDF endpoint all
+returned HTTP 202 with empty or ~2 KB bodies; local `web_fetch` on the canonical
+CSRD and ESRS URLs likewise returned HTTP 202 empty; the Wayback Machine
+returned HTTP 429 (bot-traffic block, code N15). The metadata-only stubs
+therefore remain unchanged. Retry once EUR-Lex bot protection loosens, or
+supply the texts manually (they are paywalled-free public documents).

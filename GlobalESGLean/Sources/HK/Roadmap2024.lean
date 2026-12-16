@@ -3,7 +3,7 @@ import GlobalESGLean.Basic
 /-!
 Source: `official_sources/asia-pacific/HK/Hong_Kong_Sustainability_Disclosure_Roadmap_2024_en.pdf`.
 SHA-256 `7cbbcf037fa1`; FSTB Hong Kong Sustainability Disclosure Roadmap, December 2024; Hong Kong; ESG governance and assurance.
-Roadmap milestones are expectations/plans, not self-executing legal duties. Chinese translation duplicate `official_sources/asia-pacific/HK/Hong_Kong_Sustainability_Disclosure_Roadmap_2024_zh.pdf` (SHA256 071eadb6ce77) is represented by this English module; unique Chinese-only wording is not systematically compared.
+Roadmap milestones are expectations/plans, not self-executing legal duties. Chinese mirror `official_sources/asia-pacific/HK/Hong_Kong_Sustainability_Disclosure_Roadmap_2024_zh.pdf` (SHA256 071eadb6ce77) is represented by this English module; structural comparison on 2026-12-16 (both editions 30 pages, sections 3.1-4.3 aligned) found no unique normative content at headline level (not a sentence-level translation audit).
 -/
 namespace GlobalESGLean.Sources.HK.Roadmap2024
 
