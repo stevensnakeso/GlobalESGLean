@@ -190,8 +190,9 @@ example : esrsHkNonComparability =
   .notComparable "Applicability differs/unmodeled: ESRS undertaking scope and E1 materiality/phase-in versus HKEX Appendix C2 issuer scope and ¶17; ESRS selected evidence gate is not an E1-6 mandate predicate. Common metric/unit/annual period alone cannot establish implication." := by rfl
 
 
-/-- B1 failing-first reproduction: the old interface ignores applicability
-conditions, so listed-only and non-listed-only records incorrectly align. -/
+/-- B1 corrected expectation: through the unified shared-field model, listed-only
+vs non-listed-only records do NOT align; the legacy record shape lacks a reporting
+period, so compareFields honestly returns notComparable with that reason. -/
 example : scopeCoverageAlignment
     { sourceId := "listed-only", scope12 := ⟨.jurisdictionRequirement, .mandatory, ["listed entities"], true⟩,
       scope3 := .voluntary }

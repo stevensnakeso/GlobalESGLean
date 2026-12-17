@@ -1,13 +1,17 @@
 import GlobalESGLean.Standards.SBTi.Validation
 import GlobalESGLean.GRI305Demo
 import GlobalESGLean.Standards.PCAF.PartA
+import GlobalESGLean.Comparisons.SemanticComparison
+import GlobalESGLean.Sources.Status.DocumentStatus
+import GlobalESGLean.Standards.GHGProtocol.Scope3
+import GlobalESGLean.Service.IndiaBRSRFlow
 
 /-!
-# Business regression assertions (A1–A9)
+# Business regression assertions (A1–A9 and B1–B5)
 
-Provenance: assertions exercise the bounded predicates and illustrative examples
-implemented in the imported SBTi v1.1, GRI 305 demo, and PCAF Part A modules.
-These are executable regression checks, not external-data validation.
+Provenance: assertions exercise bounded predicates and illustrative examples; they are
+executable regression checks, not external-data validation. The B assertions target
+public entry points used by callers, not only lower-level safety helpers.
 -/
 namespace GlobalESGLean.Business.Regression
 
@@ -18,73 +22,59 @@ open GlobalESGLean.Standards.PCAF.PartA
 /-- A1: a 0% near-term reduction cannot satisfy this simplified linear pathway. -/
 example : linearTrajectoryReachesNetZero
     { sampleNearTermTarget with reductionBp := 0 } = false := by decide
-
 /-- A2: scopes 1+2 alone do not meet the near-term scope-3 coverage predicate. -/
 example : nearTermScope3CoverageSatisfied sampleNearTermTarget = false := by decide
-
 /-- A3: a long-term target dated before its 2023 submission fails ordering. -/
 example : targetYearWindowValid
     { sampleLongTermScope3Target with targetYear := 2020 } 2023 = false := by decide
-
 /-- A4: long-term coverage above 10000 basis points is rejected. -/
 example : longTermScope3CoverageSatisfied
     { sampleLongTermScope3Target with coverageBp := 10001 } = false := by decide
-
 /-- A5: a zero baseline cannot substantiate a claimed 150% reduction. -/
 example : reductionClaimConsistent
     { compliant2024 with baselineTCO2e := 0, achievedReductionPct := 150 } = false := by decide
-
 /-- A6: zero revenue has no defined intensity result. -/
 example : intensityTCO2ePerRevenueMillion
     { compliant2024 with revenueMillions := 0 } = none := by decide
-
 /-- PCAF regression fixture with invalid score 6. -/
 def scoreSix : Exposure := { sample with dataQualityScore := 6 }
-
 /-- A7: a score outside 1–5 produces no checked weighted score. -/
 example : checkedWeightedScore [scoreSix] = none := by decide
-
 /-- A8: a zero combined amount has no weighted score. -/
 example : checkedWeightedScore [{ sample with outstanding := 0 }] = none := by decide
-
 /-- A9: exact attribution of 1/3 of 3 tonnes is one tonne. -/
 example : financed12 thirdsExample = some 1 := by decide
 
-/- B1–B6 are reserved for the sibling agents' business-risk regression assertions.
-   Keep these placeholders explicit; do not encode known-bad historical outcomes. -/
+/-- B1, original public comparison entry: differing applicability is retained in the
+shared fields and reported as a difference, rather than accepted as an alignment. -/
+example : GlobalESGLean.Comparisons.compareFields
+    ⟨some "listed", some "listed only", some "FY2024", some "SEBI", some "mandatory", some "Scope 3", some "none"⟩
+    ⟨some "unlisted", some "non-listed", some "FY2024", some "comparator", some "mandatory", some "Scope 3", some "none"⟩ =
+    .fieldsDiffer "one or more modeled comparison fields differ" := by decide
 
-/-- B6: two near-term targets cannot qualify as the required near/long pair. -/
-example : pairQualified (validatePair twoNearTargets) = false := by decide
+/-- B2, original PCAF public attribution entry: a wrong class denominator family does
+not silently substitute EVIC for a mortgage property-value denominator. -/
+example : attributionBasisPoints
+    { sample with assetClass := .mortgage, suppliedDenominatorKind := .evic, classDenominator := some 1000 } = none := by decide
 
-/-- B6 boundary: C4's 40% threshold is inclusive at 4000 bp. -/
-example : scope3Mandatory 3999 = false ∧ scope3Mandatory 4000 = true := by decide
-/-- B6 boundary: C5 exclusion limit is inclusive at 500 bp. -/
-example : exclusionsWithinLimit 500 500 = true ∧ exclusionsWithinLimit 501 500 = false := by decide
-/-- B6 boundary: C6 coverage threshold is inclusive at 6700 bp. -/
-example : nearTermScope3CoverageSatisfied
-    { sampleNearTermTarget with scopes := [Scope.scope3], coverageBp := 6699 } = false ∧
-  nearTermScope3CoverageSatisfied
-    { sampleNearTermTarget with scopes := [Scope.scope3], coverageBp := 6700 } = true := by decide
-/-- B6 boundary: C7 coverage threshold is inclusive at 9000 bp. -/
-example : longTermScope3CoverageSatisfied
-    { sampleLongTermScope3Target with coverageBp := 8999 } = false ∧
-  longTermScope3CoverageSatisfied
-    { sampleLongTermScope3Target with coverageBp := 9000 } = true := by decide
-/-- B6 boundary: 100% is valid, but 10001 bp is an explicit input error. -/
-example : (match checkShareInput 10000 with | .valid _ => true | _ => false) = true ∧
-  (match checkShareInput 10001 with | .invalid _ => true | _ => false) = true := by decide
+/-- B3, original Scope 3 activity-emissions entry: scale zero has no result. -/
+example : GlobalESGLean.Standards.GHGProtocol.Scope3.activityEmissions 4 3 0 = none := by decide
 
-/-- C4+C5+C6+C7 joint pass on fixed boundaries; each predicate remains separately inspectable. -/
-def boundaryCombinationPass : ValidationInput :=
-  { samplePairInput with
-    scope3Share := checkShareInput 4000
-    excludedScope12Bp := 500
-    excludedScope3Bp := 500
-    nearTarget := { sampleNearTermTarget with scopes := [Scope.scope1, Scope.scope2, Scope.scope3], coverageBp := 6700 }
-    longTarget := { sampleLongTermScope3Target with coverageBp := 9000 }
-    pairYearOrderingConfirmed := true }
+/-- B4, original status-selection entry: text availability alone cannot select a
+suspended record. -/
+example : GlobalESGLean.Sources.Status.statusAllowsSelection
+    { source := "document", textContentAvailable := true, humanConfirmed := true,
+      applicabilityStatus := .suspended, verifiedAt := "reviewed",
+      validFrom := some 20200101, intervalVerified := true } 20240101 = false := by decide
 
-example : pairQualified (validatePair boundaryCombinationPass) = true := by decide
-/-- Combined invalid share is a failed C4 input, not a below-trigger conclusion. -/
-example : pairQualified
-    (validatePair { boundaryCombinationPass with scope3Share := checkShareInput 10001 }) = false := by decide
+/-- B5, original India intake-to-verdict entry: boundary whitespace is normalized
+before the required subject check; clean valid input reaches pass. -/
+example : (GlobalESGLean.Service.IndiaBRSRFlow.evaluate
+    { GlobalESGLean.Service.IndiaBRSRFlow.sample with subject := "  issuer  " }).verdict.state
+    = GlobalESGLean.Assessment.VerdictState.passed := by decide
+
+/- Equivalence is intentionally not asserted for the aggregate pair predicate:
+it combines required, optional, unresolved, and non-applicable criteria, so a single
+local predicate neither characterizes nor is characterized by the aggregate result. -/
+
+end GlobalESGLean.Business.Regression

@@ -81,6 +81,10 @@ def evaluate (i : Input) : Result := Id.run do
   if i.totalEnergyMWh.isNone then issues := issues ++ [.missingTotalEnergy]
   if !metricCompatible i then issues := issues ++ [.wrongMetric]
   if !compatible i then issues := issues ++ [.incompatibleUnit]
+  /- The renewable ≤ total invariant also appears as IndiaBRSRCore.renewableEnergyWithinTotal
+     over complete BRSRMetrics. This intake path intentionally checks optional transport values
+     directly: absent values are reported as issues before the verdict, so the partial-input
+     validation behavior is distinct rather than duplicated as a second complete-record predicate. -/
   let withinTotal := match i.value, i.totalEnergyMWh with
     | some renewable, some total => decide (renewable ≤ total)
     | _, _ => true
