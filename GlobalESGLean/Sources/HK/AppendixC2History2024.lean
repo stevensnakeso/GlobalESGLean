@@ -24,4 +24,7 @@ def versionNote : String := "2023-12-31 to 2024-12-31 historical English Appendi
 /-- Historical version dates lie in the recorded interval. -/
 theorem snapshot_bounds : snapshotStart ≤ snapshotEnd := by decide
 
-end GlobalESGLean.Sources.HK.AppendixC2History2024
+
+/-- Synthetic key used only to demonstrate cross-period linkage, not real issuer data. -/
+def syntheticIssuer : String := "synthetic-HK-issuer-01"
+

@@ -1,4 +1,4 @@
-import GlobalESGLean.Basic
+import GlobalESGLean.Sources.Status.DocumentStatus
 
 /-!
 Source: `official_sources/north-america/US/Federal/US_SEC_Climate_Rule_2024.pdf`.
@@ -111,4 +111,12 @@ structure DisclosureItem where
 
  theorem disclosureItemInventory_nonempty : disclosureItemInventory ≠ [] := by decide
 
-end GlobalESGLean.Sources.US.SECClimate
+
+/-- Provenance/status record; content access and application are distinct. Human confirmation is pending. -/
+def documentStatus : GlobalESGLean.Sources.Status.DocumentStatus :=
+  ⟨"official_sources/north-america/US/Federal/US_SEC_Climate_Rule_2024.pdf", true,
+    "operative rule subject to current litigation and controlling SEC actions; verify per reporting year",
+    "2026-12-17", false⟩
+example : documentStatus.humanConfirmed = false := by decide
+example : documentStatus.textContentAvailable = true := by decide
+

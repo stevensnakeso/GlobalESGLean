@@ -1,0 +1,9 @@
+import GlobalESGLean.Validation.Rules
+
+#print axioms GlobalESGLean.IndiaBRSRCore.sample_numeric_checks
+#print axioms GlobalESGLean.IndiaBRSRCore.sample_compliance_checks
+#print axioms GlobalESGLean.IndiaBRSRCore.sample_noncompliance_bad_energy
+#print axioms GlobalESGLean.IndiaBRSRCore.sample_noncompliance_conflict
+#print axioms GlobalESGLean.Validation.exact_boundary_is_valid
+#print axioms GlobalESGLean.Validation.beyond_boundary_is_invalid
+#print axioms GlobalESGLean.Validation.numeric_checks_of_predicates

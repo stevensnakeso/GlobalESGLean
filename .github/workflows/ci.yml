@@ -11,19 +11,62 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - name: Install Lean toolchain
         run: |
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o elan-init.sh
           sh elan-init.sh -y --default-toolchain none
           elan toolchain install $(cat lean-toolchain)
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-
-      - name: Build with Lake
-        run: |
-          lake build GlobalESGLean
-
+      - name: Build all Lean targets
+        run: lake build
       - name: Run demo executable
+        run: .lake/build/bin/global_esg_lean
+
+  offline-source-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Validate source ledgers and local files (offline)
+        run: python3 tools/check_ledger.py
+      - name: Verify generated statistics are current
         run: |
-          lake build
-          .lake/build/bin/global_esg_lean
+          python3 tools/generate_stats.py
+          git diff --exit-code -- official_sources/_reports/source-stats.md
+      - name: Install Lean toolchain
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o elan-init.sh
+          sh elan-init.sh -y --default-toolchain none
+          elan toolchain install $(cat lean-toolchain)
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build validation modules
+        run: lake build
+      - name: Verify negative-test failure behavior
+        run: python3 tools/test_negative.py
+      - name: Audit transitive theorem axioms
+        run: python3 tools/check_axioms.py
+
+  # Manual and non-blocking by design: temporary network/source outages do not block Lean builds.
+  online-source-availability:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probe official source host availability
+        run: |
+          python3 - <<'PY'
+          import csv, urllib.parse, urllib.request
+          with open('official_sources/versions.csv', encoding='utf-8-sig', newline='') as stream:
+              urls = sorted({r['official_source_url'] for r in csv.DictReader(stream) if r.get('official_source_url','').startswith('https://')})
+          hosts = sorted({urllib.parse.urlparse(u).netloc for u in urls})
+          failures = []
+          for host in hosts:
+              try:
+                  req = urllib.request.Request('https://' + host + '/', method='HEAD', headers={'User-Agent':'GlobalESGLean-source-check/1.0'})
+                  with urllib.request.urlopen(req, timeout=10): pass
+              except Exception as exc: failures.append((host, str(exc)))
+          print(f'checked {len(hosts)} official hosts; failures={failures}')
+          PY

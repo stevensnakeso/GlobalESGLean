@@ -132,4 +132,11 @@ example : totalMarket sampleInventory = 950 := by decide
 example : locationIntensityPerMillion sampleInventory = some 500 := by decide
 example : locationIntensityPerMillion { sampleInventory with netRevenueEUR := 0 } = none := by decide
 
-end GlobalESGLean.Sources.EU.ESRS
+
+/-- Base text identifier used before the quick-fix amendment's Article 2 date. -/
+def baseTextVersion : String := "base-2023"
+/-- Historical scope only: the unamended regulation governs starts before 2025-01-01. -/
+def baseTextForFinancialYear (financialYearStart : Nat) : Bool := financialYearStart < 20250101
+example : baseTextForFinancialYear 20241231 = true := by decide
+example : baseTextForFinancialYear 20250101 = false := by decide
+

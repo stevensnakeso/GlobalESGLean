@@ -95,9 +95,11 @@ structure DataQualityRecord where
     between each option/sub-option and score is intentionally not asserted. -/
 def recordApplies (a : AssetClass) (r : DataQualityRecord) : Bool := applies a r.tier
 
-/-- Whether an estimation method is a permitted fallback family for an asset class.
-    PCAF requires the best available data; this predicate does not authenticate evidence. -/
-def estimationApplies (_a : AssetClass) (_m : EstimationMethod) : Bool := true
+
+/-- This predicate expresses only broad method-family generality, not an asset-specific validated method. -/
+def estimationMethodFamilyAvailable (_m : EstimationMethod) : Bool := true
+
+
 
 structure CoverageEntry where
   assetClass : AssetClass

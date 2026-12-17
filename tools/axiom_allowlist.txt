@@ -1,0 +1,3 @@
+# Exact global Lean axioms permitted for selected theorem dependency audits.
+# propext is accepted for proposition-equality simplification in the general lemma.
+propext

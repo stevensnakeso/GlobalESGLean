@@ -1,4 +1,4 @@
-import GlobalESGLean.Basic
+import GlobalESGLean.Sources.HK.AppendixC2History2024
 
 /-!
 Hong Kong source formalization.
@@ -61,4 +61,13 @@ theorem sample_pillars : pillarsAttested sample = true := by decide
 /-- The phase-in dates are orientation only; the exact paragraph, category and relief govern. -/
 def interpretationNote : String := "Check applicable Appendix C2 paragraphs, issuer classification, relief and amendments."
 
-end GlobalESGLean.Sources.HK.AppendixC2
+
+/-- Same issuer keyed across historical/current C2 text; values are illustrative attestations. -/
+def crossPeriodIssuer : String := "synthetic-HK-issuer-01"
+/-- The historical/current switch is explicit, and does not infer legal applicability for later periods. -/
+def versionForCalendarYear (year : Nat) : String :=
+  if year ≤ 2024 then "historical-through-2024" else "current-snapshot"
+example : versionForCalendarYear 2024 = "historical-through-2024" := by decide
+example : versionForCalendarYear 2025 = "current-snapshot" := by decide
+example : crossPeriodIssuer = GlobalESGLean.Sources.HK.AppendixC2History2024.syntheticIssuer := by rfl
+

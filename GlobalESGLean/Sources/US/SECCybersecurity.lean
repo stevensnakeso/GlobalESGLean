@@ -1,4 +1,4 @@
-import GlobalESGLean.Basic
+import GlobalESGLean.Sources.Status.DocumentStatus
 
 /-!
 Source: `official_sources/north-america/US/Federal/US_SEC_Cybersecurity_2023.pdf`.
@@ -74,3 +74,12 @@ structure DisclosureItem where
 
  theorem disclosureItemInventory_nonempty : disclosureItemInventory ≠ [] := by decide
 
+
+/-- Provenance/status record; content access and application are distinct. Human confirmation is pending. -/
+def documentStatus : GlobalESGLean.Sources.Status.DocumentStatus :=
+  ⟨"official_sources/north-america/US/Federal/US_SEC_Cybersecurity_2023.pdf", true,
+    "effective rule; applicability is filing- and fact-dependent", "2026-12-17", false⟩
+example : documentStatus.humanConfirmed = false := by decide
+example : documentStatus.textContentAvailable = true := by decide
+
+end GlobalESGLean.Sources.US.SECCybersecurity

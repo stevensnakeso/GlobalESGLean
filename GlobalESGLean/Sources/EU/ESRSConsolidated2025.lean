@@ -141,4 +141,25 @@ example : waterIntensity { sampleWater with netRevenueEUR := 0 } = none := by de
 example : refreshObligations sampleRefresh := by unfold refreshObligations; decide
 example : ¬ refreshObligations { sampleRefresh with fullInventoryUpdatedNow := false } := by unfold refreshObligations; decide
 
+
+/-- Reporting-period key for selecting the documented ESRS text family. -/
+def textVersionForFinancialYear (financialYearStart : Nat) : String :=
+  if financialYearStart < 20250101 then "base-2023" else "amendment-2025-1416"
+
+/-- The amendment is not assigned before its stated Article 2 start. -/
+theorem version_before_boundary : textVersionForFinancialYear 20241231 = "base-2023" := by decide
+/-- The amendment enters at the stated first applicable start date. -/
+theorem version_at_boundary : textVersionForFinancialYear 20250101 = "amendment-2025-1416" := by decide
+/-- No unbounded interpretation of the amendment's date is made here. -/
+theorem version_after_boundary : textVersionForFinancialYear 20261231 = "amendment-2025-1416" := by decide
+
+/-- One selector links the base, consolidation, and quick-fix text by reporting period. -/
+def reportingTextVersion (financialYearStart : Nat) : String :=
+  if ESRS.baseTextForFinancialYear financialYearStart then ESRS.baseTextVersion
+  else ESRSAmendment2025.textVersionForFinancialYear financialYearStart
+example : reportingTextVersion 20241231 = ESRS.baseTextVersion := by decide
+example : reportingTextVersion 20250101 = ESRSAmendment2025.textVersionForFinancialYear 20250101 := by decide
+example : reportingTextVersion 20250101 = "amendment-2025-1416" := by decide
+
 end GlobalESGLean.Sources.EU.ESRSConsolidated2025
+

@@ -115,4 +115,28 @@ example : mayOmit sampleSmall .valueChainWorkersAll := by unfold mayOmit amended
 example : ¬ mayOmit sampleSmall .ownWorkforceAll := by unfold mayOmit amendedOmissionYears; decide
 example : baseOmissionYears 900 .biodiversityAll = 0 := by decide
 
-end GlobalESGLean.Sources.EU.ESRSAmendment2025
+
+/-- Date-keyed selection preserves base and M1 as separate texts. It does not decide cohort eligibility. -/
+def textVersionForFinancialYear (financialYearStart : Nat) : String :=
+  if financialYearStart < 20250101 then "base-2023" else "amendment-2025-1416"
+
+/-- Last day before Article 2's start remains on the base text. -/
+example : textVersionForFinancialYear 20241231 = "base-2023" := by decide
+/-- First financial-year start at the stated boundary selects the amendment text. -/
+example : textVersionForFinancialYear 20250101 = "amendment-2025-1416" := by decide
+/-- Separate eligibility check: a pre-boundary period cannot use M1 omission relief. -/
+example : ¬ mayOmit ({ averageEmployees := 500, firstWaveArticle5a := true, reportingYearOrdinal := 1, financialYearStart := 20241231 } : Context) .ownWorkforceAll := by
+  unfold mayOmit amendedOmissionYears
+  decide
+/-- At the first applicable date, a first-wave entity may use the first of three years. -/
+example : mayOmit ({ averageEmployees := 500, firstWaveArticle5a := true, reportingYearOrdinal := 1, financialYearStart := 20250101 } : Context) .ownWorkforceAll := by
+  unfold mayOmit amendedOmissionYears
+  decide
+/-- The final permitted transition year remains included; the following year is excluded. -/
+example : mayOmit ({ averageEmployees := 500, firstWaveArticle5a := true, reportingYearOrdinal := 3, financialYearStart := 20250101 } : Context) .ownWorkforceAll := by
+  unfold mayOmit amendedOmissionYears
+  decide
+example : ¬ mayOmit ({ averageEmployees := 500, firstWaveArticle5a := true, reportingYearOrdinal := 4, financialYearStart := 20250101 } : Context) .ownWorkforceAll := by
+  unfold mayOmit amendedOmissionYears
+  decide
+

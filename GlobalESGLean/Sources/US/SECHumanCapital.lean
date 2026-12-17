@@ -1,4 +1,4 @@
-import GlobalESGLean.Basic
+import GlobalESGLean.Sources.Status.DocumentStatus
 
 /-!
 Source: `official_sources/north-america/US/Federal/US_SEC_Human_Capital_2020.pdf`.
@@ -63,5 +63,12 @@ structure DisclosureItem where
  ]
 
  theorem disclosureItemInventory_nonempty : disclosureItemInventory ≠ [] := by decide
+
+/-- Provenance/status record; content access and application are distinct. Human confirmation is pending. -/
+def documentStatus : GlobalESGLean.Sources.Status.DocumentStatus :=
+  ⟨"official_sources/north-america/US/Federal/US_SEC_Human_Capital_2020.pdf", true,
+    "effective Regulation S-K requirements; entity-specific materiality applies", "2026-12-17", false⟩
+example : documentStatus.humanConfirmed = false := by decide
+example : documentStatus.textContentAvailable = true := by decide
 
 end GlobalESGLean.Sources.US.SECHumanCapital
