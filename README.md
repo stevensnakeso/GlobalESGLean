@@ -60,8 +60,8 @@ captures are preserved as metadata-only modules. See
 Install Lean 4.19 and Lake (for example with `elan`). The default `lake build` target guarantees the executable target, but does not guarantee every library module is built. For explicit library verification and the console demo:
 
 ```bash
-PATH="$HOME/.elan/bin:$PATH" lake build GlobalESGLean
-global_esg_lean
+PATH="$HOME/.elan/bin:$PATH" lake build GlobalESGLean global_esg_lean
+.lake/build/bin/global_esg_lean
 ```
 
 For the default executable target only:

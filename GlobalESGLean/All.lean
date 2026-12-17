@@ -1,4 +1,8 @@
 import GlobalESGLean.Basic
+import GlobalESGLean.Comparisons.SemanticComparison
+import GlobalESGLean.Units.Units
+import GlobalESGLean.Assessment.Verdict
+import GlobalESGLean.Standards.SBTi.BoundedShare
 import GlobalESGLean.Standards.SBTi.NetZeroV1_1
 import GlobalESGLean.Standards.SBTi.NetZeroV1_3_2
 import GlobalESGLean.Standards.PCAF.AssetClasses

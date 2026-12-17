@@ -26,9 +26,7 @@ import GlobalESGLean.Service.StructuredIO
 
 open GlobalESGLean.Service.StructuredIO
 #eval GlobalESGLean.Standards.SBTi.currentVersion.label
-#eval validate { schemaVersion := 1, ruleSetVersion := 1,
-  ruleId := "GHG-S1", jurisdiction := "global", subjectId := "demo",
-  measurement := ⟨some 12, .tCO2e⟩, evidenceReference := "report.pdf#p.4" }
+#eval validate { schemaVersion := 1, ruleSetVersion := 1, ruleId := "GHG-S1", jurisdiction := "global", subjectId := "demo", measurement := ⟨some 12, .tCO2e⟩, evidenceReference := "report.pdf#p.4" }
 ```
 
 Prefer the domain imports (`GlobalESGLean.Standards.SBTi`, `.PCAF`, `.GHGProtocol`) when broad import cost is undesirable. The service schema is a typed Lean interface, not JSON parsing/serialization or a network API; adapters must validate rule-specific units and applicable periods.
