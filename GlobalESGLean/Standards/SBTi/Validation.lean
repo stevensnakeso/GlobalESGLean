@@ -105,7 +105,9 @@ def validatePair (i : ValidationInput) : ValidationReport := Id.run do
   let scopeConflictCheck : CheckResult :=
     if i.c2c3.scope1Tagged != targetHasScope1 || i.c2c3.scope2Tagged != targetHasScope2 then
       .fail "Conflict notice: C2/C3 scope evidence tags disagree with scopes declared across the near- and long-term targets"
-    else .pass "C2/C3 scope evidence tags agree with the union of both target scopes"
+    else if !coversScope12 i.nearTarget || !coversScope12 i.longTarget then
+      .fail "C3 coverage failure: each near-term and long-term target must separately cover company-wide scope 1 and scope 2"
+    else .pass "C2/C3 scope evidence tags agree with the union; each target separately covers scope 1 and scope 2"
   let triggerCheck : CheckResult := match i.scope3Share, i.fossilFuelSales with
     | .invalid raw, _ => .fail s!"C4 input error: scope 3 share {raw} bp exceeds 10000; trigger cannot be inferred"
     | .valid _, none => .unresolved "C4 fossil-fuel exception applicability is unconfirmed"
@@ -213,7 +215,15 @@ example : pairQualified (validatePair twoNearTargets) = false := by decide
 example : (match checkShareInput 10001 with | .invalid _ => true | _ => false) = true := by decide
 example : (match checkShareInput 3999 with | .valid _ => true | _ => false) = true := by decide
 example : pairQualified ⟨[]⟩ = false := by decide
-/-- Conflict notice is explicit when reported C1/C2 scope evidence disagrees with the union of target scopes. -/
+/-- Regression: structurally complete all-not-applicable reports fail closed. -/
+example :
+  pairQualified ⟨requiredCheckNames.map (fun n => (n, CheckResult.notApplicable "claimed N/A"))⟩ = false := by decide
+example :
+  (validatePair { samplePairInput with
+    nearTarget := { sampleNearTermTarget with scopes := [Scope.scope1] }
+    longTarget := { sampleLongTermScope3Target with scopes := [Scope.scope2, Scope.scope3] }
+  }).orderedChecks.getD 6 ("", CheckResult.unresolved "") =
+    ("C1ScopeEvidenceConflict", CheckResult.fail "C3 coverage failure: each near-term and long-term target must separately cover company-wide scope 1 and scope 2") := by decide
 example :
   (validatePair { samplePairInput with c2c3 := { samplePairInput.c2c3 with scope1Tagged := false } }).orderedChecks.getD 6 ("", CheckResult.unresolved "") =
     ("C1ScopeEvidenceConflict", CheckResult.fail "Conflict notice: C2/C3 scope evidence tags disagree with scopes declared across the near- and long-term targets") := by decide
@@ -235,7 +245,7 @@ def pairInputAt (share longCoverage : Nat) : ValidationInput :=
   { samplePairInput with
     scope3Share := checkShareInput share
     nearTarget := { sampleNearTermTarget with scopes := [Scope.scope1, Scope.scope2, Scope.scope3], coverageBp := 6700 }
-    longTarget := { sampleLongTermScope3Target with coverageBp := longCoverage }
+    longTarget := { sampleLongTermScope3Target with scopes := [Scope.scope1, Scope.scope2, Scope.scope3], coverageBp := longCoverage }
     pairYearOrderingConfirmed := true }
 
 /-- Matrix helper: third argument is near-term C6 coverage; second remains the
