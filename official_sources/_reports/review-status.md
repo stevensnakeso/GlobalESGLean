@@ -16,3 +16,28 @@ Status values: `reviewed-ok` means substantive content and all relevant quality/
 **Per-source quality-review register (6 inspected entries):** completed/reviewed-ok **0**; pending further review (`review-required`) **4**; blocked (`blocked`) **2**. The four PDFs have successful retrieval and targeted structural/title/text checks but are not declared fully reviewed because OCR/visual page audit, table layout, and licensing remain open. The two MAS records have only maintenance/error evidence, not normative text.
 
 **Whole version-ledger operational state (721 rows, separate from quality-review register):** completed for all review dimensions **0**; pending/not fully reviewed **713** (`downloaded` 98 + `official-live-link-only` 572 + `history-not-complete` 43); blocked **8** (`download-failed` 2 + `not-found` 6). The 6 not-found items are separately evidenced in `not-found-review.md`; they concern unverified/misidentified standalone instruments, not necessarily failed URLs. Counts do not claim all 713 pending sources were inspected. A downloaded status is not a substitute for full quality/license review.
+
+## Provision-support verification (2026-12-17, round 2)
+
+Verification of the sources that directly support the current rules, as requested by the
+re-verification plan ("先核对直接支撑本轮规则的版本和条款，再处理 19 条第一优先级历史记录").
+Registration ≠ text verification; statuses below reflect what was actually checked.
+
+| Source | Edition/size verified | Cited provisions located (pdftotext) | Status | Notes |
+|---|---|---|---|---|
+| SBTi Corporate Net-Zero Standard v1.1 (`global/SBTi/..._v1.1_2023.pdf`) | Yes; 63 pp | C4 (40% near-term), C6 (67% near-term scope 3), C7 (90% long-term + 10% exclusion cap) at printed pp.49–50 | review-required | Provisions located; full-page/OCR/license audit open |
+| SEBI BRSR Format 2021 (`asia-pacific/IN/...Format_2021.pdf`) | Yes; 35 pp | Part B Leadership Indicator 1 (p.26: Joules-or-multiples, A+B+C renewable totals); comparison Q6 p.20 / Q4 p.24 | review-required | Specific English phrase searches did not independently match; printed-page spot-check pending |
+| PCAF Part A 2nd ed. 2022 (`global/PCAF/...PartA_Second_Edition_2022.pdf`) | Yes; 151 pp, title matches | p.116 sovereign PPP-adjusted GDP located in extracted text; footnote 215 defines PPP | review-required | Located; full audit open |
+| ESRS OJ (EU) 2023/2772 (`europe/EU/OJ...202302772...pdf`) | Yes; 284 pp, title matches | E1-6 §§53–55, AR53(b)–(e)/AR54 located (pp.117–118 of extracted text); Appendix C E1-6 p.38 | review-required | Legal authority is the OJ base + amendment; the 2025-01-01 consolidation is documentation-only (see row above) |
+| ESRS amendment (EU) 2025/1416 (`europe/EU/history/...`) | Yes; 10 pp, title matches | Phase-in postponement confirmed | review-required | Page-1 check + content inspection only |
+| EU Taxonomy 2020/852 + 2021/2178 (HTML captures) | Files exist; text present | Article 3 / Article 8 cited from local HTML | review-required | Edition/date provenance not independently verified (head-only capture caveat) |
+| ADX ESG Disclosure Guidance 2025 (`middle-east/AE/...`) | Yes; 40 pp | E8.1 located; UAE Cabinet Resolution 67 table p.13 cited | review-required | Provisions located; audit open |
+| GHG Protocol Corporate Standard (`global/GHG_Protocol/...`) | Yes; 116 pp | Chapter 4 p.25 cited but exact wording not yet located | review-required | Chapter 4 p.25 needs a separate located check |
+| GHG Protocol Scope 3 Standard (`global/GHG_Protocol/...Scope_3...`) | Yes; 152 pp | 2011 edition Table 5.4 / §§5.5–6–9 category model cited | review-required | Category-model basis recorded; audit open |
+| HKEX Appendix C2 current (HTML) | File exists | Part D ¶¶16–18; paragraph 17 located | review-required | HTML copy; edition/date not independently verified |
+
+### Tier-1 history records (19)
+
+Overlap/gap/supersession checks performed only where the ledger or available text permits;
+records lacking established effective/invalidation dates remain **unresolved** by design
+(see `history-record-checks.csv` tier columns). Registration ≠ original-text verification.
