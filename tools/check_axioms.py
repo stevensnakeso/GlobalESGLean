@@ -26,7 +26,8 @@ CHECKS = [
     ("sbti-c7-qualified", "GlobalESGLean.Validation.AxiomAudit.qualified_implies_c7"),
     ("bound-reported-equity", "GlobalESGLean.Validation.BoundTheorems.reported_equity_bound"),
     ("bound-reported-plan", "GlobalESGLean.Validation.BoundTheorems.reported_plan_bound"),
-    ("sbti-near-coverage-upper", "GlobalESGLean.Validation.BoundTheorems.qualified_near_coverage_bounded"),
+    ("sbti-c6-lower", "GlobalESGLean.Validation.BoundTheorems.qualified_c6_lower"),
+
 ]
 THEOREMS = [theorem for _, theorem in CHECKS]
 
@@ -59,8 +60,33 @@ def parse_axiom_output(output, theorems):
     return observed
 
 
+
+def parser_regression_tests():
+    """Exercise wrapped, absent, duplicated, malformed, and unapproved output."""
+    theorem = "GlobalESGLean.Validation.BoundTheorems.qualified_c6_lower"
+    wrapped = (f"'{theorem}' depends on axioms: [propext,\n  Quot.sound]\n")
+    assert parse_axiom_output(wrapped, [theorem])[theorem] == {"propext", "Quot.sound"}
+    for bad in (
+        "",  # missing theorem
+        wrapped + wrapped,  # duplicate theorem result
+        f"'{theorem}' emitted an unfamiliar diagnostic",  # unparseable output
+    ):
+        try:
+            parse_axiom_output(bad, [theorem])
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"parser accepted invalid fixture: {bad!r}")
+    unexpected = parse_axiom_output(f"'{theorem}' depends on axioms: [sorryAx]\n", [theorem])
+    allowlisted = {"propext", "Quot.sound"}
+    assert set().union(*unexpected.values()) - allowlisted == {"sorryAx"}
+
+
 def main():
+    parser_regression_tests()
+    print("PASS: axiom parser fixtures (wrapped, missing, duplicate, malformed, unapproved)")
     source = AUDIT.read_text()
+
     for check_id, theorem in CHECKS:
         printed_name = theorem.rsplit(".", 1)[-1]
         if not re.search(r"#print\s+axioms\s+.*" + re.escape(printed_name) + r"\s*(?:--.*)?$", source, re.M):

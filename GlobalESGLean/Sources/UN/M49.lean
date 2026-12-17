@@ -3,7 +3,7 @@ import GlobalESGLean.Basic
 /-!
 # UN M49 inventory metadata
 
-Source: official_sources/europe/_m49/m49.html. This is the UNSD web inventory
+See also: official_sources/europe/_m49/m49.html. This is the UNSD web inventory
 "Standard Country or Area Codes for Statistical Use (M49)", not an ESG legal
 instrument. It lists country/area names, three-digit M49 numerical codes and
 ISO-alpha3 codes, and expressly says groupings are for statistical convenience

@@ -1,26 +1,25 @@
 # Task 6 — verification of a pair of source rules
 
-**Status: not completed; no cross-source implication/counterexample is asserted.** The available sources support recording the differences, but not a fully aligned common legal input domain with matching reporting periods. This report deliberately does not turn unlike triggers into a purported relationship.
+**Status: not completed; no cross-source implication or counterexample is asserted.** The present candidate does not establish the required common legal input domain. No synthetic witness is substituted for source-supported overlap.
 
-## Candidate selected and source evidence
+## Common comparison frame (must precede rule selection)
 
-The most concrete archived candidate is India SEBI BRSR (2021) versus the UAE threshold described by ADX/MOCCAE guidance (2025), already recorded in `GlobalESGLean/Comparisons/CrossJurisdiction.lean`.
+| Dimension | India BRSR candidate | UAE candidate | Alignment status / evidence needed |
+|---|---|---|---|
+| Subject | Top 1,000 listed companies by market capitalization, according to the 2021 SEBI circular | Entity/population covered by UAE Cabinet Resolution No. 67 of 2024 as described in ADX guidance | No evidence maps the same entity to both applicability regimes. Establish a shared legally applicable population or authoritative mapping. |
+| Period | FY 2022–23 onward mandatory; FY 2021–22 voluntary (SEBI Circular SEBI/HO/CFD/CMD-2/P/CIR/2021/562, §7 p.2) | Annual emissions threshold | Financial-year / annual-period boundary and reporting year correspondence must be established. |
+| Units / trigger measure | Market-capitalization rank (ordinal population condition) | ≥500,000 mtCO₂e annually across Scopes 1 and 2 | Not commensurate; rank cannot be equated to an emissions quantity. A common subject does not itself align predicates. |
+| Version | SEBI BRSR Circular dated 10 May 2021; registered artifact hash prefix `573d7f29c75b` | ADX ESG Disclosure Guidance (2025) describing UAE Cabinet Resolution No. (67) of 2024; hash prefix `689db635c0a5` | Source editions are identified, but historical/current applicability and operative intervals remain unverified. |
+| Applicability evidence | Local PDF text extraction locates §7; top-1,000 condition and voluntary/mandatory years stated | Guidance p.13 describes UAE threshold as MOCCAE reporting trigger, not ADX listing applicability | Need authoritative evidence for the same subject, operative period, and legal force. Guidance description alone is not enough to establish a joint population. |
 
-* India: `official_sources/asia-pacific/IN/India_SEBI_BRSR_Circular_2021.pdf`, SEBI Circular SEBI/HO/CFD/CMD-2/P/CIR/2021/562 dated 10 May 2021, §7 p.2. The source says BRSR is mandatory for the top 1,000 listed companies by market capitalization from FY 2022–23, and voluntary for FY 2021–22. Local PDF text extraction was checked with `pdftotext -layout`; the circular front matter identifies its date and subject. The registered file hash prefix is `573d7f29c75b` (see `official_sources/hashes.csv`).
-* UAE: `official_sources/middle-east/AE/ADX_ESG_Disclosure_Guidance_2025_en.pdf`, guidance's account of UAE Cabinet Resolution No. (67) of 2024, p.13. It describes an annual 500,000 mtCO₂e-or-more threshold across Scopes 1 and 2. Hash prefix `689db635c0a5` (see `official_sources/hashes.csv`). This is described as a MOCCAE reporting trigger, not ADX listing applicability.
+## Comparable-rule selection
 
-The triggers are not commensurate: an Indian listed-company capitalization rank versus an emissions quantity for a UAE reporting regime. Even though the UAE trigger states an annual period and the India circular specifies financial years, neither source establishes an entity-population mapping or common legal jurisdiction/domain for applying both predicates to the same unit of analysis. In particular, numeric equality between a rank and an emissions amount is meaningless. Accordingly, there is no source-supported common input domain to which both rules can be applied as legal predicates. Selecting an arbitrary record with both a rank and emissions figure would only create a synthetic model, not evidence of overlapping applicability.
+Candidate selected for evaluation: India SEBI BRSR (2021) versus the UAE reporting trigger described by ADX/MOCCAE guidance (2025), previously recorded in `GlobalESGLean/Comparisons/CrossJurisdiction.lean`.
 
-## Formal status / open conditions
+The differences above prevent a valid comparison: Indian applicability is based on listed-company capitalization rank, while the UAE predicate is an emissions quantity for a different reporting regime. Neither source establishes the entity-population intersection or a common domain on which both predicates are legal rules. Therefore the comparable-rule selection remains **not established**. No non-empty common domain is claimed, and no executable counterexample or implication proof is offered.
 
-Existing Lean declarations classify the triggers as distinct types (`indiaBRSR.trigger = .marketCapitalizationRank`; `uaeMOCCAE.trigger = .annualScope12Emissions`) and prove only that the taxonomy constructors differ. The comments in `CrossJurisdiction.lean` explicitly warn that this is not a legal equivalence/effect result. That classification is not the required cross-source implication or executable counterexample. A `decide` witness over a hand-built combined record would not close the source-alignment gap.
+## Formal status / conditions to resume
 
-To resume this task, source evidence must establish (1) a shared legally applicable entity population (or explicit mapping), (2) the reporting-period correspondence and boundary convention, and (3) comparable trigger semantics on that population. Then fix the relevant editions, define the common input domain, prove it nonempty, and test an implication or counterexample over the source predicates. Until those facts are sourced, the task must remain unchecked.
+Existing Lean declarations classify the triggers as distinct types (`indiaBRSR.trigger = .marketCapitalizationRank`; `uaeMOCCAE.trigger = .annualScope12Emissions`) and prove only that the taxonomy constructors differ. Comments in `CrossJurisdiction.lean` warn this is not a legal equivalence/effect result. A `decide` witness over a hand-built combined record would not close the source-alignment gap.
 
-## TNFD semantics check
-
-`GlobalESGLean/Standards/TNFD/LEAP.lean` preserves the requested distinction: `labelsComplete` checks only phase-label coverage, whereas `substantivelyReady` additionally requires the Locate working hypothesis. The user-facing `locatePhaseComplete` delegates to `substantivelyReady`; `canPrepareDisclosures` is expressly a phase-coverage preparation gate, not a substantive-readiness certification. The `labelsWithoutHypothesis` examples show labels complete / substantively not ready, and `decide`-checked examples verify the distinction. No misleading user-facing output was found in this file. The older `scopeCoverageAlignment` compatibility entry in `Comparisons/SemanticComparison.lean` is separately scoped as information-insufficient, and its docstring states the missing period/exemption inputs; it is unrelated to TNFD label coverage.
-
-## Command-safety note
-
-The `rw_exec` tool description states commands run on the remote host. Therefore its shell command was not declared in local CC Safety Net: the requested rule applies only when the shell executes on this machine. No `cc-safety-net` command was run.
+Resume only when source evidence establishes: (1) a shared legally applicable entity population or explicit authoritative mapping; (2) reporting-period correspondence and boundary convention; (3) comparable trigger semantics and units over that population; (4) applicable editions and effective interval. Then define the source-grounded common input domain, demonstrate it nonempty, select a comparable rule pair, and provide at least one executable counterexample or implication proof. Until then the task remains unchecked.

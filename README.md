@@ -88,7 +88,7 @@ Current repository inventory (recompute when sources or mappings change):
 | Available text files | 25 | Tracked TXT/Markdown/HTML files in the same excluded scope |
 | Available text words | 156071 | Whitespace-delimited words in available text files |
 | Deduplicated versions | 721 | Unique `(document_id, version_or_period)` pairs in tracked `versions.csv` |
-| Lean modules | 88 | Tracked `GlobalESGLean/**/*.lean` files |
+| Lean modules | 95 | Tracked `GlobalESGLean/**/*.lean` files; see [generated statistics](official_sources/_reports/source-stats.md) |
 | Provisions | 未统计 (not-counted) | No explicit repository-wide provision annotation |
 | Implemented checks | 未统计 (not-counted) | No explicit repository-wide check annotation |
 | Human-verified items | 未统计 (not-counted) | Requires explicit verification annotations; not inferred from build success |

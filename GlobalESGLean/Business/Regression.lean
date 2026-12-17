@@ -107,6 +107,33 @@ example : verifiedDenominatorBool sample .outstandingDebtAndEquity (some 1) = fa
 example : (verifiedReplacementFinanced12 sample
     ⟨1, .outstandingDebtAndEquity, "replacement-record-2", "2026-12-31",
       "exposure currency", "updated borrower statement"⟩).isOk = true := by decide
+example : (verifiedReplacementFinanced3 sample
+    ⟨1, .outstandingDebtAndEquity, "replacement-record-3", "2026-12-31",
+      "exposure currency", "updated borrower statement"⟩).isOk = true := by decide
+example : (verifiedReplacementFinanced12 sample
+    ⟨1, .outstandingDebtAndEquity, "", "2026-12-31",
+      "exposure currency", "updated borrower statement"⟩).isOk = false := by decide
+example : (verifiedReplacementFinanced3 sample
+    ⟨1, .outstandingDebtAndEquity, "replacement-record-3", "2026-12-31",
+      "kg", "updated borrower statement"⟩).isOk = false := by decide
+example : (verifiedReplacementFinanced3 sample
+    ⟨1, .outstandingDebtAndEquity, "replacement-record-3", "2026-12-30",
+      "exposure currency", "updated borrower statement"⟩).isOk = false := by decide
+
+def wrongKind : Exposure := { sample with suppliedDenominatorKind := .evic }
+example : verifiedFinanced12Bool wrongKind = false := by decide
+example : (verifiedFinanced12WithDenominator wrongKind .outstandingDebtAndEquity wrongKind.classDenominator).isOk = false := by decide
+example : (verifiedFinanced3WithDenominator wrongKind .outstandingDebtAndEquity wrongKind.classDenominator).isOk = false := by decide
+
+/-- India identity failures take priority over declared non-applicability. -/
+example : (GlobalESGLean.Service.IndiaBRSRFlow.evaluate
+  { GlobalESGLean.Service.IndiaBRSRFlow.sample with industry := "not-applicable", ruleId := "unknown" }).verdict.state = GlobalESGLean.Assessment.VerdictState.insufficientEvidence := by decide
+example : (GlobalESGLean.Service.IndiaBRSRFlow.evaluate
+  { GlobalESGLean.Service.IndiaBRSRFlow.sample with industry := "not-applicable", schemaVersion := 2 }).verdict.state = GlobalESGLean.Assessment.VerdictState.insufficientEvidence := by decide
+example : (GlobalESGLean.Service.IndiaBRSRFlow.evaluate
+  { GlobalESGLean.Service.IndiaBRSRFlow.sample with industry := "not-applicable", ruleVersion := "unknown" }).verdict.state = GlobalESGLean.Assessment.VerdictState.insufficientEvidence := by decide
+example : (GlobalESGLean.Service.IndiaBRSRFlow.evaluate
+  { GlobalESGLean.Service.IndiaBRSRFlow.sample with industry := "not-applicable" }).verdict.state = GlobalESGLean.Assessment.VerdictState.notApplicable := by decide
 
 /-- B3, original Scope 3 activity-emissions entry: scale zero has no result. -/
 example : GlobalESGLean.Standards.GHGProtocol.Scope3.activityEmissions 4 3 0 = none := by decide
@@ -138,8 +165,31 @@ pair. Stable, traceable declaration: `B6_two_near_targets_rejected`. -/
 theorem B6_two_near_targets_rejected :
     pairQualified (validatePair twoNearTargets) = false := by decide
 
+
+/-- P1-04 C6 boundary cross-product. At 3999 bp with exception absent, C6
+    remains not-applicable even below 6700; a confirmed exception triggers C6.
+    At 4000 bp, the trigger applies regardless of exception evidence. -/
+def c6Status (share coverage : Nat) (exception : Option Bool) : CheckResult :=
+  ((validatePair { pairInputAtCoverages share coverage 9000 with fossilFuelSales := exception }).orderedChecks.getD
+    9 ("", .unresolved "")).2
+example :
+    (c6Status 3999 6699 (some false) matches .notApplicable _) ∧
+    (c6Status 3999 6700 (some false) matches .notApplicable _) ∧
+    (c6Status 3999 6699 (some true) matches .fail _) ∧
+    (c6Status 3999 6700 (some true) matches .pass _) ∧
+    (c6Status 3999 6699 none matches .unresolved _) ∧
+    (c6Status 3999 6700 none matches .unresolved _) ∧
+    (c6Status 4000 6699 (some false) matches .fail _) ∧
+    (c6Status 4000 6700 (some false) matches .pass _) ∧
+    (c6Status 4000 6699 (some true) matches .fail _) ∧
+    (c6Status 4000 6700 (some true) matches .pass _) ∧
+    (c6Status 4000 6699 none matches .fail _) ∧
+    (c6Status 4000 6700 none matches .pass _) := by decide
+example : pairQualified (validatePair (pairInputAtCoverages 3999 6699 9000)) = true := by decide
+
 /- Equivalence is intentionally not asserted for the aggregate pair predicate:
 it combines required, optional, unresolved, and non-applicable criteria, so a single
 local predicate neither characterizes nor is characterized by the aggregate result. -/
+
 
 end GlobalESGLean.Business.Regression

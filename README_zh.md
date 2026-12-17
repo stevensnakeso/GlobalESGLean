@@ -77,8 +77,8 @@ PATH="$HOME/.elan/bin:$PATH" lake build
 
 | 指标 | 当前数量 | 定义 |
 |---|---:|---|
-| 官方来源文档 | 74 | 转换清单所覆盖的镜像 PDF/HTML 文档（含重复项/占位文件） |
-| Lean 模块 | 93 | `GlobalESGLean/` 下的 Lean 模块 |
+| 官方来源文档 | 74 | 转换清单覆盖的镜像 PDF/HTML 文档（含重复项/占位文件；范围见清单）；生成统计报告另计 84 个归档 PDF/HTML 文件，口径不同 |
+| Lean 模块 | 95 | Git 跟踪的 `GlobalESGLean/` 下全部 `.lean` 文件；见[生成统计报告](official_sources/_reports/source-stats.md) |
 | 条款 | 未统计 | 尚无明确的全仓库条款注释 |
 | 已实现检查 | 未统计 | 尚无明确的全仓库检查注释 |
 | 人工验证项 | 未统计 | 需要明确验证注释；不能从构建成功推断 |

@@ -170,7 +170,7 @@ def evidenceIssues (e : Exposure) (kind : DenominatorKind) (value : Option Nat) 
   (if denominatorValue (selectDenominator e.assetClass kind value) |>.isSome then [] else [.invalidDenominator])
 
 def verifiedDenominator (e : Exposure) (kind : DenominatorKind) (value : Option Nat) : Except (List EvidenceIssue) Nat :=
-  if value != e.classDenominator then .error [.invalidDenominator] else
+  if kind != e.suppliedDenominatorKind || value != e.classDenominator then .error [.invalidDenominator] else
   match evidenceIssues e kind value with
   | [] => match denominatorValue (selectDenominator e.assetClass kind value) with
     | some n => .ok n

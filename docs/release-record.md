@@ -1,5 +1,22 @@
 # Release record — evidence snapshots
 
+## P0-01 CI restoration — pending lead push and run
+
+> Closeout entry prepared for the lead to finalize after pushing. Replace placeholders only from the push-triggered run; do not use older CI runs as evidence.
+
+| Evidence | Result |
+|---|---|
+| Commit SHA | `[NEW_PUSH_SHA]` (baseline `29c31b5`; final commit pending) |
+| Workflow run | `[PUSH_RUN_LINK_PENDING]` |
+| `build` | **PENDING** — record job link and conclusion from the run for `[NEW_PUSH_SHA]`. |
+| `offline-source-validation` | **PENDING** — record job link and conclusion; verify the stats diff, negative test, and axiom audit actually executed (not skipped). |
+| Source bindings / exemptions | 94 bindings / 2 exemptions (reconfirm against run logs) |
+| Axiom audit | `[AUDITED_DECLARATION_COUNT_PENDING]`; record actual named-declaration audit count and job/log evidence. |
+| Manual `online-source-availability` task | **NOT RUN / MANUAL** unless explicitly dispatched; record status and link if dispatched. |
+| Source stats | 95 tracked Lean modules; generated report matches generator output; stats diff is one line. |
+
+Do not mark this release validated until both required jobs succeed for the new SHA and the offline job's negative test and axiom audit are confirmed in its logs.
+
 ## Accepted code baseline: `8acc130` (CI run 50015782149)
 
 This is the **accepted code commit** tested by the recorded GitHub Actions run. Later commits that only update this release record or CI maintenance are documentation/CI commits, not the code revision attested by run 50015782149. The successful run does not attest to any later commit.
