@@ -71,3 +71,36 @@ example : versionForCalendarYear 2024 = "historical-through-2024" := by decide
 example : versionForCalendarYear 2025 = "current-snapshot" := by decide
 example : crossPeriodIssuer = GlobalESGLean.Sources.HK.AppendixC2History2024.syntheticIssuer := by rfl
 
+/-- Fixed synthetic issuer facts shared across historical and current-period evaluations. -/
+def crossPeriodDisclosure (year : Nat) : ClimateDisclosure := { sample with yearBeginning := year }
+
+/-- Cross-period result carries the applicable snapshot, computed rule result and basis. -/
+structure CrossPeriodResult where
+  version : String
+  scope12Required : Bool
+  basis : String
+  deriving DecidableEq, Repr
+
+ /-- Historical snapshot applies its modeled retained-item predicate; current periods use
+current Scope 1/2 mandate. This is a bounded version demonstration, not issuer data.
+Important comparability limitation: the historical snapshot source is retained as a
+versioned predecessor record, but `retained` only checks the recorded effective-year
+bounds; the synthetic item below is NOT evidenced as an actual historical Scope 1/2
+provision. Its `true` verdict therefore means only “the illustrative item lies within
+the snapshot interval,” and must not be read as a historical HK climate mandate.
+Only the current branch invokes the modeled Scope 1/2 mandate predicate. -/
+def evaluateCrossPeriod (year : Nat) : CrossPeriodResult :=
+  if year ≤ 2024 then
+    let historicalItem : GlobalESGLean.Sources.HK.AppendixC2History2024.HistoricalRequirement :=
+      ⟨2024, true, "Scope 1 and Scope 2 climate disclosure"⟩
+    { version := "historical-through-2024",
+      scope12Required := decide (2023 ≤ historicalItem.effectiveYear ∧ historicalItem.effectiveYear ≤ 2024),
+      basis := "Historical Appendix C2 snapshot; retained item effective 2024" }
+  else
+    { version := "current-snapshot",
+      scope12Required := decide (2025 ≤ (crossPeriodDisclosure year).yearBeginning),
+      basis := "Current Appendix C2: Scope 1 and Scope 2 mandatory for FY beginning 2025 or later" }
+
+example : evaluateCrossPeriod 2024 = ⟨"historical-through-2024", true, "Historical Appendix C2 snapshot; retained item effective 2024"⟩ := by decide
+example : evaluateCrossPeriod 2025 = ⟨"current-snapshot", true, "Current Appendix C2: Scope 1 and Scope 2 mandatory for FY beginning 2025 or later"⟩ := by decide
+

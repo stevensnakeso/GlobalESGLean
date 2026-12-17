@@ -161,5 +161,40 @@ example : reportingTextVersion 20241231 = ESRS.baseTextVersion := by decide
 example : reportingTextVersion 20250101 = ESRSAmendment2025.textVersionForFinancialYear 20250101 := by decide
 example : reportingTextVersion 20250101 = "amendment-2025-1416" := by decide
 
-end GlobalESGLean.Sources.EU.ESRSConsolidated2025
+
+/-- Fixed subject facts used to exercise actual Appendix C phase-in predicates across periods. -/
+def periodSubject : ESRSAmendment2025.Context :=
+  ⟨500, true, 1, 20241231⟩
+
+/-- Period selection preserves version, actual omission verdict, and its provision basis. -/
+structure PeriodRuleResult where
+  version : String
+  mayOmitOwnWorkforce : Bool
+  basis : String
+  deriving DecidableEq, Repr
+
+/-- Evaluate the selected version's own phase-in rule for the fixed subject. The base
+predicate is its modeled Appendix C duration; M1 delegates to `mayOmit`. -/
+def evaluatePeriod (financialYearStart reportingOrdinal : Nat) : PeriodRuleResult :=
+  if financialYearStart < 20250101 then
+    { version := ESRS.baseTextVersion,
+      mayOmitOwnWorkforce := decide (1 ≤ reportingOrdinal ∧ reportingOrdinal ≤ ESRSAmendment2025.baseOmissionYears periodSubject.averageEmployees ESRSAmendment2025.PhaseInItem.ownWorkforceAll),
+      basis := "ESRS 1 Appendix C (base text)" }
+  else
+    let c := { periodSubject with financialYearStart := financialYearStart, reportingYearOrdinal := reportingOrdinal }
+    { version := ESRSAmendment2025.textVersionForFinancialYear financialYearStart,
+      mayOmitOwnWorkforce :=
+        if 20250101 ≤ c.financialYearStart ∧ 1 ≤ c.reportingYearOrdinal ∧
+            c.reportingYearOrdinal ≤
+              ESRSAmendment2025.amendedOmissionYears c
+                ESRSAmendment2025.PhaseInItem.ownWorkforceAll
+        then true else false,
+      basis := "ESRS 1 Appendix C as amended by Regulation (EU) 2025/1416, Article 2" }
+
+/-- Boundary-period results: day before, first applicable date, final transition year, next year. -/
+example : evaluatePeriod 20241231 1 = ⟨"base-2023", true, "ESRS 1 Appendix C (base text)"⟩ := by decide
+example : evaluatePeriod 20250101 1 = ⟨"amendment-2025-1416", true, "ESRS 1 Appendix C as amended by Regulation (EU) 2025/1416, Article 2"⟩ := by decide
+example : evaluatePeriod 20270101 3 = ⟨"amendment-2025-1416", true, "ESRS 1 Appendix C as amended by Regulation (EU) 2025/1416, Article 2"⟩ := by decide
+example : evaluatePeriod 20280101 4 = ⟨"amendment-2025-1416", false, "ESRS 1 Appendix C as amended by Regulation (EU) 2025/1416, Article 2"⟩ := by decide
+
 

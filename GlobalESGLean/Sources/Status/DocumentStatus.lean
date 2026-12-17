@@ -29,11 +29,11 @@ structure DocumentStatus where
 /-- The interval is well formed when both supplied endpoints are bounded calendar dates
 and the lower endpoint does not exceed the upper endpoint. -/
 def validInterval (s : DocumentStatus) : Bool :=
-  let bounded : Nat → Bool := fun d => d ≥ 10101 && d ≤ 99991231
+  let bounded : Nat → Bool := fun d => decide (d ≥ 10101) && decide (d ≤ 99991231)
   (s.validFrom.map bounded |>.getD true) &&
     (s.validTo.map bounded |>.getD true) &&
     match s.validFrom, s.validTo with
-    | some from, some to => from ≤ to
+    | some f, some t => decide (f ≤ t)
     | _, _ => true
 
 /-- A reviewed, text-available applicable record is selectable only with verified interval evidence. -/
@@ -46,8 +46,8 @@ def verifiedForUse (s : DocumentStatus) : Prop :=
 def statusAllowsSelection (s : DocumentStatus) (asOf : Nat) : Bool :=
   s.source != "" && s.verifiedAt != "" && s.humanConfirmed && s.textContentAvailable &&
     s.applicabilityStatus == .applicable && s.intervalVerified && validInterval s &&
-    (s.validFrom.map (fun d => d ≤ asOf) |>.getD true) &&
-    (s.validTo.map (fun d => asOf ≤ d) |>.getD true)
+    (s.validFrom.map (fun d => decide (d ≤ asOf)) |>.getD true) &&
+    (s.validTo.map (fun d => decide (asOf ≤ d)) |>.getD true)
 
 /-- Filename strings, including the word Current, cannot determine applicability. -/
 def filenameMaySelect (_filename : String) : Bool := false

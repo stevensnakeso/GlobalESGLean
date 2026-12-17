@@ -1,5 +1,7 @@
 import GlobalESGLean.Basic
 import GlobalESGLean.Comparisons.Fields
+import GlobalESGLean.Sources.EU.ESRS
+import GlobalESGLean.Sources.HK.AppendixC2
 
 namespace GlobalESGLean.Comparisons.CrossJurisdiction
 
@@ -131,5 +133,33 @@ def differentTransitionPeriod : GlobalESGLean.Comparisons.ComparisonFields :=
   { listedFields with reportingPeriod := some "FY2021-22 voluntary transition" }
 example : GlobalESGLean.Comparisons.compareFields listedFields differentTransitionPeriod =
   .fieldsDiffer "one or more modeled comparison fields differ" := by decide
+
+
+/-- Explicit common-measure statement for comparing ESRS E1-6 with HKEX C2 ¶17.
+Metric: gross Scope 1 plus Scope 2 GHG emissions; unit: integer tCO₂e; period:
+one annual financial year beginning on/after 2025-01-01; intended overlap: entities
+within both ESRS undertaking/E1 disclosure scope and HKEX Appendix C2 issuer scope.
+Sources: `official_sources/europe/EU/history/ESRS_consolidated_2025-01-01_en.pdf`,
+E1-6 §§44–55 (pp.115–118; source caveat in ESRS.lean); and
+`official_sources/asia-pacific/HK/HKEX_Appendix_C2_Rulebook_Current_en.html`,
+Part D ¶17. The numeric unit/period can be aligned, but the model does not establish
+that the applicability populations coincide, nor does ESRS.lean model an E1-6
+mandatory-disclosure predicate (its `ghgEvidenceCheck` is only an evidence gate).
+Therefore no cross-rule implication is claimed. -/
+def esrsHkCommonMeasure : String :=
+  "gross Scope 1 + Scope 2 GHG emissions; integer tCO2e; annual FY beginning >= 2025-01-01"
+def esrsHkApplicabilityDomain : String :=
+  "intersection intended: ESRS undertaking with E1-6 applicable and HKEX Appendix C2 issuer; exact population alignment not modeled"
+def esrsHkNonComparability : SemanticComparison :=
+  .notComparable "Applicability differs/unmodeled: ESRS undertaking scope and E1 materiality/phase-in versus HKEX Appendix C2 issuer scope and ¶17; ESRS selected evidence gate is not an E1-6 mandate predicate. Common metric/unit/annual period alone cannot establish implication."
+
+/-- The rule comparison explicitly retains its non-comparability reason despite an
+aligned metric/unit/period; this is a checked result, not a claim of equivalence. -/
+example : esrsHkCommonMeasure =
+  "gross Scope 1 + Scope 2 GHG emissions; integer tCO2e; annual FY beginning >= 2025-01-01" := by decide
+example : esrsHkApplicabilityDomain =
+  "intersection intended: ESRS undertaking with E1-6 applicable and HKEX Appendix C2 issuer; exact population alignment not modeled" := by decide
+example : esrsHkNonComparability =
+  .notComparable "Applicability differs/unmodeled: ESRS undertaking scope and E1 materiality/phase-in versus HKEX Appendix C2 issuer scope and ¶17; ESRS selected evidence gate is not an E1-6 mandate predicate. Common metric/unit/annual period alone cannot establish implication." := by rfl
 
 end GlobalESGLean.Comparisons.CrossJurisdiction
