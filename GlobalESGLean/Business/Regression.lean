@@ -5,6 +5,7 @@ import GlobalESGLean.Comparisons.SemanticComparison
 import GlobalESGLean.Sources.Status.DocumentStatus
 import GlobalESGLean.Standards.GHGProtocol.Scope3
 import GlobalESGLean.Service.IndiaBRSRFlow
+import GlobalESGLean.Service.StructuredIO
 
 /-!
 # Business regression assertions (A1–A9 and B1–B5)
@@ -45,6 +46,14 @@ example : checkedWeightedScore [{ sample with outstanding := 0 }] = none := by d
 /-- A9: exact attribution of 1/3 of 3 tonnes is one tonne. -/
 example : financed12 thirdsExample = some 1 := by decide
 
+/- Appendix B historical note: the earlier risk reproduction recorded the pre-fix hazards
+(B1 conflating field equality with applicability alignment; B2 substituting a denominator
+from the wrong PCAF asset-class family; B3 allowing zero/missing denominator inputs to
+produce an attribution; B4 selecting suspended source records). Those are historical risks,
+not expected current behavior or claims that a pre-fix binary was rerun here. The assertions
+below retain corrected expectations; implementation history is tracked by commits e31c0a4,
+1b5cb08, and ff84797. -/
+
 /-- B1, original public comparison entry: differing applicability is retained in the
 shared fields and reported as a difference, rather than accepted as an alignment. -/
 example : GlobalESGLean.Comparisons.compareFields
@@ -52,10 +61,24 @@ example : GlobalESGLean.Comparisons.compareFields
     ⟨some "unlisted", some "non-listed", some "FY2024", some "comparator", some "mandatory", some "Scope 3", some "none"⟩ =
     .fieldsDiffer "one or more modeled comparison fields differ" := by decide
 
+set_option maxRecDepth 4000 in
+/-- B1 scope-coverage compatibility entry explicitly refuses false alignment when
+applicability/reporting-period inputs are not represented. Stable test name: B1_scopeCoverageAlignment_notComparable. -/
+example : GlobalESGLean.Comparisons.CrossJurisdiction.scopeCoverageAlignment
+    { sourceId := "jurisdiction", scope12 := ⟨.jurisdictionRequirement, .mandatory, [], true⟩,
+      scope3 := .voluntary }
+    { sourceId := "standard", scope12 := ⟨.internalStandard, .mandatory, [], true⟩,
+      scope3 := .voluntary } = .notComparable
+      "information-insufficient compatibility entry: reporting period and exemptions are not represented; use ComparisonFields for explicit condition sets and a separate predicate proof for rule implication." := by decide
+
 /-- B2, original PCAF public attribution entry: a wrong class denominator family does
 not silently substitute EVIC for a mortgage property-value denominator. -/
 example : attributionBasisPoints
     { sample with assetClass := .mortgage, suppliedDenominatorKind := .evic, classDenominator := some 1000 } = none := by decide
+/-- Appendix B risk B3 corrected expectation: zero denominator yields unavailable
+attribution, never a fabricated zero or numeric result. -/
+example : attributionBasisPoints
+    { sample with classDenominator := some 0 } = none := by decide
 
 /-- PCAF evidence regression: malformed evidence never passes the Boolean gate. -/
 def malformedEvidenceKg : Exposure := { thirdsExample with amountUnit := "kg" }
@@ -84,6 +107,20 @@ before the required subject check; clean valid input reaches pass. -/
 example : (GlobalESGLean.Service.IndiaBRSRFlow.evaluate
     { GlobalESGLean.Service.IndiaBRSRFlow.sample with subject := "  issuer  " }).verdict.state
     = GlobalESGLean.Assessment.VerdictState.passed := by decide
+
+/-- B5 generic transport regression: `validate` rejects a subject consisting only of
+boundary whitespace (including the supported Unicode ideographic space). Stable test
+name: B5_generic_validate_rejects_whitespace_subject. -/
+example : (GlobalESGLean.Service.StructuredIO.validate
+    { schemaVersion := 1, ruleSetVersion := 1, ruleId := "GHG-S1", jurisdiction := "global",
+      subjectId := " \t\n　 ", measurement := ⟨some 1, .tCO2e⟩,
+      evidenceReference := "source#p.1", applicabilitySource := "declared", industry := "energy" }).issues.contains
+    .missingSubject = true := by decide
+
+ /-- B6 integrated SBTi pair regression: two near-term targets are not a qualified
+pair. Stable, traceable declaration: `B6_two_near_targets_rejected`. -/
+theorem B6_two_near_targets_rejected :
+    pairQualified (validatePair twoNearTargets) = false := by decide
 
 /- Equivalence is intentionally not asserted for the aggregate pair predicate:
 it combines required, optional, unresolved, and non-applicable criteria, so a single

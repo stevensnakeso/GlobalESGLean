@@ -2,5 +2,7 @@
 # propext is accepted for proposition-equality simplification in existing general lemmas.
 # Quot.sound is accepted only as Lean's built-in quotient soundness principle; the audit
 # reports theorem-level transitive dependencies, not a blanket permission for arbitrary axioms.
+# qualified_implies_c7 uses only the same built-in simplification/quotient axioms.
+# It derives the C7 input predicate from an accepted C7 coverage status.
 propext
 Quot.sound

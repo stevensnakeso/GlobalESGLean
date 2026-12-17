@@ -20,13 +20,25 @@ This note is explanatory, not a substitute for source text. The Lean modules enc
 
 ## Minimal downstream use
 
+`GlobalESGLean/Validation/DomainReferenceExamples.lean` is the executable example module. It defines two deliberately distinct requests and proves their outcomes: `completeDomainReference_is_ready` and `completeDomainReference_has_no_issues` establish that a complete request (including a nonempty `applicabilitySource`) is ready for rule evaluation; `missingDomainReference_is_incomplete` and `missingDomainReference_reports_applicability` establish that omitting that field remains incomplete with the precise `missingApplicabilitySource` issue. These are Lean assertions, not output-only demonstrations.
+
 ```lean
 import GlobalESGLean.All
 import GlobalESGLean.Service.StructuredIO
-
 open GlobalESGLean.Service.StructuredIO
-#eval GlobalESGLean.Standards.SBTi.currentVersion.label
-#eval validate { schemaVersion := 1, ruleSetVersion := 1, ruleId := "GHG-S1", jurisdiction := "global", subjectId := "demo", measurement := ⟨some 12, .tCO2e⟩, evidenceReference := "report.pdf#p.4" }
+
+def completeInput : Request :=
+  { schemaVersion := 1, ruleSetVersion := 1, ruleId := "GHG-S1", jurisdiction := "global",
+    subjectId := "demo", measurement := ⟨some 12, .tCO2e⟩,
+    evidenceReference := "report.pdf#p.4", applicabilitySource := "report.pdf#p.2",
+    industry := "manufacturing" }
+def missingApplicabilityInput : Request :=
+  { schemaVersion := 1, ruleSetVersion := 1, ruleId := "GHG-S1", jurisdiction := "global",
+    subjectId := "demo", measurement := ⟨some 12, .tCO2e⟩,
+    evidenceReference := "report.pdf#p.4", industry := "manufacturing" }
+example : (validate completeInput).conclusion = .readyForRuleEvaluation := by decide
+example : (validate missingApplicabilityInput).conclusion = .incomplete := by decide
+example : (validate missingApplicabilityInput).issues = [.missingApplicabilitySource] := by decide
 ```
 
 Prefer the domain imports (`GlobalESGLean.Standards.SBTi`, `.PCAF`, `.GHGProtocol`) when broad import cost is undesirable. The service schema is a typed Lean interface, not JSON parsing/serialization or a network API; adapters must validate rule-specific units and applicable periods.

@@ -23,7 +23,7 @@ THEOREMS = [
     "GlobalESGLean.IndiaBRSRCore.numericChecks_eq_true_iff",
     "GlobalESGLean.Validation.AxiomAudit.semantic_equivalence_sample",
     "GlobalESGLean.Validation.AxiomAudit.structured_comparison_sample",
-]
+    "GlobalESGLean.Validation.AxiomAudit.qualified_implies_c7",]
 
 
 def fail(message, code=2):
