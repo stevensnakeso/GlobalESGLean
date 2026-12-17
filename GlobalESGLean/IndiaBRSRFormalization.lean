@@ -77,12 +77,11 @@ def revenueDenominatorPositive (m : BRSRMetrics) : Prop :=
 def scope12TCO2e (m : BRSRMetrics) : Nat := m.scope1TCO2e + m.scope2TCO2e
 
 /-- Integer intensity in tCO₂e per INR crore; truncation is intentional and documented. -/
-def scope12Intensity (m : BRSRMetrics) : Nat :=
-  scope12TCO2e m / m.revenueINRCrore
+def scope12Intensity (m : BRSRMetrics) : Option Nat :=
+  if m.revenueINRCrore = 0 then none else some (scope12TCO2e m / m.revenueINRCrore)
 
-/-- Returns `none` for zero revenue to make division-by-zero explicit. -/
-def safeScope12Intensity (m : BRSRMetrics) : Option Nat :=
-  if m.revenueINRCrore = 0 then none else some (scope12Intensity m)
+/-- Safe interface is identical to the checked intensity computation. -/
+def safeScope12Intensity (m : BRSRMetrics) : Option Nat := scope12Intensity m
 /-- Exact ratio in tCO₂e per INR crore, represented without integer truncation. -/
 def exactScope12Intensity (m : BRSRMetrics) : Option (Nat × Nat) :=
   if m.revenueINRCrore = 0 then none else some (scope12TCO2e m, m.revenueINRCrore)

@@ -33,15 +33,15 @@ structure Metrics where
 def numeric (m : Metrics) : Prop := m.renewable ≤ m.energy ∧ 0 < m.revenue
 
 /-- Scope 1+2 intensity with truncating Nat division. -/
-def intensity (m : Metrics) : Nat := (m.scope1 + m.scope2) / m.revenue
-/-- Safe integer intensity distinguishes invalid zero revenue from actual zero emissions. -/
-def safeIntensity (m : Metrics) : Option Nat :=
-  if m.revenue = 0 then none else some (intensity m)
+def intensity (m : Metrics) : Option Nat :=
+  if m.revenue = 0 then none else some ((m.scope1 + m.scope2) / m.revenue)
+/-- Safe integer intensity exposes the checked legacy result. -/
+def safeIntensity (m : Metrics) : Option Nat := intensity m
 /-- Exact intensity ratio; a pair encodes numerator tCO₂e over revenue INR. -/
 def exactIntensity (m : Metrics) : Option (Nat × Nat) :=
   if m.revenue = 0 then none else some (m.scope1 + m.scope2, m.revenue)
 /-- Illustrative metrics. -/
-example : intensity { scope1 := 100, scope2 := 300, energy := 1000, renewable := 400, revenue := 100 } = 4 := by decide
+example : intensity { scope1 := 100, scope2 := 300, energy := 1000, renewable := 400, revenue := 100 } = some 4 := by decide
 example : safeIntensity { scope1 := 100, scope2 := 0, energy := 1000, renewable := 400, revenue := 1000 } = some 0 := by decide
 example : exactIntensity { scope1 := 100, scope2 := 0, energy := 1000, renewable := 400, revenue := 1000 } = some (100, 1000) := by decide
 example : safeIntensity { scope1 := 0, scope2 := 0, energy := 0, renewable := 0, revenue := 0 } = none := by decide

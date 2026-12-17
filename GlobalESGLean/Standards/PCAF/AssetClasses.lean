@@ -1,5 +1,3 @@
-import GlobalESGLean.Standards.PCAF.PartA
-
 /-!
 # PCAF Part A asset-class methods and data quality
 

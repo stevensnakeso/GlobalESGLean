@@ -75,10 +75,11 @@ def InventoryRequirements (i : Inventory) : Prop :=
 
 /-- Activity units × scaled emission factor, flooring only after multiplication.
 A positive scale is required by `ValidFactor`; physical unit compatibility is audited. -/
-def activityEmissions (activity factor scale : Nat) : Nat := activity * factor / scale
-/-- Safe integer result: zero scaling is invalid (`none`), not zero emissions. -/
+def activityEmissions (activity factor scale : Nat) : Option Nat :=
+  if scale = 0 then none else some (activity * factor / scale)
+/-- Backward-compatible named safe entrypoint; now shares the checked implementation. -/
 def safeActivityEmissions (activity factor scale : Nat) : Option Nat :=
-  if scale = 0 then none else some (activityEmissions activity factor scale)
+  activityEmissions activity factor scale
 /-- Exact scaled quotient numerator/denominator before Nat truncation. -/
 def exactActivityEmissions (activity factor scale : Nat) : Option (Nat × Nat) :=
   if scale = 0 then none else some (activity * factor, scale)
@@ -106,6 +107,13 @@ def allCategories : List Category :=
    .waste, .businessTravel, .employeeCommuting, .upstreamLeasedAssets,
    .downstreamTransport, .processingSoldProducts, .useSoldProducts, .endOfLife,
    .downstreamLeasedAssets, .franchises, .investments]
+
+/-- The source-order category index is duplicate-free. -/
+example : allCategories.Nodup := by decide
+/-- Every constructor of the Category enumeration appears in the source-order index. -/
+theorem allCategories_complete (c : Category) : c ∈ allCategories := by
+  cases c <;> decide
+
 
 /-- Inventory-expanded records, one per category (not an arbitrary caller list). -/
 def inventoryRecords (i : Inventory) : List CategoryRecord :=
@@ -147,7 +155,7 @@ def sample : CategoryRecord :=
 
 /-- Illustrative category arithmetic and bounded supplier-data proportion. -/
 def sampleCheck : Bool := decide (CategoryRequirements sample) &&
-  activityEmissions 100 1200 1000 == 120
+  activityEmissions 100 1200 1000 == some 120
 
 example : sampleCheck = true := by decide
 example : hasNonWhitespace " \t\n\r" = false := by decide
