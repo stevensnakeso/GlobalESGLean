@@ -40,6 +40,25 @@ def attributed (a : Consolidation) (f : Facility) : Nat :=
   | .financialControl => if f.financialControl then f.grossTCO2e else 0
   | .operationalControl => if f.operationalControl then f.grossTCO2e else 0
 
+/-- Checked equity-share result: invalid ownership inputs are never reportable. -/
+def verifiedEquityAttribution (f : Facility) : Option Nat :=
+  if f.equityBasisPoints ≤ 10000 then some (attributed .equityShare f) else none
+
+/-- Equity-share emissions on a valid facility do not exceed its declared gross emissions. -/
+theorem checkedEquity_bound (f : Facility) (h : ValidFacility f) :
+    attributed .equityShare f ≤ f.grossTCO2e := by
+  dsimp [attributed, ValidFacility] at *
+  have hp := Nat.mul_le_mul_left f.grossTCO2e h
+  apply (Nat.div_le_iff_le_mul (by decide)).2
+  omega
+
+/-- Valid zero-share is reportable, full share reaches but cannot exceed gross. -/
+example : verifiedEquityAttribution ⟨100, 0, false, false⟩ = some 0 := by decide
+example : verifiedEquityAttribution ⟨100, 10000, false, false⟩ = some 100 := by decide
+/-- Invalid 10001 and 20000 bp ownership is not reportable. -/
+example : verifiedEquityAttribution ⟨100, 10001, false, false⟩ = none := by decide
+example : verifiedEquityAttribution ⟨100, 20000, false, false⟩ = none := by decide
+
 /-- Owned/controlled sources are direct; acquired consumed energy is Scope 2 otherwise. -/
 def classify (ownedOrControlled acquiredConsumedEnergy : Bool) : Scope :=
   if ownedOrControlled then .direct

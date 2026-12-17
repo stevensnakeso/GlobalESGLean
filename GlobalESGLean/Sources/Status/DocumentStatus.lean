@@ -44,11 +44,16 @@ def validInterval (s : DocumentStatus) : Bool :=
     | some f, some t => decide (f ≤ t)
     | _, _ => true
 
-/-- A string carries reviewable content when it is not empty after trimming
-    ASCII whitespace and the full-width space U+3000. -/
+/-- A string carries reviewable content when it contains a character other than
+    common ASCII and Unicode whitespace (including NBSP, U+3000, and BOM). -/
+def isSourceWhitespace (c : Char) : Bool :=
+  let n := c.toNat
+  n == 0x20 || (n >= 0x09 && n <= 0x0D) || n == 0x85 || n == 0xA0 ||
+    n == 0x1680 || (n >= 0x2000 && n <= 0x200A) || n == 0x2028 ||
+    n == 0x2029 || n == 0x202F || n == 0x205F || n == 0x3000 || n == 0xFEFF
+
 def hasContent (s : String) : Bool :=
-  s.data.any (fun c =>
-    !(c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '　'))
+  s.data.any (fun c => !isSourceWhitespace c)
 
 /-- Verification-time format gate: accepts YYYYMMDD or YYYY-MM-DD with a valid
     calendar date; anything else (including whitespace-only) fails. -/
@@ -133,7 +138,9 @@ verification timestamps must not select a usable rule (re-verification plan,
 item 05). -/
 example : hasContent " x " = true := by decide
 example : hasContent " " = false := by decide
-example : hasContent " " = false := by decide
+example : hasContent "  　" = false := by decide
+example : hasContent " " = false := by decide
+example : hasContent "﻿" = false := by decide
 example : validVerifiedAt "2026-01-01" = true := by decide
 example : validVerifiedAt "20260101" = true := by decide
 example : validVerifiedAt " " = false := by decide

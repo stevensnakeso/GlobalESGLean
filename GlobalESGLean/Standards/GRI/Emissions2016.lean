@@ -58,9 +58,12 @@ structure Intensity where
 def ratio (i : Intensity) : Option Nat :=
   if i.denominator = 0 then none else some (i.numeratorTCO2e / i.denominator)
 
+def textHasContent (s : String) : Bool :=
+  s.toList.any (fun c => c != ' ' && c != '\t' && c != '\n' && c != '\r')
+
 /-- Selected ratio compilation obligations; Scope 3 ratios are reported separately. -/
 def IntensityRequirements (i : Intensity) : Prop :=
-  0 < i.denominator ∧ i.denominatorDescription ≠ "" ∧ i.gasesDisclosed = true ∧
+  0 < i.denominator ∧ textHasContent i.denominatorDescription = true ∧ i.gasesDisclosed = true ∧
   (i.scope1Included = true ∨ i.scope2Included = true ∨ i.scope3Included = true) ∧
   (i.scope3Included = true → i.scope1Included = false ∧ i.scope2Included = false)
 

@@ -139,7 +139,16 @@ def validatePair (i : ValidationInput) : ValidationReport := Id.run do
         ok (nearTermScope3CoverageSatisfied i.nearTarget)
           "C6 near-term scope 3 coverage meets 67%"
           "C6 triggered near-term scope 3 coverage is absent or below 67%"
-      else .notApplicable "C6 near-term scope 3 coverage not applicable: below 40% share and fossil-fuel exception confirmed absent"
+      else if scope3Mandatory s.basisPoints then
+        ok (nearTermScope3CoverageSatisfied i.nearTarget)
+          "C6 near-term scope 3 coverage meets 67%"
+          "C6 triggered near-term scope 3 coverage is absent or below 67%"
+      else match i.fossilFuelSales with
+        | none => .unresolved "C6 near-term scope 3 coverage applicability is unconfirmed because fossil-fuel exception evidence is missing"
+        | some true => ok (nearTermScope3CoverageSatisfied i.nearTarget)
+            "C6 near-term scope 3 coverage meets 67% under fossil-fuel exception"
+            "C6 triggered near-term scope 3 coverage is absent or below 67%"
+        | some false => .notApplicable "C6 near-term scope 3 coverage not applicable: below 40% share and fossil-fuel exception confirmed absent"
     | .invalid _ => .notApplicable "C6 scope 3 near-term coverage not assessed because share input is invalid"
   /- SBTi C4/C6/C7 (v1.1, printed pp.49–50): C4's 40% trigger governs near-term targets; C7 independently requires all relevant scope 3 categories in long-term targets and C7's coverage threshold. Category relevance and fossil-fuel exception need evidence outside this bounded input. -/
   let longCoverageCheck :=
@@ -215,6 +224,7 @@ example : pairQualified (validatePair twoNearTargets) = false := by decide
 example : (match checkShareInput 10001 with | .invalid _ => true | _ => false) = true := by decide
 example : (match checkShareInput 3999 with | .valid _ => true | _ => false) = true := by decide
 example : pairQualified ⟨[]⟩ = false := by decide
+
 /-- Regression: structurally complete all-not-applicable reports fail closed. -/
 example :
   pairQualified ⟨requiredCheckNames.map (fun n => (n, CheckResult.notApplicable "claimed N/A"))⟩ = false := by decide
@@ -253,6 +263,16 @@ def pairInputAt (share longCoverage : Nat) : ValidationInput :=
 def pairInputAtCoverages (share nearCoverage longCoverage : Nat) : ValidationInput :=
   { pairInputAt share longCoverage with
     nearTarget := { sampleNearTermTarget with scopes := [Scope.scope1, Scope.scope2, Scope.scope3], coverageBp := nearCoverage } }
+
+/-- Unknown fossil exception evidence must not be reported as confirmed absent. -/
+def pendingInput : ValidationInput := { pairInputAt 3999 9000 with fossilFuelSales := none }
+example : pairQualified (validatePair pendingInput) = false := by decide
+example : (validatePair pendingInput).orderedChecks.any (fun p => p.1 == "C6Coverage" && match p.2 with | .unresolved _ => true | _ => false) = true := by decide
+example : (validatePair { pairInputAt 3999 9000 with fossilFuelSales := some true }).orderedChecks.any (fun p => p.1 == "C6Coverage" && match p.2 with | .pass _ => true | _ => false) = true := by decide
+example : (validatePair { pairInputAt 3999 9000 with fossilFuelSales := some false }).orderedChecks.any (fun p => p.1 == "C6Coverage" && match p.2 with | .notApplicable _ => true | _ => false) = true := by decide
+example : (validatePair { pairInputAt 4000 9000 with fossilFuelSales := none }).orderedChecks.any (fun p => p.1 == "C6Coverage" && match p.2 with | .pass _ => true | _ => false) = true := by decide
+example : (validatePair { pairInputAt 4000 9000 with fossilFuelSales := some true }).orderedChecks.any (fun p => p.1 == "C6Coverage" && match p.2 with | .pass _ => true | _ => false) = true := by decide
+example : (validatePair { pairInputAt 4000 9000 with fossilFuelSales := some false }).orderedChecks.any (fun p => p.1 == "C6Coverage" && match p.2 with | .pass _ => true | _ => false) = true := by decide
 
 /-- Acceptance grid: at both 3999 and 4000 bp, C7 independently fails below 9000
     and passes at 9000/10000 when the other relevant conditions are valid. -/

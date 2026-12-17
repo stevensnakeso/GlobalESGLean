@@ -57,7 +57,7 @@ structure Response where
   deriving DecidableEq, Repr
 
 /-- ASCII boundary whitespace used by all public transport text checks. -/
-def isSpace (c : Char) : Bool := c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '　'
+def isSpace (c : Char) : Bool := c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '　' || c == ' '
 def trimLeft : List Char → List Char
   | c :: cs => if isSpace c then trimLeft cs else c :: cs
   | [] => []
@@ -209,6 +209,14 @@ example : (evaluate { sample with value := some 101 }).verdict.origin = Conclusi
 example : (evaluate { sample with ruleId := "UNKNOWN" }).sourceSummary = "" := by decide
 example : (evaluate { sample with value := some 100, totalEnergyMWh := some 100 }).verdict.state = VerdictState.passed := by decide
 example : (evaluate { sample with value := some 101, totalEnergyMWh := some 100 }).verdict.state = VerdictState.failed := by decide
+example : (evaluate { sample with value := some 101, totalEnergyMWh := some 100 }).verdict.origin = ConclusionOrigin.computed := by decide
+example : (evaluate { sample with value := some 101, totalEnergyMWh := some 100 }).issues = [.renewableExceedsTotal] := by decide
+example : (evaluate { sample with value := some 101, totalEnergyMWh := some 100 }).verdict.reason = "Renewable energy exceeds total energy consumed (MWh)." := by decide
+example : (evaluate { sample with unit := .tCO2e, value := some 101 }).issues.contains .renewableExceedsTotal = false := by decide
+example : (evaluate { sample with ruleVersion := "unknown" }).version = "unknown" := by decide
+example : (evaluate { sample with ruleVersion := "unknown" }).provision = "" := by decide
+example : (evaluate { sample with ruleVersion := "unknown" }).issues.contains .ruleVersion = true := by decide
+example : (evaluate { sample with subject := " " }).issues.contains .missingSubject = true := by decide
 example : (evaluate { sample with ruleId := "UNKNOWN" }).provision = "" := by decide
 example : (evaluate { sample with value := some 101 }).verdict.origin = ConclusionOrigin.computed := by decide
 example : (evaluate { sample with value := some 101 }).issues = [.renewableExceedsTotal] := by decide

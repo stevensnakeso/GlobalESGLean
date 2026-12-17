@@ -45,22 +45,29 @@ def main():
     for line,r in effective_dates:
         doc=r['document_id'].strip(); published=r['publishedDate'].strip(); effective=r['effectiveDate'].strip()
         if doc in effective_by_id: errors.append(f"effective-dates.csv:{line}: duplicate document_id {doc!r}")
-        effective_by_id[doc]=line
+        effective_by_id[doc]=(line, published, effective)
         if not published or not date_bounds(published): errors.append(f"effective-dates.csv:{line}: invalid publishedDate {published!r}")
         if effective and not date_bounds(effective): errors.append(f"effective-dates.csv:{line}: invalid effectiveDate {effective!r}")
     required_effective_ids={"EU-ESRS-2023","EU-SFDR-2019"}
     missing=required_effective_ids-set(effective_by_id)
     if missing: errors.append(f"effective-dates.csv: missing required document_id(s) {sorted(missing)!r}")
+    required_enacted_versions={"EU-ESRS-2023":"enacted OJ text", "EU-SFDR-2019":"enacted OJ text"}
+    seen_enacted=set()
     for line,r in versions:
         doc=r['document_id'].strip()
-        if doc in required_effective_ids and r['version_or_period'].strip()=="enacted OJ text":
+        if doc in required_enacted_versions and r['version_or_period'].strip()==required_enacted_versions[doc]:
+            seen_enacted.add(doc)
             companion_line=effective_by_id.get(doc)
             if companion_line is not None:
-                # OJ publication is retained separately from the unverified effective date.
-                if r['valid_or_effective_from'].strip() != ("2023-12-22" if doc=="EU-ESRS-2023" else "2019-12-09"):
-                    errors.append(f"versions.csv:{line}: OJ publication date disagrees with effective-dates.csv:{companion_line}")
+                companion_line, published_date, effective_date = companion_line
+                # publishedDate is the authoritative publication field; the version ledger
+                # records the publication date in valid_or_effective_from for enacted OJ text.
+                ledger_date = r['valid_or_effective_from'].strip()
+                if ledger_date != published_date:
+                    errors.append(f"versions.csv:{line}: valid_or_effective_from {ledger_date!r} conflicts with effective-dates.csv:{companion_line} publishedDate {published_date!r} for {doc}")
+    missing_enacted=set(required_enacted_versions)-seen_enacted
+    if missing_enacted: errors.append(f"versions.csv: missing required document/version record(s) {sorted(missing_enacted)!r}")
     keys=defaultdict(list)
-
     for line,r in versions:
         status=r['status'].strip()
         if status not in STATUSES: errors.append(f"versions.csv:{line}: unknown status {status!r}")
@@ -87,12 +94,17 @@ def main():
             if got.lower()!=m.group(1).lower(): errors.append(f"versions.csv:{line}: SHA-256 mismatch for {local}")
     sums=root/"official_sources"/"SHA256SUMS.txt"
     try:
+        seen_sum_paths={}
         for line,text in enumerate(sums.read_text(encoding="utf-8").splitlines(),1):
             if not text.strip(): continue
             parts=text.split(None,1)
             if len(parts)!=2 or not re.fullmatch(r"[0-9a-fA-F]{64}",parts[0]):
                 errors.append(f"SHA256SUMS.txt:{line}: malformed checksum entry"); continue
             path=parts[1].lstrip("* ")
+            normalized=Path(path).as_posix()
+            if normalized in seen_sum_paths:
+                errors.append(f"SHA256SUMS.txt:{line}: duplicate normalized path {normalized!r} (first listed on line {seen_sum_paths[normalized]})")
+            else: seen_sum_paths[normalized]=line
             target=root/path
             if not target.is_file(): errors.append(f"SHA256SUMS.txt:{line}: listed file missing: {path}"); continue
             actual=hashlib.sha256(target.read_bytes()).hexdigest()

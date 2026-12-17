@@ -1,5 +1,21 @@
 # Release record — final group 14 integration candidate
 
+## Candidate release record (Task 7 / P2; baseline `6fda519`)
+
+This is the release-evidence structure for the candidate under review. The final merge commit and remote run URL are intentionally left for the lead to fill after the remaining round commits and push; no claim of final release is made here.
+
+| Field | Candidate value / evidence |
+|---|---|
+| Commit | **to be filled by lead** (comparison baseline: `6fda519`; current checkout was inspected at baseline before this documentation update) |
+| Toolchain | Lean `leanprover/lean4:v4.19.0` (Lean commit `6caaee842e94`); Lake `5.0.0-6caaee8`; Python `3.14.4`; `pdftotext` `26.01.0` |
+| Build result | **to be rerun by lead on final candidate**: `PATH="$HOME/.elan/bin:$PATH" lake build GlobalESGLean global_esg_lean`; prior baseline result PASS (105 targets), but this record does not transfer that result to later edits |
+| Demo / remote run | **remote run link to be filled by lead after push**; prior local executable result is not a remote-run attestation |
+| Reference bindings | **94** (candidate planning count; rerun the repository binding check at closeout) |
+| Theorem audit | **15** theorem/audit items (rerun `python3 tools/check_axioms.py`; named-declaration audit only) |
+| Open items | Final hash/date and pushed run URL; rerun build/demo/ledger/hash/negative/axiom/stats checks; complete source-quality and legal-effectiveness review; resolve all pending provision and tier-1 history evidence listed below. |
+
+The earlier commit statistics in this file (including `1ed96cc`, `3ad7019`, and their associated build/source counts) are **historical snapshots**, not evidence for this candidate. They remain for comparison and must not be read as the final release identity. The lead should append the final commit hash and exact command outputs once the candidate is pushed.
+
 Recorded 2026-12-17 against the remote checkout `/home/user/GlobalESGLean`. The checkout was on `main`; `git log --oneline -10` showed the following newest-first chain (P1/group 12 source-evidence work may still be landing concurrently):
 
 ```text
@@ -85,7 +101,7 @@ Preserved blockers: EUR-Lex access restrictions mean official direct comparison/
 
 ### Counts and logs
 
-Stable ledger counts remain in generated `official_sources/_reports/source-stats.md`; they are not execution logs. The independent operational dimensions are 572 link-only, 98 downloaded, 4 strict clause locators (PCAF, ESRS, ADX, HK), and 0 fully quality-reviewed sources; additional states are 43 history-not-complete, 6 not-found, and 2 download-failed. Local run logs remain separate and are not a source of stable statistics. Provision-by-provision status and digest details are in the register cited above.
+Stable ledger counts remain in generated `official_sources/_reports/source-stats.md`; they are not execution logs. The independent operational dimensions are 572 link-only, 98 downloaded, **6 targeted text locators** (SBTi C4/C6/C7, India Format pp.22/26–27, PCAF p.116, ESRS, ADX, HK), and 0 fully quality-reviewed sources; additional states are 43 history-not-complete, 6 not-found, and 2 download-failed. Locator counts do not imply independent human interpretation or quality review; provision-by-provision status and digest details are in the register cited above.
 
 Acceptance check run for this item: `python3 tools/check_ledger.py` — PASS. No source files or source manifests were edited, so `sha256sum -c official_sources/SHA256SUMS.txt` was not required by the task.
 

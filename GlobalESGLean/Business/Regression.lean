@@ -87,6 +87,11 @@ def malformedEvidenceSource : Exposure := { thirdsExample with denominatorSource
 example : verifiedDenominatorBool malformedEvidenceKg .outstandingDebtAndEquity (some 3) = false := by decide
 example : verifiedDenominatorBool malformedEvidenceDate .outstandingDebtAndEquity (some 3) = false := by decide
 example : verifiedDenominatorBool malformedEvidenceSource .outstandingDebtAndEquity (some 3) = false := by decide
+/-- Whitespace-only source fails the shared evidence gate for explicit denominators too. -/
+def whitespaceEvidenceSource : Exposure := { thirdsExample with denominatorSource := " \t  " }
+example : verifiedDenominatorBool whitespaceEvidenceSource .outstandingDebtAndEquity (some 3) = false := by decide
+example : verifiedFinanced12Bool whitespaceEvidenceSource = false := by decide
+example : verifiedFinanced3Bool whitespaceEvidenceSource = false := by decide
 example : verifiedDenominatorBool thirdsExample .outstandingDebtAndEquity (some 3) = true := by decide
 example : verifiedFinanced12Bool thirdsExample = true := by decide
 example : verifiedFinanced3Bool thirdsExample = true := by decide

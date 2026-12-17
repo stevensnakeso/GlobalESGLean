@@ -152,6 +152,9 @@ def allowedDenominatorUnit : DenominatorKind → String → Bool
   | .evic, u => u == "exposure currency"
   | .outstandingDebtAndEquity, u => u == "exposure currency"
 
+def textHasContent (s : String) : Bool :=
+  s.toList.any (fun c => c != ' ' && c != '\t' && c != '\n' && c != '\r')
+
 /-- Common evidence gate used by the default and explicit-denominator reporting APIs. -/
 def evidenceIssues (e : Exposure) (kind : DenominatorKind) (value : Option Nat) : List EvidenceIssue :=
   let amountUnitOk := e.amountUnit == "exposure currency"
@@ -163,7 +166,7 @@ def evidenceIssues (e : Exposure) (kind : DenominatorKind) (value : Option Nat) 
   (if amountDateOk then [] else [.invalidAmountDate]) ++
   (if denomDateOk then [] else [.invalidDenominatorDate]) ++
   (if e.amountValuationDate == e.denominatorValuationDate then [] else [.mismatchedValuationDate]) ++
-  (if e.denominatorSource.isEmpty then [.missingSource] else []) ++
+  (if textHasContent e.denominatorSource then [] else [.missingSource]) ++
   (if denominatorValue (selectDenominator e.assetClass kind value) |>.isSome then [] else [.invalidDenominator])
 
 def verifiedDenominator (e : Exposure) (kind : DenominatorKind) (value : Option Nat) : Except (List EvidenceIssue) Nat :=

@@ -8,7 +8,7 @@ Generated deterministically by `python3 tools/generate_stats.py` from Git-tracke
 |---|---:|---|
 | Archive source files | 84 | Tracked PDF/HTML files under `official_sources/`, excluding caches, failed downloads, and reports |
 | Available text files | 25 | Tracked TXT/Markdown/HTML files in the same excluded scope |
-| Available text words | 156077 | Whitespace-delimited words in available text files |
+| Available text words | 156075 | Whitespace-delimited words in available text files |
 | Deduplicated versions | 721 | Unique `(document_id, version_or_period)` pairs in tracked `versions.csv` |
 | Lean modules | 93 | Tracked `GlobalESGLean/**/*.lean` files |
 | Provisions | 未统计 (not-counted) | No explicit repository-wide provision annotation |

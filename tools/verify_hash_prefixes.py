@@ -3,7 +3,8 @@
 import csv, hashlib, re, sys
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent.parent
-HASH=re.compile(r'(?i)sha-?256(?:\s*\(first\s+12\))?\s*(?:prefix)?\s*[:`( =]+([0-9a-f]{8,64})')
+HASH_DECL=re.compile(r'(?i)sha-?256\b(?:\s*\(first\s+12(?:\s+digits)?\))?\s*(?:prefix\b\s*)?[:`( =]+([^\s`;,.)]+)')
+HASH_VALID=re.compile(r'(?i)^[0-9a-f]{8,64}$')
 SOURCE_PATH=re.compile(r'(?i)(?:official_sources/[^\s`;,]+|/[^\s`;,]*official_sources/[^\s`;,]+|[A-Za-z0-9_.-]+\.(?:pdf|html|htm|docx?))')
 
 def verify(root: Path):
@@ -27,46 +28,38 @@ def verify(root: Path):
     total=parseable=bound=0
     lean=root/'GlobalESGLean'
     for p in sorted(lean.rglob('*.lean')) if lean.exists() else []:
-        text=p.read_text(encoding='utf-8'); lines=text.splitlines()
-        for m in HASH.finditer(text):
-            total+=1; prefix=m.group(1).lower(); hits={d for d in digests if d.startswith(prefix)}
-            line_no=text.count('\n',0,m.start())+1; row=lines[line_no-1]
-            # Pair only within one comment-doc block and the hash line or its immediate
-            # neighbor. A second hash/source marker is a hard entry boundary.
-            anchor_line=text.count('\n',0,m.start(1))+1
-            lo=max(0,anchor_line-2); hi=min(len(lines),anchor_line+1); nearby=lines[lo:hi]
-            comment=lambda x: x.lstrip().startswith(('/-', '--', '*')) or x.strip().endswith('-/')
-            block=nearby
-            # A neighboring hash starts a distinct entry; never associate across it.
-            if any(HASH.search(x) for x in block if x != row): block=[row]
-            records='\n'.join(block)
-            # On citation strings with multiple sources, bind each digest to the
-            # nearest preceding path on that same line (rather than mixing entries).
-            same_line_paths=list(SOURCE_PATH.finditer(row))
-            same_line_hashes=list(HASH.finditer(row))
-            if len(same_line_hashes)==len(same_line_paths) and any(x.start()==m.start() for x in same_line_hashes):
-                idx=next(i for i,x in enumerate(same_line_hashes) if x.start()==m.start())
-                path=same_line_paths[idx].group(0)
-            else:
-                preceding=[x.group(0) for x in same_line_paths if x.start()<m.start()]
-                if preceding: path=preceding[-1]
-                else:
-                    paths=[x.group(0) for x in SOURCE_PATH.finditer(records)]
-                    unique=list(dict.fromkeys(paths)); path=unique[0] if len(unique)==1 else None
+        text=p.read_text(encoding='utf-8')
+        comments=list(re.finditer(r'/-[\s\S]*?-/|--[^\n]*',text))
+        for declaration in HASH_DECL.finditer(text):
+            token=declaration.group(1)
+            if token.lower() in {'prefix','prefixes','first'}: continue
+            total+=1; prefix=token.lower()
+            line_no=text.count('\n',0,declaration.start())+1
+            if not HASH_VALID.fullmatch(token):
+                problems.append(f'{p.relative_to(root)}:{line_no}: malformed SHA-256 digest declaration {token!r}'); continue
+            hits={d for d in digests if d.startswith(prefix)}
             if len(hits)!=1:
                 problems.append(f'{p.relative_to(root)}:{line_no}: unparseable: {prefix} resolves to {len(hits)} full digests'); continue
-            if not hits:
-                problems.append(f'{p.relative_to(root)}:{line_no}: unparseable: {prefix} resolves to 0 full digests'); continue
             parseable+=1
+            record=next((c for c in comments if c.start()<=declaration.start()<c.end()),None)
+            rec=record.group(0) if record else text.splitlines()[line_no-1]
+            paths=list(SOURCE_PATH.finditer(rec))
+            unique_paths=list(dict.fromkeys(x.group(0) for x in paths))
+            decls=list(HASH_DECL.finditer(rec))
+            rel=declaration.start()-record.start() if record else declaration.start()-text.rfind('\n',0,declaration.start())-1
+            local_decl=next((x for x in decls if x.start()<=rel<=x.end()),None)
+            if len(decls)==len(paths) and local_decl is not None:
+                path=paths[decls.index(local_decl)].group(0)
+            else:
+                prior=[x.group(0) for x in paths if x.start()<rel]
+                path=prior[-1] if prior else (unique_paths[0] if len(unique_paths)==1 else None)
             if path:
                 path=path.removeprefix(str(root.resolve()).rstrip('/')+'/').lstrip('/')
                 permitted=by_path.get(path,set())
                 if not permitted: permitted=set().union(*(ds for key,ds in by_path.items() if key.endswith('/'+path) or key==path))
-                if len(hits)!=1 or not (hits & permitted):
-                    problems.append(f'{p.relative_to(root)}:{line_no}: unparseable: {prefix} does not match source path {path} (hits={len(hits)})')
+                if not (hits & permitted): problems.append(f'{p.relative_to(root)}:{line_no}: unparseable: {prefix} does not match source path {path} (hits={len(hits)})')
                 else: bound+=1
-            else:
-                problems.append(f'{p.relative_to(root)}:{line_no}: digest-unique-but-unbound: {prefix}; no unique adjacent source path' + (' (multiple paths)' if len(unique)>1 else ''))
+            else: problems.append(f'{p.relative_to(root)}:{line_no}: digest-unique-but-unbound: {prefix}; no unique same-comment source path')
     return problems, {'total':total,'parseable':parseable,'bound':bound,'digests':len(digests)}
 
 def main():

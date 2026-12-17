@@ -43,6 +43,27 @@ def PlanRequirements (p : Plan) : Prop :=
   p.embeddedInStrategy = true ∧ p.targetsAndProgress = true ∧
   p.justTransitionAndStakeholders = true ∧ p.impactsAndManagement = true
 
+/-- Evidence-gated business reporting entry; invalid expenditure bounds and missing
+plan disclosures yield no number. The raw quotient above is arithmetic only. -/
+def verifiedExpenditureBasisPoints (p : Plan) : Option Nat :=
+  if p.expenditure ≤ p.totalExpenditure && p.policiesActions &&
+    p.scenariosSourcesMethodology && p.oversightResponsibilities && p.embeddedInStrategy &&
+    p.targetsAndProgress && p.justTransitionAndStakeholders && p.impactsAndManagement
+  then expenditureBasisPoints p else none
+
+/-- A requirements-valid report never exceeds 10000 basis points. -/
+theorem planShare_bound (p : Plan) (h : PlanRequirements p) (n : Nat)
+    (reported : verifiedExpenditureBasisPoints p = some n) : n ≤ 10000 := by
+  have hle : p.expenditure ≤ p.totalExpenditure := h.1
+  simp [verifiedExpenditureBasisPoints, expenditureBasisPoints] at reported
+  rcases reported with ⟨_, hne, hval⟩
+  have hpos : 0 < p.totalExpenditure := Nat.pos_of_ne_zero hne
+  have hbound : p.expenditure * 10000 / p.totalExpenditure ≤ 10000 := by
+    apply (Nat.div_le_iff_le_mul hpos).2
+    have := Nat.mul_le_mul_left 10000 hle
+    omega
+  omega
+
 /-- Target groups allow Scope 1+2 combined, while keeping Scope 3 separate. -/
 inductive TargetScope where
   | scope1 | scope2 | scope12 | scope3
@@ -127,5 +148,12 @@ theorem sample_increase : reduction sampleTarget = -10 := by decide
 def samplePlan : Plan := ⟨20, 100, true, true, true, true, true, true, true⟩
 
 example : expenditureBasisPoints samplePlan = some 2000 := by decide
+example : verifiedExpenditureBasisPoints samplePlan = some 2000 := by decide
+example : verifiedExpenditureBasisPoints { samplePlan with expenditure := 0 } = some 0 := by decide
+example : verifiedExpenditureBasisPoints { samplePlan with expenditure := 100, totalExpenditure := 100 } = some 10000 := by decide
+/-- Out-of-bound raw arithmetic may compute 10100, but the verified report rejects it. -/
+example : expenditureBasisPoints { samplePlan with expenditure := 101, totalExpenditure := 100 } = some 10100 := by decide
+example : verifiedExpenditureBasisPoints { samplePlan with expenditure := 101, totalExpenditure := 100 } = none := by decide
+example : verifiedExpenditureBasisPoints { samplePlan with totalExpenditure := 0, expenditure := 0 } = none := by decide
 
 end GlobalESGLean.Standards.GRI.ClimateChange2025

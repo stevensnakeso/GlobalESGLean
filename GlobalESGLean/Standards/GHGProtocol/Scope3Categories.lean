@@ -3,7 +3,7 @@ import GlobalESGLean.Standards.GHGProtocol.Scope3
 /-!
 # Scope 3 category methods, boundaries, and evidence (GHG Protocol 2011)
 
-Provenance: `/home/user/GlobalESGLean/official_sources/global/GHG_Protocol/GHG_Protocol_Scope_3_Standard.pdf`, SHA256 prefix `c748e35216ae`; World Resources Institute (WRI) and World Business Council for Sustainable Development (WBCSD), 2011 standard, English source. The source defines categories 1–15 and minimum boundaries (notably Table 5.4; category descriptions in §5.5 and methods guidance in later chapters).
+Provenance: `official_sources/global/GHG_Protocol/GHG_Protocol_Scope_3_Standard.pdf`, SHA256 prefix `c748e35216ae`; World Resources Institute (WRI) and World Business Council for Sustainable Development (WBCSD), 2011 standard, English source. The source defines categories 1–15 and minimum boundaries (notably Table 5.4; category descriptions in §5.5 and methods guidance in later chapters).
 
 This is a bounded compliance-screening model, not a complete emissions calculator. Method constructors summarize source-described approaches and do not imply that every method is suitable in every circumstance. Bool attestations are evidence that the reporter has documented or reviewed a requirement; Lean cannot verify supplier records, physical boundaries, factor quality, or legal interpretation. Optional boundary elements remain distinguished from required minimum boundaries in documentation, not collapsed into arithmetic.
 -/

@@ -43,6 +43,29 @@ def main():
             vers['local_file']=''; put_csv(root/'official_sources/versions.csv', ['document_id','version_or_period','valid_or_effective_from','valid_or_effective_to','issuer','official_source_url','local_file','status','notes'],[vers])
             cp=run()
             assert cp.returncode!=0 and 'downloaded row has empty local_file' in cp.stdout, cp.stdout+cp.stderr
+        # Real companion dates are authoritative by document id, not hard-coded.
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d); (root/'official_sources').mkdir()
+            vfields=['document_id','version_or_period','valid_or_effective_from','valid_or_effective_to','issuer','official_source_url','local_file','status','notes']
+            rows=[]
+            for doc, pub in [('EU-ESRS-2023','2023-12-22'),('EU-SFDR-2019','2019-12-09')]:
+                rows.append(dict(document_id=doc,version_or_period='enacted OJ text',valid_or_effective_from=pub,valid_or_effective_to='',issuer='EU',official_source_url='https://example.invalid',local_file='',status='official-live-link-only',notes=''))
+            put_csv(root/'official_sources/versions.csv',vfields,rows)
+            put_csv(root/'official_sources/registry.csv',['id','jurisdiction','region','issuer','title','document_type','status_or_scope','language','official_url','local_file','notes'],[])
+            ed=[{'document_id':'EU-ESRS-2023','publishedDate':'2023-12-22','effectiveDate':''},{'document_id':'EU-SFDR-2019','publishedDate':'2019-12-09','effectiveDate':''}]
+            put_csv(root/'official_sources/effective-dates.csv',['document_id','publishedDate','effectiveDate'],ed)
+            (root/'official_sources/SHA256SUMS.txt').write_text('',encoding='utf-8')
+            def ledger(): return subprocess.run([sys.executable,str(ROOT/'tools/check_ledger.py'),'--root',str(root)],capture_output=True,text=True)
+            cp=ledger(); assert cp.returncode==0, cp.stdout+cp.stderr
+            ed[0]['publishedDate']='2023-12-21'; put_csv(root/'official_sources/effective-dates.csv',['document_id','publishedDate','effectiveDate'],ed)
+            cp=ledger(); assert 'publishedDate' in cp.stdout and 'EU-ESRS-2023' in cp.stdout and '2023-12-21' in cp.stdout, cp.stdout+cp.stderr
+            ed[0]['publishedDate']='2023-12-22'; put_csv(root/'official_sources/effective-dates.csv',['document_id','publishedDate','effectiveDate'],ed)
+            rows[0]['version_or_period']='wrong version'; put_csv(root/'official_sources/versions.csv',vfields,rows)
+            cp=ledger(); assert 'missing required document/version' in cp.stdout, cp.stdout+cp.stderr
+            # Duplicate normalized paths are errors even when the checksums are equal.
+            digest='0'*64; (root/'official_sources/a').write_text('x')
+            (root/'official_sources/SHA256SUMS.txt').write_text(f'{digest} official_sources/a\n{digest} official_sources/./a\n',encoding='utf-8')
+            cp=ledger(); assert 'duplicate normalized path' in cp.stdout, cp.stdout+cp.stderr
     # Reference binding fixtures: digest must match the referenced local source path.
     with tempfile.TemporaryDirectory() as d:
         root=Path(d); (root/'official_sources').mkdir(); (root/'GlobalESGLean').mkdir()
@@ -65,6 +88,16 @@ def main():
             assert problems, f'HK/PCAF cross-binding unexpectedly accepted: {hktext}'
         # 1. Correct-reference control.
         assert not ref(f'Provenance: `{source}`, SHA256: `{da[:12]}`'), 'correct reference rejected'
+        # Same-comment binding; adjacent independent -- comments cannot borrow a path.
+        problems=ref(f'-- Source: `{source}`\n-- SHA-256: `{da[:12]}`')
+        assert any('unbound' in p for p in problems), problems
+        problems=ref(f'-- SHA-256 abc')
+        _, stats=verify.verify(root)
+        assert any('malformed SHA-256' in p for p in problems), problems
+        assert stats['total']==1 and stats['parseable']==0 and stats['bound']==0, stats
+        # Multiple sources on one line and leading text on later lines exercise offsets.
+        assert not ref(f'cite {source} {da[:12]} and official_sources/pcaf.html {db[:12]}'), 'same-line multiple sources rejected'
+        assert not ref(f'/-! leading words then {source}\nmore leading text SHA256 {da[:12]} -/'), 'second-line leading-text reference rejected'
         # 2. Swap two valid, globally unique digests: must reject path mismatch.
         problems=ref(f'Provenance: `{source}`, SHA256: `{db[:12]}`')
         assert any('source path' in p.lower() or 'unbound' in p.lower() for p in problems), problems
