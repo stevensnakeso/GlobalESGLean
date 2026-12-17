@@ -74,10 +74,12 @@ def validatePair (i : ValidationInput) : ValidationReport := Id.run do
     (i.nearTarget.kind == TargetKind.nearTerm && i.longTarget.kind == TargetKind.longTerm)
     "near target is near-term and long target is long-term"
     "expected one near-term and one long-term target; two near-term targets are not a qualified pair"
-  let baseCheck := ok
-    (baseYearsConsistent i.nearTarget i.longTarget)
-    "common base year is at least 2015"
-    "base years differ or precede 2015"
+  let baseCheck : CheckResult :=
+    if i.nearTarget.baseYear > i.submissionYear || i.longTarget.baseYear > i.submissionYear then
+      .unresolved "Review required: base year is later than submission year; model has no evidence supporting a future baseline"
+    else ok (baseYearsConsistent i.nearTarget i.longTarget)
+      "common base year is at least 2015 and no later than submission year (screening assumption)"
+      "base years differ or precede 2015"
   let orderingCheck := ok
     (i.nearTarget.targetYear >= i.nearTarget.baseYear &&
       i.longTarget.targetYear >= i.longTarget.baseYear)
@@ -91,7 +93,7 @@ def validatePair (i : ValidationInput) : ValidationReport := Id.run do
   let sectorCheck : CheckResult := match i.sectorDeadline with
     | none => .notApplicable "no confirmed industry deadline supplied; no sector conclusion"
     | some d =>
-      if !d.confirmed then .notApplicable "industry date is unconfirmed; not used as a deadline"
+      if !d.confirmed then .unresolved "Review required: industry deadline evidence is unconfirmed; applicability cannot be concluded"
       else ok (i.longTarget.targetYear <= d.year)
         "long-term target meets confirmed sector deadline"
         "long-term target misses confirmed sector deadline"
@@ -172,14 +174,19 @@ def requiredCheckNames : List String := [
 /-- An empty, incomplete, reordered, or duplicate-bearing report cannot qualify.
     Unresolved review items also fail closed; not-applicable remains explicit and
     distinct from missing or unresolved checks. -/
+def checkStatusAllowed (name : String) (result : CheckResult) : Bool :=
+  match result with
+  | .pass _ => true
+  | .notApplicable _ => name == "confirmedSectorDeadline" || name == "C6Coverage"
+  | .fail _ | .unresolved _ => false
+
+/-- Qualification is a structural checklist gate, not proof that externally
+    supplied prose was recomputed. Only C6 and an unconfirmed/absent sector
+    deadline have explicit not-applicable states in this bounded model. -/
 def pairQualified (r : ValidationReport) : Bool :=
   let names := r.orderedChecks.map Prod.fst
   names == requiredCheckNames &&
-    r.orderedChecks.all (fun entry => match entry.2 with
-      | .pass _ => true
-      | .notApplicable _ => true
-      | .fail _ => false
-      | .unresolved _ => false)
+    r.orderedChecks.all (fun entry => checkStatusAllowed entry.1 entry.2)
 
 def samplePairInput : ValidationInput :=
   { nearTarget := sampleNearTermTarget
@@ -250,6 +257,15 @@ example :
     longTarget := { sampleLongTermScope3Target with targetYear := 2025 }
     pairYearOrderingConfirmed := false }).orderedChecks.any
       (fun e => e.1 == "pairYearConvention" && match e.2 with | .unresolved _ => true | _ => false) = true := by decide
+example :
+  pairQualified (validatePair (pairInputAt 3999 6699)) = false ∧
+  pairQualified (validatePair (pairInputAt 3999 6700)) = false ∧
+  pairQualified (validatePair (pairInputAt 3999 10000)) = true ∧
+  pairQualified (validatePair (pairInputAt 3999 10001)) = false ∧
+  pairQualified (validatePair (pairInputAt 4000 6699)) = false ∧
+  pairQualified (validatePair (pairInputAt 4000 6700)) = false ∧
+  pairQualified (validatePair (pairInputAt 4000 10000)) = true ∧
+  pairQualified (validatePair (pairInputAt 4000 10001)) = false := by decide
 
 
-end GlobalESGLean.Standards.SBTi
+

@@ -1,6 +1,6 @@
 import GlobalESGLean.Basic
 namespace GlobalESGLean.Sources.LatinAmerica.BR_CVM244
-/-- CVM Resolution 244 (29 May 2026) news capture, SHA256 26ae0e172d77. The HTML records policy metadata and summary; full resolution text is not embedded. -/
+/-- CVM Resolution 244 (29 May 2026) news capture, SHA256 26ae0e172d77. Source: `official_sources/latin-america/BR/CVM_Resolution_244_2026.html`. The HTML records policy metadata and summary; full resolution text is not embedded. -/
 structure ResolutionMetadata where
   resolutionNumber : Nat
   publishedYear : Nat

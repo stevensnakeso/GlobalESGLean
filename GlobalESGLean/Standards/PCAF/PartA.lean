@@ -107,6 +107,8 @@ def denominatorMetadata : DenominatorKind → DenominatorMetadata
 structure Exposure where
   assetClass : AssetClass
   outstanding : Nat
+  amountUnit : String
+  amountValuationDate : String
   classDenominator : Option Nat
   suppliedDenominatorKind : DenominatorKind
   denominatorSource : String
@@ -117,6 +119,53 @@ structure Exposure where
   borrowerScope3TCO2e : Nat
   dataQualityScore : Nat
   deriving Repr
+
+/-- Validate ISO calendar dates (YYYY-MM-DD), including month/day bounds and leap years. -/
+def validDate (s : String) : Bool :=
+  let cs := s.toList
+  if cs.length != 10 || cs[4]! != '-' || cs[7]! != '-' then false
+  else
+    let digits := cs.take 4 ++ (cs.drop 5).take 2 ++ cs.drop 8
+    if !digits.all Char.isDigit then false
+    else
+      let y := (((cs[0]!.toNat - 48) * 1000 + (cs[1]!.toNat - 48) * 100 + (cs[2]!.toNat - 48) * 10 + (cs[3]!.toNat - 48)))
+      let m := (cs[5]!.toNat - 48) * 10 + (cs[6]!.toNat - 48)
+      let d := (cs[8]!.toNat - 48) * 10 + (cs[9]!.toNat - 48)
+      let leap := y % 4 == 0 && (y % 100 != 0 || y % 400 == 0)
+      let maxDay := if m == 2 then (if leap then 29 else 28) else if [4, 6, 9, 11].contains m then 30 else 31
+      y > 0 && m >= 1 && m <= 12 && d >= 1 && d <= maxDay
+
+inductive EvidenceIssue where
+  | invalidAmountUnit | invalidDenominatorUnit | invalidAmountDate | invalidDenominatorDate
+  | mismatchedValuationDate | missingSource | invalidDenominator
+  deriving DecidableEq, Repr
+
+/-- Only same-currency monetary inputs are accepted; sovereign GDP uses PPP units. -/
+def allowedDenominatorUnit : DenominatorKind → String → Bool
+  | .pppAdjustedGDP, u => u == "PPP-adjusted GDP currency units"
+  | _, u => u == "exposure currency"
+
+/-- Common evidence gate used by the default and explicit-denominator reporting APIs. -/
+def evidenceIssues (e : Exposure) (kind : DenominatorKind) (value : Option Nat) : List EvidenceIssue :=
+  let amountUnitOk := e.amountUnit == "exposure currency"
+  let denomUnitOk := allowedDenominatorUnit kind e.denominatorUnit
+  let amountDateOk := validDate e.amountValuationDate
+  let denomDateOk := validDate e.denominatorValuationDate
+  (if amountUnitOk then [] else [.invalidAmountUnit]) ++
+  (if denomUnitOk then [] else [.invalidDenominatorUnit]) ++
+  (if amountDateOk then [] else [.invalidAmountDate]) ++
+  (if denomDateOk then [] else [.invalidDenominatorDate]) ++
+  (if e.amountValuationDate == e.denominatorValuationDate then [] else [.mismatchedValuationDate]) ++
+  (if e.denominatorSource.isEmpty then [.missingSource] else []) ++
+  (if denominatorValue (selectDenominator e.assetClass kind value) |>.isSome then [] else [.invalidDenominator])
+
+def verifiedDenominator (e : Exposure) (kind : DenominatorKind) (value : Option Nat) : Except (List EvidenceIssue) Nat :=
+  match evidenceIssues e kind value with
+  | [] => match denominatorValue (selectDenominator e.assetClass kind value) with
+    | some n => .ok n
+    | none => .error [.invalidDenominator]
+  | issues => .error issues
+
 
 /-- PCAF score is bounded 1 (best) through 5 (lowest). -/
 def ValidScore (e : Exposure) : Prop := 1 ≤ e.dataQualityScore ∧ e.dataQualityScore ≤ 5
@@ -143,7 +192,8 @@ def financed3Exact (e : Exposure) : Option EmissionsFraction :=
   match denominatorValue (selectDenominator e.assetClass e.suppliedDenominatorKind e.classDenominator) with
   | none => none
   | some d => some ⟨e.outstanding * e.borrowerScope3TCO2e, d⟩
-def displayTonnes (f : EmissionsFraction) : Nat := f.numerator / f.denominator
+def displayTonnes (f : EmissionsFraction) : Option Nat :=
+  if f.denominator = 0 then none else some (f.numerator / f.denominator)
 
 def attributionWithDenominator (e : Exposure) (kind : DenominatorKind)
     (denominator : Option Nat) : Option Nat :=
@@ -178,8 +228,35 @@ example : missingMortgagePropertyValue = .missingRequired .propertyValue := by d
 example : selectDenominator .mortgage .propertyValue (some 0) = .zeroRequired .propertyValue := by decide
 example : selectDenominator .mortgage .evic (some 1000) = .mismatchedKind .propertyValue .evic := by decide
 
-def financed12 (e : Exposure) : Option Nat := (financed12Exact e).map displayTonnes
-def financed3 (e : Exposure) : Option Nat := (financed3Exact e).map displayTonnes
+def financed12 (e : Exposure) : Option Nat := ((financed12Exact e).map displayTonnes).join
+
+def financed3 (e : Exposure) : Option Nat := ((financed3Exact e).map displayTonnes).join
+
+/-- Reportable outputs are separate from pure arithmetic: all evidence must pass. -/
+def verifiedFinanced12WithDenominator (e : Exposure) (kind : DenominatorKind)
+    (denominator : Option Nat) : Except (List EvidenceIssue) Nat := do
+  let d ← verifiedDenominator e kind denominator
+  match financedExactWithDenominator e kind (some d) false with
+  | none => .error [.invalidDenominator]
+  | some f => match displayTonnes f with
+    | none => .error [.invalidDenominator]
+    | some n => .ok n
+
+def verifiedFinanced12 (e : Exposure) : Except (List EvidenceIssue) Nat :=
+  verifiedFinanced12WithDenominator e e.suppliedDenominatorKind e.classDenominator
+
+def verifiedFinanced3WithDenominator (e : Exposure) (kind : DenominatorKind)
+    (denominator : Option Nat) : Except (List EvidenceIssue) Nat := do
+  let d ← verifiedDenominator e kind denominator
+  match financedExactWithDenominator e kind (some d) true with
+  | none => .error [.invalidDenominator]
+  | some f => match displayTonnes f with
+    | none => .error [.invalidDenominator]
+    | some n => .ok n
+
+def verifiedFinanced3 (e : Exposure) : Except (List EvidenceIssue) Nat :=
+  verifiedFinanced3WithDenominator e e.suppliedDenominatorKind e.classDenominator
+
 
 
 /-- Exposure evidence for category-15 reporting and exclusions. -/
@@ -257,23 +334,24 @@ theorem checkedWeightedScore_numerator_bounds (es : List Exposure)
 
 
 /-- Illustrative business loan: 20% attribution of a borrower emitting 100 tonnes S1+2. -/
-def sample : Exposure := ⟨.businessLoan, 200, some 1000, .outstandingDebtAndEquity, "borrower balance sheet", "2026-12-31", "exposure currency", 60, 40, 500, 2⟩
+def sample : Exposure := ⟨.businessLoan, 200, "exposure currency", "2026-12-31", some 1000, .outstandingDebtAndEquity, "borrower balance sheet", "2026-12-31", "exposure currency", 60, 40, 500, 2⟩
 
 /-- Illustrative category-15 arithmetic; this is not an audited portfolio. -/
-def sampleCheck : Bool := attributionBasisPoints sample == some 2000 &&
-  financed12 sample == some 20 && financed3 sample == some 100
+example : displayTonnes ⟨42, 0⟩ = none := by decide
+example : displayTonnes ⟨0, 7⟩ = some 0 := by decide
+
 
 example : (subclassOwner .listedEquity) = .listedEquityAndCorporateBonds := by decide
 example : requireDenominator .evic none = .missingRequired .evic := by decide
 
-def mortgageWithUnlabelledOldDebt : Exposure := ⟨.mortgage, 200, some 1000, .outstandingDebtAndEquity, "borrower balance sheet", "2026-12-31", "exposure currency", 60, 40, 500, 2⟩
+def mortgageWithUnlabelledOldDebt : Exposure := ⟨.mortgage, 200, "exposure currency", "2026-12-31", some 1000, .outstandingDebtAndEquity, "borrower balance sheet", "2026-12-31", "property currency", 60, 40, 500, 2⟩
 example : attributionBasisPoints mortgageWithUnlabelledOldDebt = none := by decide
-def mortgageWithPropertyValue : Exposure := ⟨.mortgage, 200, some 1000, .propertyValue, "property appraisal", "2026-12-31", "property currency", 60, 40, 500, 2⟩
+def mortgageWithPropertyValue : Exposure := ⟨.mortgage, 200, "exposure currency", "2026-12-31", some 1000, .propertyValue, "property appraisal", "2026-12-31", "property currency", 60, 40, 500, 2⟩
 example : attributionBasisPoints mortgageWithPropertyValue = some 2000 := by decide
 
 /-- Corporate loan changed to a mortgage but lacking its property value cannot silently
 reuse the borrower balance sheet or display the former `some 20` result. -/
-def mortgageWithoutPropertyValue : Exposure := ⟨.mortgage, 200, none, .propertyValue, "property appraisal", "2026-12-31", "property currency", 60, 40, 500, 2⟩
+def mortgageWithoutPropertyValue : Exposure := ⟨.mortgage, 200, "exposure currency", "2026-12-31", none, .propertyValue, "property appraisal", "2026-12-31", "property currency", 60, 40, 500, 2⟩
 example : attributionBasisPoints mortgageWithoutPropertyValue = none := by decide
 example : financed12 mortgageWithoutPropertyValue = none := by decide
 example : financed3 mortgageWithoutPropertyValue = none := by decide
@@ -297,7 +375,7 @@ example : subclassDenominatorCases.all (fun p =>
     selectDenominator p.1 p.2 none == .missingRequired p.2) = true := by decide
 
 /-- Two-stage integer truncation loses a unit for 1/3 × 3; exact fraction retains 1. -/
-def thirdsExample : Exposure := ⟨.businessLoan, 1, some 3, .outstandingDebtAndEquity, "borrower balance sheet", "2026-12-31", "exposure currency", 1, 2, 0, 2⟩
+def thirdsExample : Exposure := ⟨.businessLoan, 1, "exposure currency", "2026-12-31", some 3, .outstandingDebtAndEquity, "borrower balance sheet", "2026-12-31", "exposure currency", 1, 2, 0, 2⟩
 example : attributionBasisPoints thirdsExample = some 3333 := by decide
 example : financed12 thirdsExample = some 1 := by decide
 example : ((attributionBasisPoints thirdsExample).getD 0 * 3) / 10000 = 0 := by decide

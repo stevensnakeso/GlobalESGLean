@@ -64,30 +64,20 @@ structure StructuredScopeCoverage where
   scope3 : Scope3Treatment
   deriving DecidableEq, Repr
 
-/-- Cross-jurisdiction comparison intentionally returns an explanation when a
-    common population or semantics cannot be aligned. -/
-def scopeCoverageAlignment (left right : StructuredScopeCoverage) : SemanticComparison :=
-  let leftFields : GlobalESGLean.Comparisons.ComparisonFields :=
-    ⟨some left.sourceId,
-     some (String.intercalate ";" left.scope12.applicabilityConditions),
-     none, some left.sourceId, some (reprStr left.scope12.strength),
-     some (reprStr left.scope3), none⟩
-  let rightFields : GlobalESGLean.Comparisons.ComparisonFields :=
-    ⟨some right.sourceId,
-     some (String.intercalate ";" right.scope12.applicabilityConditions),
-     none, some right.sourceId, some (reprStr right.scope12.strength),
-     some (reprStr right.scope3), none⟩
-  match GlobalESGLean.Comparisons.compareFields leftFields rightFields with
-  | .fieldsConsistent => .notComparable "Metadata is consistent only; rule equivalence needs a predicate proof over a stated common domain."
-  | .ruleEquivalenceProven => .notComparable "The shared field model does not prove rule equivalence."
-  | .notComparable reason => .notComparable reason
-  | .fieldsDiffer reason => .notComparable reason
+ /-- Compatibility entry retained for older callers. The legacy record has no
+    real reporting-period or exemption inputs and cannot represent condition sets
+    faithfully, so it is explicitly information-insufficient. It does not infer
+    equivalence or fabricate missing values by concatenating conditions. -/
+def scopeCoverageAlignment (_left _right : StructuredScopeCoverage) : SemanticComparison :=
+  .notComparable "information-insufficient compatibility entry: reporting period and exemptions are not represented; use ComparisonFields for explicit condition sets and a separate predicate proof for rule implication."
 
+set_option maxRecDepth 4000 in
 example : scopeCoverageAlignment
     { sourceId := "jurisdiction", scope12 := ⟨.jurisdictionRequirement, .mandatory, [], true⟩,
       scope3 := .voluntary }
     { sourceId := "standard", scope12 := ⟨.internalStandard, .mandatory, [], true⟩,
-      scope3 := .voluntary } = .notComparable "reporting period is missing" := by decide
+      scope3 := .voluntary } = .notComparable
+      "information-insufficient compatibility entry: reporting period and exemptions are not represented; use ComparisonFields for explicit condition sets and a separate predicate proof for rule implication." := by decide
 
 /-- Concrete modeled population: companies are classified by listing status and rank. -/
 structure Entity where
@@ -151,6 +141,19 @@ def unlistedFields : GlobalESGLean.Comparisons.ComparisonFields :=
 example : GlobalESGLean.Comparisons.compareFields listedFields unlistedFields =
   .fieldsDiffer "one or more modeled comparison fields differ" := by decide
 
+example : GlobalESGLean.Comparisons.compareFields listedFields listedFields =
+    .fieldsConsistent := by decide
+
+/-- Field agreement is not a proof of logical rule equivalence. -/
+example : GlobalESGLean.Comparisons.compareFields listedFields listedFields ≠
+    .ruleEquivalenceProven := by decide
+
+/-- Same complete modeled fields, different subject, reports a difference. -/
+def differentSubjectFields : GlobalESGLean.Comparisons.ComparisonFields :=
+  { listedFields with subject := some "non-listed entities" }
+example : GlobalESGLean.Comparisons.compareFields listedFields differentSubjectFields =
+  .fieldsDiffer "one or more modeled comparison fields differ" := by decide
+
 def sameConditionsDifferentStrength : GlobalESGLean.Comparisons.ComparisonFields :=
   { listedFields with normativeStrength := some "voluntary" }
 example : GlobalESGLean.Comparisons.compareFields listedFields sameConditionsDifferentStrength =
@@ -160,6 +163,12 @@ def differentTransitionPeriod : GlobalESGLean.Comparisons.ComparisonFields :=
   { listedFields with reportingPeriod := some "FY2021-22 voluntary transition" }
 example : GlobalESGLean.Comparisons.compareFields listedFields differentTransitionPeriod =
   .fieldsDiffer "one or more modeled comparison fields differ" := by decide
+
+def missingExemptionsFields : GlobalESGLean.Comparisons.ComparisonFields :=
+  { listedFields with exemptions := none }
+example : GlobalESGLean.Comparisons.compareFields listedFields missingExemptionsFields =
+  .notComparable "exemptions are missing" := by decide
+
 
 
 /-- Explicit common-measure statement for comparing ESRS E1-6 with HKEX C2 ¶17.
@@ -190,13 +199,15 @@ example : esrsHkNonComparability =
   .notComparable "Applicability differs/unmodeled: ESRS undertaking scope and E1 materiality/phase-in versus HKEX Appendix C2 issuer scope and ¶17; ESRS selected evidence gate is not an E1-6 mandate predicate. Common metric/unit/annual period alone cannot establish implication." := by rfl
 
 
-/-- B1 corrected expectation: through the unified shared-field model, listed-only
+/- B1 corrected expectation: through the unified shared-field model, listed-only
 vs non-listed-only records do NOT align; the legacy record shape lacks a reporting
 period, so compareFields honestly returns notComparable with that reason. -/
+set_option maxRecDepth 4000 in
 example : scopeCoverageAlignment
     { sourceId := "listed-only", scope12 := ⟨.jurisdictionRequirement, .mandatory, ["listed entities"], true⟩,
       scope3 := .voluntary }
     { sourceId := "non-listed-only", scope12 := ⟨.jurisdictionRequirement, .mandatory, ["non-listed entities"], true⟩,
-      scope3 := .voluntary } = .notComparable "reporting period is missing" := by decide
+      scope3 := .voluntary } = .notComparable
+      "information-insufficient compatibility entry: reporting period and exemptions are not represented; use ComparisonFields for explicit condition sets and a separate predicate proof for rule implication." := by decide
 
 end GlobalESGLean.Comparisons.CrossJurisdiction

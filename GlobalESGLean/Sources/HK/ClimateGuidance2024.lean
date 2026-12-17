@@ -1,8 +1,8 @@
 import GlobalESGLean.Basic
 
 /-!
-Source: `official_sources/asia-pacific/HK/HKEX_Climate_Disclosure_Implementation_Guidance_2024_en.pdf`.
 SHA-256 `f3fac8ffc824`; April 2024 HKEX implementation guidance, Hong Kong; climate/environmental and governance.
+Source: `official_sources/asia-pacific/HK/HKEX_Climate_Disclosure_Implementation_Guidance_2024_en.pdf`.
 This bounded formalization captures governance, strategy, risk management, metrics and Scope disclosures, not the full explanatory text. Chinese mirror `official_sources/asia-pacific/HK/HKEX_Climate_Disclosure_Implementation_Guidance_2024_zh.pdf` (SHA256 d535b766ce0e): structural/headline comparison on 2026-12-16 found no unique normative content (same 141 extracted pages and matching chapter/IFRS headings; not a sentence-level translation audit).
 -/
 namespace GlobalESGLean.Sources.HK.ClimateGuidance2024

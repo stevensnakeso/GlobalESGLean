@@ -15,6 +15,7 @@ v1.0 released 28 October 2021; v1.1 released 11 April 2023 with clarifications
 recent-inventory years, neutralization wording, recalculation guidance).
 
 This module formalizes selected bounded criteria and enumerates all Section 7 criteria and recommendations in a coverage matrix. Source PDF SHA-256: `42a29a967c1b`. This is an interpretation, not a complete reproduction.
+Source: `official_sources/global/SBTi/SBTi_Corporate_Net_Zero_Standard_v1.1_2023.pdf`.
 -/
 
 /-- Emission scopes recognized by the standard. -/

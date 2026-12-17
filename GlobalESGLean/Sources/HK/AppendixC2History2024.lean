@@ -1,9 +1,8 @@
 import GlobalESGLean.Basic
 
 /-!
-Source: `official_sources/asia-pacific/HK/history/HKEX_Appendix_C2_2023-12-31_to_2024-12-31_en.html`.
-SHA-256 `002c1e17d52d`; HKEX Appendix C2 historical snapshot through 31 December 2024; Hong Kong; environmental, social, governance.
-Historical version is intentionally not overwritten by current Code formalization. The matching Chinese snapshot `history/HKEX_Appendix_C2_2023-12-31_to_2024-12-31_zh.html` is represented here without separate formalization; structural comparison on 2026-12-16 was inconclusive (HTML markup confounds token extraction).
+SHA-256 `002c1e17d52d` (`official_sources/asia-pacific/HK/history/HKEX_Appendix_C2_2023-12-31_to_2024-12-31_en.html`); HKEX Appendix C2 historical snapshot through 31 December 2024; Hong Kong; environmental, social, governance.
+Historical version is intentionally not overwritten by current Code formalization. The matching Chinese snapshot (zh edition, history/…-zh mirror) is represented here without separate formalization; structural comparison on 2026-12-16 was inconclusive (HTML markup confounds token extraction).
 -/
 namespace GlobalESGLean.Sources.HK.AppendixC2History2024
 

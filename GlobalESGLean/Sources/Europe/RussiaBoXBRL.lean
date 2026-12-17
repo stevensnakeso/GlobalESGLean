@@ -1,6 +1,6 @@
 import GlobalESGLean.Basic
 namespace GlobalESGLean.Sources.Europe.RussiaBoXBRL
-/-- Bank of Russia Sustainability XBRL Taxonomy v7.5.1.0 page, SHA256 88063f0955d2. HTML capture contains navigation/metadata rather than taxonomy concepts. -/
+/-- Bank of Russia Sustainability XBRL Taxonomy v7.5.1.0 page, SHA256 88063f0955d2. Source: `official_sources/europe/RU/Bank_of_Russia_Sustainability_XBRL_Taxonomy_v7.5.1.0.html`. HTML capture contains navigation/metadata rather than taxonomy concepts. -/
 structure TaxonomyMetadata where
   versionMajor : Nat
   versionMinor : Nat

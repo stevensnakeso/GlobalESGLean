@@ -30,7 +30,7 @@ structure Input where
   deriving Repr
 
 inductive Issue where
-  | schema | ruleVersion | missingRule | unknownRule | missingSubject | missingEvidence
+  | schema | ruleVersion | missingRule | unknownRule | missingSubject | missingEvidence | missingListingCategory
   | missingValue | missingTotalEnergy | missingIndustry | missingApplicabilitySource | wrongMetric | incompatibleUnit | renewableExceedsTotal
   deriving DecidableEq, Repr
 
@@ -45,8 +45,8 @@ structure Result where
   humanTodos : List String
   deriving Repr
 
-/-- ASCII boundary whitespace normalization used before required-text checks. -/
-def whitespace (c : Char) : Bool := c == ' ' || c == '\t' || c == '\n' || c == '\r'
+ /-- ASCII and ideographic boundary whitespace normalization. -/
+def whitespace (c : Char) : Bool := c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '　'
 def dropWhitespace : List Char → List Char
   | c :: cs => if whitespace c then dropWhitespace cs else c :: cs
   | [] => []
@@ -55,7 +55,7 @@ def clean (s : String) : String :=
 
 def ruleKey : String := "IN-SEBI-BRSR-CORE-ENERGY-01"
 def ruleVersion : String := "2023"
-def expectedProvision : String := "SEBI BRSR Format 2021, Part B Leadership Indicator 1 (p.26): renewable and non-renewable energy breakdown"
+def expectedProvision : String := "SEBI BRSR Format 2021, Section C, Principle 6 Leadership Indicator 1 (pp.26–27): renewable and non-renewable energy breakdown"
 
 /-- Test modelled applicable population, period, and externally declared applicability.
 The source string remains in the result; MWh is a model convention and top-1000/FY2024-26 are demonstration assumptions. -/
@@ -73,6 +73,7 @@ def evaluate (i : Input) : Result := Id.run do
   if clean i.ruleVersion != ruleVersion then issues := issues ++ [.ruleVersion]
   if (clean i.ruleId).isEmpty then issues := issues ++ [.missingRule]
   else if clean i.ruleId != ruleKey then issues := issues ++ [.unknownRule]
+  if (clean i.listingCategory).isEmpty then issues := issues ++ [.missingListingCategory]
   if (clean i.subject).isEmpty then issues := issues ++ [.missingSubject]
   if (clean i.industry).isEmpty then issues := issues ++ [.missingIndustry]
   if (clean i.declaredApplicabilitySource).isEmpty then issues := issues ++ [.missingApplicabilitySource]
@@ -88,11 +89,13 @@ def evaluate (i : Input) : Result := Id.run do
   let withinTotal := match i.value, i.totalEnergyMWh with
     | some renewable, some total => decide (renewable ≤ total)
     | _, _ => true
-  let state := if !issues.isEmpty then VerdictState.insufficientEvidence
+  if !withinTotal then issues := issues ++ [.renewableExceedsTotal]
+  let inputInvalid := (issues.filter (· != .renewableExceedsTotal)).length > 0
+  let state := if inputInvalid then VerdictState.insufficientEvidence
     else if clean i.industry == "not-applicable" then VerdictState.notApplicable
     else if !applicable i then VerdictState.notApplicable
     else if withinTotal then VerdictState.passed else VerdictState.failed
-  let reason := if !issues.isEmpty then "Input validation failed; see explicit issues."
+  let reason := if inputInvalid then "Input validation failed; see explicit issues."
     else if clean i.industry == "not-applicable" then "Explicitly declared not-applicable industry; human review required."
     else if !applicable i then "Outside demonstration applicability assumptions; external declaration retained."
     else if withinTotal then "Renewable energy does not exceed total energy consumed (MWh)."
@@ -100,8 +103,9 @@ def evaluate (i : Input) : Result := Id.run do
   let todos := if state == VerdictState.passed then
       ["Human reviewer: verify source evidence, reporting boundary, and operative SEBI applicability."]
     else ["Resolve validation/applicability issues and obtain human review of source documents."]
-  let v : RuleVerdict := { ruleId := clean i.ruleId, state := state, origin := (if state == VerdictState.passed then ConclusionOrigin.computed else ConclusionOrigin.humanDeclared), reason := reason }
-  return { ruleId := i.ruleId, version := i.ruleVersion, provision := expectedProvision, sourceSummary := "SEBI BRSR Format 2021, Part B, Principle 6 energy disclosure; MWh is a model convention. Top-1000 and FY2024-26 are demonstration assumptions; applicability source: " ++ clean i.declaredApplicabilitySource, verdict := v, issues := issues, evidence := if (clean i.evidence).isEmpty then [] else [clean i.evidence], humanTodos := todos }
+  let v : RuleVerdict := { ruleId := clean i.ruleId, state := state, origin := (if inputInvalid then ConclusionOrigin.humanDeclared else ConclusionOrigin.computed), reason := reason }
+  let knownRule := clean i.ruleId == ruleKey
+  return { ruleId := i.ruleId, version := i.ruleVersion, provision := if knownRule then expectedProvision else "", sourceSummary := if knownRule then "SEBI BRSR Format 2021, Section C (from p.8), Principle 6 total energy (p.22), Leadership Indicators item 1 (pp.26–27). Source units are Joules or multiples; MWh is the local model convention. The renewable ≤ total check is a derived consistency check on those energy disclosures, not a quoted threshold. Top-1000 and FY2024-26 are demonstration assumptions; applicability source: " ++ clean i.declaredApplicabilitySource else "", verdict := v, issues := issues, evidence := if (clean i.evidence).isEmpty then [] else [clean i.evidence], humanTodos := todos }
 
 /-- Illustrative intake; all transport values are external assertions. -/
 def sample : Input := { schemaVersion := 1, ruleId := ruleKey, ruleVersion := ruleVersion, subject := "Example issuer", industry := "manufacturing", listingCategory := "top-1000", financialYear := 2024, metric := "renewable-energy", value := some 0, totalEnergyMWh := some 100, unit := .MWh, evidence := "report#p42", declaredApplicabilitySource := "issuer applicability declaration" }
@@ -111,7 +115,17 @@ def executedResult : Result := evaluate sample
 example : executedResult.verdict.state = VerdictState.passed := by unfold executedResult evaluate; decide
 example : executedResult.ruleId = "IN-SEBI-BRSR-CORE-ENERGY-01" := by unfold executedResult evaluate; decide
 example : executedResult.version = "2023" := by unfold executedResult evaluate; decide
-example : (evaluate { sample with subject := "   " }).issues.contains .missingSubject = true := by decide
+example : (evaluate { sample with listingCategory := " " }).issues.contains .missingListingCategory = true := by decide
+example : (evaluate { sample with listingCategory := "　" }).issues.contains .missingListingCategory = true := by decide
+example : (evaluate { sample with subject := "　" }).issues.contains .missingSubject = true := by decide
+example : (evaluate { sample with industry := "　" }).issues.contains .missingIndustry = true := by decide
+example : (evaluate { sample with declaredApplicabilitySource := "　" }).issues.contains .missingApplicabilitySource = true := by decide
+example : (evaluate { sample with evidence := "　" }).issues.contains .missingEvidence = true := by decide
+example : (evaluate { sample with value := some 101 }).verdict.origin = ConclusionOrigin.computed := by decide
+example : (evaluate { sample with value := some 101 }).issues = [.renewableExceedsTotal] := by decide
+example : (evaluate { sample with ruleId := "UNKNOWN" }).provision = "" := by decide
+example : (evaluate { sample with ruleId := "UNKNOWN" }).sourceSummary = "" := by decide
+example : (evaluate { sample with industry := "　" }).issues.contains .missingIndustry = true := by decide
 example : (evaluate { sample with ruleId := "  " }).issues.contains .missingRule = true := by decide
 example : (evaluate { sample with evidence := " \t " }).issues.contains .missingEvidence = true := by decide
 example : (evaluate { sample with ruleId := "  IN-SEBI-BRSR-CORE-ENERGY-01 ", subject := " issuer ", evidence := " report#p42 " }).verdict.state = VerdictState.passed := by decide

@@ -36,13 +36,14 @@ def indiaBRSR : Applicability := ⟨"India", .marketCapitalizationRank,
 
 /-- UAE MOCCAE reporting threshold as described by the ADX Guidance (2025,
 SHA-256 `689db635c0a5`), §UAE Cabinet Resolution No. (67) of 2024 p.13:
+Source: `official_sources/middle-east/AE/ADX_ESG_Disclosure_Guidance_2025_en.pdf`.
 500,000 mtCO₂e or more annually across Scopes 1 and 2. This is not ADX listing
 applicability. -/
 def uaeMOCCAE : Applicability := ⟨"UAE / MOCCAE", .annualScope12Emissions,
   "ADX ESG Disclosure Guidance 2025, UAE Cabinet Resolution No. (67) table p.13; official_sources/middle-east/AE/ADX_ESG_Disclosure_Guidance_2025_en.pdf (SHA-256 689db635c0a5)"⟩
 
 /-- ESRS base Appendix C (2023/2772 consolidated reference, SHA-256
-`a98a3351d1ba`), E1-6 phase-in table p.38: undertakings/groups not exceeding
+`a98a3351d1ba`), E1-6 phase-in table p.38: undertakings/groups not exceeding Source: `official_sources/europe/EU/history/ESRS_consolidated_2025-01-01_en.pdf`.
 750 average employees may omit Scope 3 and total GHG datapoints for the first
 year; the stated Article 5 cohorts have a three-year allowance. This is a
 selected phase-in, not a complete CSRD population test. -/
@@ -83,6 +84,7 @@ structure IntensityConvention where
   deriving DecidableEq, Repr
 
 /-- India BRSR format 2021 (SHA-256 `056f2e33aed0`), Essential Indicators Q6
+Source: `official_sources/asia-pacific/IN/India_SEBI_BRSR_Format_2021.pdf`.
 p.20: Scope 1+2 emissions per rupee of turnover; an optional separate intensity
 may use an entity-selected relevant metric. The listed format does not specify
 INR crore scaling or a zero-denominator rule. -/
@@ -90,7 +92,8 @@ def indiaIntensity : IntensityConvention := ⟨"India BRSR", .rupeeTurnover,
   "SEBI BRSR Format 2021, Essential Indicators Q6 p.20; official_sources/asia-pacific/IN/India_SEBI_BRSR_Format_2021.pdf (SHA-256 056f2e33aed0)"⟩
 
 /-- ESRS E1-6 §§53–55 and AR53(b)–(e), AR54 (consolidated reference SHA-256
-`a98a3351d1ba`, pp.117–118): total emissions per net revenue, expressed in
+`a98a3351d1ba` = official_sources/europe/EU/history/ESRS_consolidated_2025-01-01_en.pdf,
+pp.117–118): total emissions per net revenue, expressed in Source: `official_sources/europe/EU/history/ESRS_consolidated_2025-01-01_en.pdf`.
 metric tonnes CO₂eq and monetary units (e.g. Euros), with location- and market-
 based results. The text says monetary units, not a mandatory per-million-EUR
 scale, and supplies no zero-revenue convention. -/
@@ -98,12 +101,14 @@ def esrsIntensity : IntensityConvention := ⟨"EU / ESRS E1", .netRevenueMonetar
   "Commission Delegated Regulation (EU) 2023/2772, E1-6 §§53–55, AR53(b)–(e), AR54 pp.117–118; official_sources/europe/EU/history/ESRS_consolidated_2025-01-01_en.pdf (SHA-256 a98a3351d1ba)"⟩
 
 /-- ADX Guidance 2025 (SHA-256 `689db635c0a5`), E8.1–E8.2 p.24: emissions per
+Source: `official_sources/middle-east/AE/ADX_ESG_Disclosure_Guidance_2025_en.pdf`.
 output scaling factor; scaling factors are set by the reporting company, with
 examples including revenue, sales, production, headcount, or floor space. -/
 def adxIntensity : IntensityConvention := ⟨"ADX", .companySelectedScalingFactor,
   "ADX ESG Disclosure Guidance 2025, E8.1–E8.2 p.24; official_sources/middle-east/AE/ADX_ESG_Disclosure_Guidance_2025_en.pdf (SHA-256 689db635c0a5)"⟩
 
 /-- HK building guide 2026 (SHA-256 `36888642f6f0`), §VI “Use of Ratio
+Source: `official_sources/asia-pacific/HK/HK_GHG_Buildings_Accounting_Guidelines_2026.pdf`.
 Indicators” p.12: if ratios are used, normalization must be described; GFA is
 recommended if floor area is used. The guide does not prescribe an intensity
 ratio or a universal floor-area denominator. -/
@@ -129,15 +134,18 @@ structure ScopeCoverage where
 voluntary; Format 2021 Essential Q6 p.20 requires Scope 1 and Scope 2 emissions.
 Scope 3 appears separately in Leadership Q4 p.24. -/
 def indiaScopes : ScopeCoverage := ⟨"India BRSR", true, "Scope 3 disclosed separately under leadership indicators",
-  "SEBI BRSR Circular 2021 §4 p.1; Format 2021 Essential Q6 p.20 and Leadership Q4 p.24; official_sources/asia-pacific/IN/India_SEBI_BRSR_Circular_2021.pdf (SHA-256 573d7f29c75b), India_SEBI_BRSR_Format_2021.pdf (SHA-256 056f2e33aed0)"⟩
+  "SEBI BRSR Circular 2021 §4 p.1; official_sources/asia-pacific/IN/India_SEBI_BRSR_Circular_2021.pdf (SHA-256 573d7f29c75b)" ++
+  " | SEBI BRSR Format 2021 Essential Q6 p.20 and Leadership Q4 p.24; official_sources/asia-pacific/IN/India_SEBI_BRSR_Format_2021.pdf (SHA-256 056f2e33aed0)"⟩
 
 /-- Current HKEX Appendix C2 (HTML SHA-256 `27fbcd7c45e0`), Part D ¶¶16–18:
+Source: `official_sources/asia-pacific/HK/HKEX_Appendix_C2_Rulebook_Current_en.html`.
 Scope 1 and Scope 2 are mandatory under ¶17, subject to ¶17; other Part D
 climate disclosures are generally encouraged under ¶16. -/
 def hkexScopes : ScopeCoverage := ⟨"Hong Kong / HKEX", true, "Scope 3 not asserted mandatory by this selected rule",
   "HKEX Listing Rules Appendix C2, Part D ¶¶16–18; official_sources/asia-pacific/HK/HKEX_Appendix_C2_Rulebook_Current_en.html (SHA-256 27fbcd7c45e0)"⟩
 
 /-- GHG Protocol Corporate Standard (SHA-256 `cfcda4dd20a0`), Chapter 4 p.25:
+Source: `official_sources/global/GHG_Protocol/GHG_Protocol_Corporate_Standard.pdf`.
 companies shall account and report on Scope 1 and 2 at a minimum; Scope 3 is an
 optional reporting category in this standard. This is global standard guidance,
 not a jurisdictional mandate. -/

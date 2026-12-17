@@ -21,12 +21,12 @@ def main():
               {'document_id':'y','sha256_full':real[:8]+'f'*56,'local_file':'official_sources/a.bin','notes_sha_reference':''}]
         put_csv(root/'official_sources/hashes.csv',fields,rows)
         (root/'GlobalESGLean/sample.lean').write_text(f'-- sha256={real[:8]}\n',encoding='utf-8')
-        problems,_,_=verify.verify(root)
+        problems,_=verify.verify(root)
         assert any('full SHA-256 mismatch' in x for x in problems), problems
         assert any('resolves to 2 full digests' in x for x in problems), problems
         # Empty hash-sidecar path is also rejected.
         rows[1]['local_file']=''; put_csv(root/'official_sources/hashes.csv',fields,rows)
-        problems,_,_=verify.verify(root)
+        problems,_=verify.verify(root)
         assert any('empty local_file' in x for x in problems), problems
         # Ledger fixture: both a missing/mismatched path and an empty path must fail.
         with tempfile.TemporaryDirectory() as d:
@@ -56,18 +56,48 @@ def main():
         put_csv(root/'official_sources/hashes.csv',fields,rows)
         source='official_sources/building.html'
         def ref(text): (root/'GlobalESGLean/sample.lean').write_text(text,encoding='utf-8'); return verify.verify(root)[0]
+        # Regression reproduction: HK's path bound to PCAF digest must fail, whether
+        # digest is on the same line or the immediately adjacent comment line.
+        hkpath='official_sources/asia-pacific/HK/HK_GHG_Buildings_Accounting_Guidelines_2026.pdf'
+        for hktext in (f'Source: `{hkpath}`, SHA-256 (first 12): `{db[:12]}`',
+                       f'Source: `{hkpath}`\nSHA-256 (first 12): `{db[:12]}`'):
+            problems=ref(hktext)
+            assert problems, f'HK/PCAF cross-binding unexpectedly accepted: {hktext}'
         # 1. Correct-reference control.
         assert not ref(f'Provenance: `{source}`, SHA256: `{da[:12]}`'), 'correct reference rejected'
         # 2. Swap two valid, globally unique digests: must reject path mismatch.
         problems=ref(f'Provenance: `{source}`, SHA256: `{db[:12]}`')
-        assert any('reference' in p.lower() or 'path' in p.lower() for p in problems), problems
+        assert any('source path' in p.lower() or 'unbound' in p.lower() for p in problems), problems
         # 3. Same text with multiple ledger versions must remain resolvable by exact path.
         rows.append({'document_id':'building-v2','sha256_full':da,'local_file':'official_sources/building.html','notes_sha_reference':''})
         put_csv(root/'official_sources/hashes.csv',fields,rows)
         assert not ref(f'Provenance: `{source}`, SHA256: `{da[:12]}`'), 'same-text versions rejected'
         # 4. Unrecognizable source-path format must be rejected rather than globally accepted.
         problems=ref(f'Provenance: source unknown, SHA256: `{da[:12]}`')
-        assert any('reference' in p.lower() or 'path' in p.lower() for p in problems), problems
+        assert any('source path' in p.lower() or 'unbound' in p.lower() for p in problems), problems
+    # Real module reproduction: preserve the actual HK path and replace its digest
+    # with the digest belonging to the PCAF source. Run same-line and adjacent-line forms.
+    hk=ROOT/'GlobalESGLean/Sources/HK/BuildingGHG2026.lean'
+    original=hk.read_text(encoding='utf-8')
+    old='36888642f6f0'; pcaf='ca60a5d6b417'
+    assert old in original, 'baseline HK digest missing'
+    with tempfile.TemporaryDirectory() as d:
+        root=Path(d); (root/'official_sources/asia-pacific/HK').mkdir(parents=True); (root/'GlobalESGLean/Sources/HK').mkdir(parents=True)
+        # Both local payloads are represented by their authoritative full digests.
+        hkfile=root/'official_sources/asia-pacific/HK/HK_GHG_Buildings_Accounting_Guidelines_2026.pdf'; hkfile.write_bytes(b'hk')
+        pcafile=root/'official_sources/pcaf.pdf'; pcafile.write_bytes(b'pcaf')
+        dh=hashlib.sha256(b'hk').hexdigest(); dp=hashlib.sha256(b'pcaf').hexdigest()
+        put_csv(root/'official_sources/hashes.csv',fields,[
+            {'document_id':'hk','sha256_full':dh,'local_file':'official_sources/asia-pacific/HK/HK_GHG_Buildings_Accounting_Guidelines_2026.pdf','notes_sha_reference':''},
+            {'document_id':'pcaf','sha256_full':dp,'local_file':'official_sources/pcaf.pdf','notes_sha_reference':''}])
+        source_line='Source: `official_sources/asia-pacific/HK/HK_GHG_Buildings_Accounting_Guidelines_2026.pdf`.'
+        hash_line='SHA-256 `36888642f6f0`; Environment and Ecology Bureau / Electrical and Mechanical Services Department, 2026 edition.'
+        for header in (f'{source_line}, SHA-256 (first 12): `{dp[:12]}`',
+                       f'{source_line}\nSHA-256 (first 12): `{dp[:12]}`'):
+            body=original.replace(source_line+'\n'+hash_line,header)
+            target=root/'GlobalESGLean/Sources/HK/BuildingGHG2026.lean'; target.write_text(body,encoding='utf-8')
+            problems,_=verify.verify(root)
+            assert any('does not match source path' in x for x in problems), problems
     print('PASS: reference-binding control, swapped digests, multiple versions, and unrecognizable format')
     print('PASS: failure fixtures rejected path/digest mismatch, ambiguous digest prefix, and empty paths')
 if __name__=='__main__': main()

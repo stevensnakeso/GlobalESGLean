@@ -43,7 +43,7 @@ inductive Conclusion where
 /-- Validation problems are explicit and machine-readable. -/
 inductive ValidationIssue where
   | unsupportedSchemaVersion | unsupportedRuleSetVersion
-  | missingRuleId | missingJurisdiction | missingSubject
+  | missingRuleId | missingJurisdiction | missingIndustry | missingSubject
   | missingValue | missingEvidence | missingApplicabilitySource
   deriving DecidableEq, Repr
 
@@ -82,7 +82,7 @@ def validate (r : Request) : Response := Id.run do
   if r.measurement.value.isNone then issues := issues ++ [.missingValue]
   if (trim r.evidenceReference).isEmpty then issues := issues ++ [.missingEvidence]
   if (trim r.applicabilitySource).isEmpty then issues := issues ++ [.missingApplicabilitySource]
-  if (trim r.industry).isEmpty then issues := issues ++ [.missingJurisdiction]
+  if (trim r.industry).isEmpty then issues := issues ++ [.missingIndustry]
   let conclusion := if issues.isEmpty then .readyForRuleEvaluation else .incomplete
   let todos := if issues.isEmpty then
       ["Run the selected, version-matched substantive rule; human-review the source evidence."]
@@ -132,7 +132,7 @@ structure Input where
   deriving Repr
 
 inductive Issue where
-  | schemaVersion | ruleVersion | missingRule | unknownRule | missingSubject
+  | schemaVersion | ruleVersion | missingRule | unknownRule | missingSubject | missingListingCategory
   | missingEvidence | missingValue | missingTotalEnergy | missingIndustry | missingApplicabilitySource | wrongMetric | incompatibleUnit | renewableExceedsTotal
   deriving DecidableEq, Repr
 
@@ -174,6 +174,7 @@ def mapIssue : GlobalESGLean.Service.IndiaBRSRFlow.Issue → Issue
   | .missingRule => .missingRule
   | .unknownRule => .unknownRule
   | .missingSubject => .missingSubject
+  | .missingListingCategory => .missingListingCategory
   | .missingEvidence => .missingEvidence
   | .missingValue => .missingValue
   | .missingTotalEnergy => .missingTotalEnergy
@@ -197,7 +198,15 @@ def evaluate (i : Input) : Outcome :=
 def sample : Input := { schemaVersion := 1, ruleId := ruleId, ruleVersion := ruleVersion, subject := "Example issuer", industry := "manufacturing", listingCategory := "top-1000", fiscalYear := 2024, metric := "renewable-energy", value := some 0, totalEnergyMWh := some 100, unit := .MWh, evidence := "report#p42", applicabilitySource := "issuer declaration" }
 
 def sampleOutcome := evaluate sample
-example : sampleOutcome.verdict.state = VerdictState.passed := by unfold sampleOutcome evaluate; decide
+example : (evaluate { sample with listingCategory := " " }).issues.contains .missingListingCategory = true := by decide
+example : (evaluate { sample with value := some 101 }).verdict.origin = ConclusionOrigin.computed := by decide
+example : (evaluate { sample with value := some 101 }).issues = [.renewableExceedsTotal] := by decide
+example : (evaluate { sample with ruleId := "UNKNOWN" }).provision = "" := by decide
+example : (evaluate { sample with subject := "　" }).issues.contains .missingSubject = true := by decide
+example : (evaluate { sample with value := some 100 }).verdict.state = VerdictState.passed := by decide
+example : (evaluate { sample with value := some 0 }).verdict.state = VerdictState.passed := by decide
+example : (evaluate { sample with value := none }).verdict.state = VerdictState.insufficientEvidence := by decide
+example : (evaluate { sample with unit := .tCO2e }).verdict.state = VerdictState.insufficientEvidence := by decide
 example : sampleOutcome.ruleId = "IN-SEBI-BRSR-CORE-ENERGY-01" := by rfl
 example : sampleOutcome.version = "2023" := by rfl
 example : (evaluate { sample with subject := "   " }).issues.contains .missingSubject = true := by decide
