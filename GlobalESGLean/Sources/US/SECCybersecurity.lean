@@ -77,9 +77,17 @@ structure DisclosureItem where
 
 /-- Provenance/status record; content access and application are distinct. Human confirmation is pending. -/
 def documentStatus : GlobalESGLean.Sources.Status.DocumentStatus :=
-  ⟨"official_sources/north-america/US/Federal/US_SEC_Cybersecurity_2023.pdf", true,
-    "effective rule; applicability is filing- and fact-dependent", "2026-12-17", false⟩
+  { source := "official_sources/north-america/US/Federal/US_SEC_Cybersecurity_2023.pdf",
+    textContentAvailable := true, humanConfirmed := false,
+    applicabilityStatus := .pendingVerification, verifiedAt := "2026-12-17",
+    notes := "effective rule; applicability is filing- and fact-dependent",
+    intervalVerified := false }
 example : documentStatus.humanConfirmed = false := by decide
 example : documentStatus.textContentAvailable = true := by decide
+
+/-- Current-rule selection is status- and interval-gated; filenames never select rules. -/
+def currentApplicable (asOf : Nat) : Bool :=
+  GlobalESGLean.Sources.Status.statusAllowsSelection documentStatus asOf
+example : currentApplicable 20261217 = false := by decide
 
 end GlobalESGLean.Sources.US.SECCybersecurity

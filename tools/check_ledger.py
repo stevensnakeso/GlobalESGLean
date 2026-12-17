@@ -7,6 +7,7 @@ from datetime import date
 from pathlib import Path
 VERSION="1.0.0"
 VERSION_FIELDS=["document_id","version_or_period","valid_or_effective_from","valid_or_effective_to","issuer","official_source_url","local_file","status","notes"]
+EFFECTIVE_DATE_FIELDS=["document_id","publishedDate","effectiveDate"]
 REGISTRY_FIELDS=["id","jurisdiction","region","issuer","title","document_type","status_or_scope","language","official_url","local_file","notes"]
 STATUSES={"downloaded","official-live-link-only","history-not-complete","not-found","download-failed"}
 SHA_RE=re.compile(r"sha256=([0-9a-fA-F]{64})")
@@ -39,7 +40,27 @@ def main():
     root=ap.parse_args().root.resolve(); errors=[]; warnings=[]
     print(f"ledger-check {VERSION}; Python {sys.version.split()[0]}; root={root}")
     versions=check_file(root,'versions.csv',VERSION_FIELDS,errors); registry=check_file(root,'registry.csv',REGISTRY_FIELDS,errors)
+    effective_dates=check_file(root,'effective-dates.csv',EFFECTIVE_DATE_FIELDS,errors)
+    effective_by_id={}
+    for line,r in effective_dates:
+        doc=r['document_id'].strip(); published=r['publishedDate'].strip(); effective=r['effectiveDate'].strip()
+        if doc in effective_by_id: errors.append(f"effective-dates.csv:{line}: duplicate document_id {doc!r}")
+        effective_by_id[doc]=line
+        if not published or not date_bounds(published): errors.append(f"effective-dates.csv:{line}: invalid publishedDate {published!r}")
+        if effective and not date_bounds(effective): errors.append(f"effective-dates.csv:{line}: invalid effectiveDate {effective!r}")
+    required_effective_ids={"EU-ESRS-2023","EU-SFDR-2019"}
+    missing=required_effective_ids-set(effective_by_id)
+    if missing: errors.append(f"effective-dates.csv: missing required document_id(s) {sorted(missing)!r}")
+    for line,r in versions:
+        doc=r['document_id'].strip()
+        if doc in required_effective_ids and r['version_or_period'].strip()=="enacted OJ text":
+            companion_line=effective_by_id.get(doc)
+            if companion_line is not None:
+                # OJ publication is retained separately from the unverified effective date.
+                if r['valid_or_effective_from'].strip() != ("2023-12-22" if doc=="EU-ESRS-2023" else "2019-12-09"):
+                    errors.append(f"versions.csv:{line}: OJ publication date disagrees with effective-dates.csv:{companion_line}")
     keys=defaultdict(list)
+
     for line,r in versions:
         status=r['status'].strip()
         if status not in STATUSES: errors.append(f"versions.csv:{line}: unknown status {status!r}")
