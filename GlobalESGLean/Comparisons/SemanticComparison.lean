@@ -1,4 +1,5 @@
 import GlobalESGLean.Basic
+import GlobalESGLean.Comparisons.Fields
 
 namespace GlobalESGLean.Comparisons.CrossJurisdiction
 
@@ -75,5 +76,60 @@ example : scopeCoverageAlignment
       scope3 := .voluntary }
     { sourceId := "standard", scope12 := ⟨.internalStandard, .mandatory, [], true⟩,
       scope3 := .voluntary } = .notComparable "Normative source, force, scope-3 conditions, or applicability differ; align population and conditions before comparison." := by decide
+
+/-- Concrete modeled population: companies are classified by listing status and rank. -/
+structure Entity where
+  listed : Bool
+  rank : Nat
+  deriving DecidableEq, Repr
+
+def brsrTop1000 (x : Entity) : Prop := x.listed = true ∧ x.rank ≤ 1000
+def nonListedOnly (x : Entity) : Prop := x.listed = false
+
+/-- The two modeled populations have empty intersection. -/
+theorem brsr_nonlisted_intersection_empty (x : Entity) : ¬ (brsrTop1000 x ∧ nonListedOnly x) := by
+  intro h
+  cases x with
+  | mk listed rank => cases listed <;> simp [brsrTop1000, nonListedOnly] at h
+
+/-- Counterexample is explicit: a listed top-1000 entity is not non-listed-only. -/
+def listedExample : Entity := ⟨true, 1⟩
+example : brsrTop1000 listedExample ∧ ¬ nonListedOnly listedExample := by
+  unfold brsrTop1000 nonListedOnly listedExample
+  decide
+
+ /-- Explicit nonempty common input domain: listed companies with rank at most
+1000, the modeled BRSR top-1000 population. The second predicate is an independently
+named re-expression of the same modeled condition; equivalence here is only a
+logical consistency sample, not a cross-jurisdiction legal-equivalence claim. -/
+def commonListedTop1000 (x : Entity) : Prop := x.listed = true ∧ x.rank ≤ 1000
+def brsrRuleOnDomain (x : Entity) : Prop := x.listed = true ∧ x.rank ≤ 1000
+def comparisonRuleOnDomain (x : Entity) : Prop := x.rank ≤ 1000 ∧ x.listed = true
+example : ∃ x, commonListedTop1000 x := by
+  exact ⟨⟨true, 1⟩, by unfold commonListedTop1000; decide⟩
+example : ∀ x, commonListedTop1000 x →
+    (brsrRuleOnDomain x ↔ comparisonRuleOnDomain x) := by
+  intro x hx
+  constructor <;> intro h <;> exact ⟨h.2, h.1⟩
+
+/-- A source record is only field-consistent; that status does not assert rule equivalence. -/
+def listedFields : GlobalESGLean.Comparisons.ComparisonFields :=
+  ⟨some "listed entities", some "top 1000 by market capitalization", some "FY2022-23 onward",
+   some "SEBI BRSR Circular 2021 §7", some "mandatory", some "leadership indicator", some "none modeled"⟩
+def unlistedFields : GlobalESGLean.Comparisons.ComparisonFields :=
+  ⟨some "non-listed entities", some "non-listed", some "FY2022-23 onward",
+   some "illustrative comparator", some "mandatory", some "leadership indicator", some "none modeled"⟩
+example : GlobalESGLean.Comparisons.compareFields listedFields unlistedFields =
+  .fieldsDiffer "one or more modeled comparison fields differ" := by decide
+
+def sameConditionsDifferentStrength : GlobalESGLean.Comparisons.ComparisonFields :=
+  { listedFields with normativeStrength := some "voluntary" }
+example : GlobalESGLean.Comparisons.compareFields listedFields sameConditionsDifferentStrength =
+  .fieldsDiffer "one or more modeled comparison fields differ" := by decide
+
+def differentTransitionPeriod : GlobalESGLean.Comparisons.ComparisonFields :=
+  { listedFields with reportingPeriod := some "FY2021-22 voluntary transition" }
+example : GlobalESGLean.Comparisons.compareFields listedFields differentTransitionPeriod =
+  .fieldsDiffer "one or more modeled comparison fields differ" := by decide
 
 end GlobalESGLean.Comparisons.CrossJurisdiction

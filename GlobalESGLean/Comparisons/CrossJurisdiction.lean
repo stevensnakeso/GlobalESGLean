@@ -1,4 +1,5 @@
 import GlobalESGLean.Basic
+import GlobalESGLean.Comparisons.Fields
 
 /-!
 # Conservative cross-jurisdiction comparison
@@ -188,5 +189,33 @@ example : (scopeRulesComparable
     scope3 := .voluntary }
   { sourceId := "GHG Protocol", scope12 := ⟨.standardInternal, .mandatory, []⟩,
     scope3 := .voluntary }).isSome = true := by decide
+
+/-- A cross-jurisdiction result carries the one shared seven-field schema. A
+`fieldsConsistent` result means metadata matches only; equivalence requires a
+separate proof over a stated common input domain. -/
+structure StructuredComparison where
+  left : GlobalESGLean.Comparisons.ComparisonFields
+  right : GlobalESGLean.Comparisons.ComparisonFields
+  verdict : GlobalESGLean.Comparisons.FieldVerdict
+  deriving DecidableEq, Repr
+
+def compareStructured (left right : GlobalESGLean.Comparisons.ComparisonFields) : StructuredComparison :=
+  ⟨left, right, GlobalESGLean.Comparisons.compareFields left right⟩
+
+/-- Structured comparison cannot manufacture a proof: matching fully modeled
+fields yields only `fieldsConsistent`, never `ruleEquivalenceProven`. -/
+def completeBRSRFields : GlobalESGLean.Comparisons.ComparisonFields :=
+  ⟨some "listed entity", some "top 1000 by market capitalization", some "FY2022-23 onward",
+    some "SEBI BRSR Circular 2021 §7", some "mandatory", some "Scope 3 leadership indicator",
+    some "FY2021-22 voluntary transition"⟩
+example : (compareStructured completeBRSRFields completeBRSRFields).verdict =
+    .fieldsConsistent := by decide
+example : (compareStructured
+  { completeBRSRFields with applicability := none } completeBRSRFields).verdict =
+    .notComparable "applicability conditions are missing" := by decide
+
+/- The legacy trigger, denominator, and coverage records above are narrow source
+facts, not alternate comparison schemas: they omit one or more of the seven shared
+fields and therefore cannot themselves yield a comparison verdict. -/
 
 end GlobalESGLean.Comparisons.CrossJurisdiction
