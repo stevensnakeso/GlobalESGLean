@@ -207,64 +207,70 @@ inductive CriterionKind where
   | criterion | recommendation
   deriving DecidableEq, Repr
 
+/-- Honest implementation/evidence label for each of the 49 matrix rows. -/
+inductive MatrixClassification where
+  | executable | conditional | qualitativeEvidence | recommendation | notSupported
+  deriving DecidableEq, Repr
+
 structure CriterionEntry where
   id : String
   kind : CriterionKind
   title : String
   status : CriterionStatus
+  classification : MatrixClassification
   note : String
   deriving DecidableEq, Repr
 
 def criteriaMatrix : List CriterionEntry := [
-  { id := "C1", kind := CriterionKind.criterion, title := "Organizational boundary", status := CriterionStatus.qualitativeAttested, note := "Parent/group boundary and subsidiary inclusion are documentary." },
-  { id := "R1", kind := CriterionKind.recommendation, title := "Setting organizational boundaries", status := CriterionStatus.outOfScope, note := "Financial-accounting alignment is not modeled." },
-  { id := "C2", kind := CriterionKind.criterion, title := "Greenhouse gases", status := CriterionStatus.qualitativeAttested, note := "All relevant GHG coverage requires inventory attestation." },
-  { id := "C3", kind := CriterionKind.criterion, title := "Scope 1 and scope 2", status := CriterionStatus.formalized, note := "coversScope12 checks scope 1 and 2 inclusion." },
-  { id := "C4", kind := CriterionKind.criterion, title := "Scope 3", status := CriterionStatus.formalized, note := "scope3Mandatory captures the 40% trigger; fossil-fuel exception is not modeled." },
-  { id := "C5", kind := CriterionKind.criterion, title := "Scope 1, 2, and 3 allowable exclusions", status := CriterionStatus.formalized, note := "exclusionsWithinLimit checks 5% caps." },
-  { id := "C6", kind := CriterionKind.criterion, title := "Scope 3 emissions coverage for near-term targets", status := CriterionStatus.formalized, note := "nearTermScope3CoverageSatisfied checks 67%." },
-  { id := "C7", kind := CriterionKind.criterion, title := "Scope 3 emissions coverage for long-term targets", status := CriterionStatus.formalized, note := "longTermScope3CoverageSatisfied checks 90%." },
-  { id := "R2", kind := CriterionKind.recommendation, title := "Targets covering optional scope 3 emissions", status := CriterionStatus.outOfScope, note := "Optional-category targets are encouraged, not required." },
-  { id := "C8", kind := CriterionKind.criterion, title := "Method validity", status := CriterionStatus.conditional, note := "Requires current approved methods and version timing." },
-  { id := "C9", kind := CriterionKind.criterion, title := "Scope 2 accounting approach", status := CriterionStatus.qualitativeAttested, note := "Disclosure and consistent accounting approach are attested." },
-  { id := "C10", kind := CriterionKind.criterion, title := "Scope 3 inventory", status := CriterionStatus.qualitativeAttested, note := "Gross inventory completeness is documentary." },
-  { id := "C11", kind := CriterionKind.criterion, title := "Bioenergy accounting", status := CriterionStatus.conditional, note := "Bioenergy, land-use and feedstock accounting depends on activities." },
-  { id := "C12", kind := CriterionKind.criterion, title := "Carbon credits", status := CriterionStatus.formalized, note := "carbonCreditsNotCounted disallows credits toward reductions." },
-  { id := "C13", kind := CriterionKind.criterion, title := "Avoided emissions", status := CriterionStatus.outOfScope, note := "Separate avoided-emissions accounting is not modeled." },
-  { id := "R3", kind := CriterionKind.recommendation, title := "Biofuel certification", status := CriterionStatus.outOfScope, note := "Certification recommendation is documentary." },
-  { id := "R4", kind := CriterionKind.recommendation, title := "Bioenergy data reporting", status := CriterionStatus.outOfScope, note := "Separate gross biogenic reporting recommendation is not modeled." },
-  { id := "C14", kind := CriterionKind.criterion, title := "State of net-zero emissions", status := CriterionStatus.formalized, note := "NetZeroState and neutralization predicate model a simplified condition." },
-  { id := "C15", kind := CriterionKind.criterion, title := "Net-zero target structure", status := CriterionStatus.formalized, note := "bothTargetKindsRequired models the >10-year case." },
-  { id := "C16", kind := CriterionKind.criterion, title := "Base year", status := CriterionStatus.formalized, note := "baseYearValid checks earliest year; same-year linkage is not represented." },
-  { id := "C17", kind := CriterionKind.criterion, title := "Target year(s)", status := CriterionStatus.formalized, note := "targetYearWindowValid checks near-term and 2050 outer limits." },
-  { id := "C18", kind := CriterionKind.criterion, title := "Progress to date", status := CriterionStatus.formalized, note := "linearTrajectoryReachesNetZero is a simplified trajectory condition." },
-  { id := "R5", kind := CriterionKind.recommendation, title := "Consistency", status := CriterionStatus.outOfScope, note := "Consistent base years across near-term targets are recommended." },
-  { id := "C19", kind := CriterionKind.criterion, title := "Level of ambition for scope 1 and 2 targets", status := CriterionStatus.formalized, note := "scope12AmbitionSatisfied requires 1.5°C level." },
-  { id := "C20", kind := CriterionKind.criterion, title := "Absolute targets", status := CriterionStatus.conditional, note := "Eligibility depends on approved scenario or sector pathway." },
-  { id := "C21", kind := CriterionKind.criterion, title := "Intensity targets", status := CriterionStatus.conditional, note := "Eligibility depends on approved sector pathway." },
-  { id := "C22", kind := CriterionKind.criterion, title := "Level of ambition for scope 3 emissions reductions targets", status := CriterionStatus.formalized, note := "nearTermScope3AmbitionSatisfied captures near-term level only." },
-  { id := "C23", kind := CriterionKind.criterion, title := "Supplier or customer engagement targets", status := CriterionStatus.outOfScope, note := "Coverage, timing and supplier ambition are not modeled." },
-  { id := "C24", kind := CriterionKind.criterion, title := "Absolute targets (scope 3)", status := CriterionStatus.conditional, note := "Eligibility depends on target horizon and pathway." },
-  { id := "C25", kind := CriterionKind.criterion, title := "Intensity targets (scope 3)", status := CriterionStatus.conditional, note := "Eligibility depends on pathway and upstream levers." },
-  { id := "R6", kind := CriterionKind.recommendation, title := "Supplier engagement", status := CriterionStatus.outOfScope, note := "Supplier guidance and SME route recommendation not modeled." },
-  { id := "C26", kind := CriterionKind.criterion, title := "Combined scope targets", status := CriterionStatus.outOfScope, note := "Component-wise ambition review is not implemented." },
-  { id := "C27", kind := CriterionKind.criterion, title := "Renewable electricity (scope 2 only)", status := CriterionStatus.outOfScope, note := "Renewable electricity thresholds are not modeled." },
-  { id := "R7", kind := CriterionKind.recommendation, title := "Purchased heat and steam", status := CriterionStatus.conditional, note := "SDA modeling treatment depends on method." },
-  { id := "R8", kind := CriterionKind.recommendation, title := "Efficiency considerations for target modeling", status := CriterionStatus.conditional, note := "Applicability depends on method and sector." },
-  { id := "R9", kind := CriterionKind.recommendation, title := "Beyond value chain climate mitigation", status := CriterionStatus.outOfScope, note := "Additional mitigation/reporting is not modeled." },
-  { id := "C28", kind := CriterionKind.criterion, title := "Neutralization of unabated emissions to reach net-zero", status := CriterionStatus.formalized, note := "neutralizationCoversBoundaryAndExcluded is a simplified Boolean." },
-  { id := "R10", kind := CriterionKind.recommendation, title := "Neutralization milestones", status := CriterionStatus.qualitativeAttested, note := "Milestones and investments require disclosure." },
-  { id := "C29", kind := CriterionKind.criterion, title := "Target formulation", status := CriterionStatus.qualitativeAttested, note := "Public disclosure of target year, reductions and base year." },
-  { id := "C30", kind := CriterionKind.criterion, title := "Frequency", status := CriterionStatus.qualitativeAttested, note := "Annual public inventory and progress reporting." },
-  { id := "C31", kind := CriterionKind.criterion, title := "Reporting completeness", status := CriterionStatus.qualitativeAttested, note := "Progress and separate emissions/removals are disclosed." },
-  { id := "R11", kind := CriterionKind.recommendation, title := "Where to disclose", status := CriterionStatus.qualitativeAttested, note := "Public disclosure location is an attestation." },
-  { id := "C32", kind := CriterionKind.criterion, title := "Mandatory target recalculation", status := CriterionStatus.outOfScope, note := "Five-year review and recalculation policy not modeled." },
-  { id := "C33", kind := CriterionKind.criterion, title := "Triggered target recalculation", status := CriterionStatus.outOfScope, note := "Significant-change triggers are not modeled." },
-  { id := "C34", kind := CriterionKind.criterion, title := "Target validity", status := CriterionStatus.qualitativeAttested, note := "Public announcement timing requires external evidence." },
-  { id := "R12", kind := CriterionKind.recommendation, title := "Validity of target projections", status := CriterionStatus.qualitativeAttested, note := "Annual projection checks and notifications are documentary." },
-  { id := "C35", kind := CriterionKind.criterion, title := "Requirements from sector-specific guidance", status := CriterionStatus.conditional, note := "Applicable guidance and effective date depend on sector." },
-  { id := "C36", kind := CriterionKind.criterion, title := "Companies in fossil fuel production business, or with significant revenue from fossil fuel business lines", status := CriterionStatus.conditional, note := "Applicability depends on business activities and revenue shares." },
-  { id := "C37", kind := CriterionKind.criterion, title := "Sale, transmission, distribution of oil, natural gas, coal as well as other fossil fuels", status := CriterionStatus.conditional, note := "Scope 3 use-of-sold-products duty depends on fossil-fuel sales." },
+  { id := "C1", kind := CriterionKind.criterion, title := "Organizational boundary", status := CriterionStatus.qualitativeAttested, classification := MatrixClassification.qualitativeEvidence, note := "Parent/group boundary and subsidiary inclusion are documentary." },
+  { id := "R1", kind := CriterionKind.recommendation, title := "Setting organizational boundaries", status := CriterionStatus.outOfScope, classification := MatrixClassification.recommendation, note := "Financial-accounting alignment is not modeled." },
+  { id := "C2", kind := CriterionKind.criterion, title := "Greenhouse gases", status := CriterionStatus.qualitativeAttested, classification := MatrixClassification.qualitativeEvidence, note := "All relevant GHG coverage requires inventory attestation." },
+  { id := "C3", kind := CriterionKind.criterion, title := "Scope 1 and scope 2", status := CriterionStatus.formalized, classification := MatrixClassification.executable, note := "coversScope12 checks scope 1 and 2 inclusion." },
+  { id := "C4", kind := CriterionKind.criterion, title := "Scope 3", status := CriterionStatus.formalized, classification := MatrixClassification.executable, note := "scope3Mandatory captures the 40% trigger; fossil-fuel exception is not modeled." },
+  { id := "C5", kind := CriterionKind.criterion, title := "Scope 1, 2, and 3 allowable exclusions", status := CriterionStatus.formalized, classification := MatrixClassification.executable, note := "exclusionsWithinLimit checks 5% caps." },
+  { id := "C6", kind := CriterionKind.criterion, title := "Scope 3 emissions coverage for near-term targets", status := CriterionStatus.formalized, classification := MatrixClassification.executable, note := "nearTermScope3CoverageSatisfied checks 67%." },
+  { id := "C7", kind := CriterionKind.criterion, title := "Scope 3 emissions coverage for long-term targets", status := CriterionStatus.formalized, classification := MatrixClassification.executable, note := "longTermScope3CoverageSatisfied checks 90%." },
+  { id := "R2", kind := CriterionKind.recommendation, title := "Targets covering optional scope 3 emissions", status := CriterionStatus.outOfScope, classification := MatrixClassification.recommendation, note := "Optional-category targets are encouraged, not required." },
+  { id := "C8", kind := CriterionKind.criterion, title := "Method validity", status := CriterionStatus.conditional, classification := MatrixClassification.conditional, note := "Requires current approved methods and version timing." },
+  { id := "C9", kind := CriterionKind.criterion, title := "Scope 2 accounting approach", status := CriterionStatus.qualitativeAttested, classification := MatrixClassification.qualitativeEvidence, note := "Disclosure and consistent accounting approach are attested." },
+  { id := "C10", kind := CriterionKind.criterion, title := "Scope 3 inventory", status := CriterionStatus.qualitativeAttested, classification := MatrixClassification.qualitativeEvidence, note := "Gross inventory completeness is documentary." },
+  { id := "C11", kind := CriterionKind.criterion, title := "Bioenergy accounting", status := CriterionStatus.conditional, classification := MatrixClassification.conditional, note := "Bioenergy, land-use and feedstock accounting depends on activities." },
+  { id := "C12", kind := CriterionKind.criterion, title := "Carbon credits", status := CriterionStatus.formalized, classification := MatrixClassification.executable, note := "carbonCreditsNotCounted disallows credits toward reductions." },
+  { id := "C13", kind := CriterionKind.criterion, title := "Avoided emissions", status := CriterionStatus.outOfScope, classification := MatrixClassification.notSupported, note := "Separate avoided-emissions accounting is not modeled." },
+  { id := "R3", kind := CriterionKind.recommendation, title := "Biofuel certification", status := CriterionStatus.outOfScope, classification := MatrixClassification.recommendation, note := "Certification recommendation is documentary." },
+  { id := "R4", kind := CriterionKind.recommendation, title := "Bioenergy data reporting", status := CriterionStatus.outOfScope, classification := MatrixClassification.recommendation, note := "Separate gross biogenic reporting recommendation is not modeled." },
+  { id := "C14", kind := CriterionKind.criterion, title := "State of net-zero emissions", status := CriterionStatus.formalized, classification := MatrixClassification.executable, note := "NetZeroState and neutralization predicate model a simplified condition." },
+  { id := "C15", kind := CriterionKind.criterion, title := "Net-zero target structure", status := CriterionStatus.formalized, classification := MatrixClassification.executable, note := "bothTargetKindsRequired models the >10-year case." },
+  { id := "C16", kind := CriterionKind.criterion, title := "Base year", status := CriterionStatus.formalized, classification := MatrixClassification.executable, note := "baseYearValid checks earliest year; same-year linkage is not represented." },
+  { id := "C17", kind := CriterionKind.criterion, title := "Target year(s)", status := CriterionStatus.formalized, classification := MatrixClassification.executable, note := "targetYearWindowValid checks near-term and 2050 outer limits." },
+  { id := "C18", kind := CriterionKind.criterion, title := "Progress to date", status := CriterionStatus.formalized, classification := MatrixClassification.executable, note := "linearTrajectoryReachesNetZero is a simplified trajectory condition." },
+  { id := "R5", kind := CriterionKind.recommendation, title := "Consistency", status := CriterionStatus.outOfScope, classification := MatrixClassification.recommendation, note := "Consistent base years across near-term targets are recommended." },
+  { id := "C19", kind := CriterionKind.criterion, title := "Level of ambition for scope 1 and 2 targets", status := CriterionStatus.formalized, classification := MatrixClassification.executable, note := "scope12AmbitionSatisfied requires 1.5°C level." },
+  { id := "C20", kind := CriterionKind.criterion, title := "Absolute targets", status := CriterionStatus.conditional, classification := MatrixClassification.conditional, note := "Eligibility depends on approved scenario or sector pathway." },
+  { id := "C21", kind := CriterionKind.criterion, title := "Intensity targets", status := CriterionStatus.conditional, classification := MatrixClassification.conditional, note := "Eligibility depends on approved sector pathway." },
+  { id := "C22", kind := CriterionKind.criterion, title := "Level of ambition for scope 3 emissions reductions targets", status := CriterionStatus.formalized, classification := MatrixClassification.executable, note := "nearTermScope3AmbitionSatisfied captures near-term level only." },
+  { id := "C23", kind := CriterionKind.criterion, title := "Supplier or customer engagement targets", status := CriterionStatus.outOfScope, classification := MatrixClassification.notSupported, note := "Coverage, timing and supplier ambition are not modeled." },
+  { id := "C24", kind := CriterionKind.criterion, title := "Absolute targets (scope 3)", status := CriterionStatus.conditional, classification := MatrixClassification.conditional, note := "Eligibility depends on target horizon and pathway." },
+  { id := "C25", kind := CriterionKind.criterion, title := "Intensity targets (scope 3)", status := CriterionStatus.conditional, classification := MatrixClassification.conditional, note := "Eligibility depends on pathway and upstream levers." },
+  { id := "R6", kind := CriterionKind.recommendation, title := "Supplier engagement", status := CriterionStatus.outOfScope, classification := MatrixClassification.recommendation, note := "Supplier guidance and SME route recommendation not modeled." },
+  { id := "C26", kind := CriterionKind.criterion, title := "Combined scope targets", status := CriterionStatus.outOfScope, classification := MatrixClassification.notSupported, note := "Component-wise ambition review is not implemented." },
+  { id := "C27", kind := CriterionKind.criterion, title := "Renewable electricity (scope 2 only)", status := CriterionStatus.outOfScope, classification := MatrixClassification.notSupported, note := "Renewable electricity thresholds are not modeled." },
+  { id := "R7", kind := CriterionKind.recommendation, title := "Purchased heat and steam", status := CriterionStatus.conditional, classification := MatrixClassification.recommendation, note := "SDA modeling treatment depends on method." },
+  { id := "R8", kind := CriterionKind.recommendation, title := "Efficiency considerations for target modeling", status := CriterionStatus.conditional, classification := MatrixClassification.recommendation, note := "Applicability depends on method and sector." },
+  { id := "R9", kind := CriterionKind.recommendation, title := "Beyond value chain climate mitigation", status := CriterionStatus.outOfScope, classification := MatrixClassification.recommendation, note := "Additional mitigation/reporting is not modeled." },
+  { id := "C28", kind := CriterionKind.criterion, title := "Neutralization of unabated emissions to reach net-zero", status := CriterionStatus.formalized, classification := MatrixClassification.executable, note := "neutralizationCoversBoundaryAndExcluded is a simplified Boolean." },
+  { id := "R10", kind := CriterionKind.recommendation, title := "Neutralization milestones", status := CriterionStatus.qualitativeAttested, classification := MatrixClassification.recommendation, note := "Milestones and investments require disclosure." },
+  { id := "C29", kind := CriterionKind.criterion, title := "Target formulation", status := CriterionStatus.qualitativeAttested, classification := MatrixClassification.qualitativeEvidence, note := "Public disclosure of target year, reductions and base year." },
+  { id := "C30", kind := CriterionKind.criterion, title := "Frequency", status := CriterionStatus.qualitativeAttested, classification := MatrixClassification.qualitativeEvidence, note := "Annual public inventory and progress reporting." },
+  { id := "C31", kind := CriterionKind.criterion, title := "Reporting completeness", status := CriterionStatus.qualitativeAttested, classification := MatrixClassification.qualitativeEvidence, note := "Progress and separate emissions/removals are disclosed." },
+  { id := "R11", kind := CriterionKind.recommendation, title := "Where to disclose", status := CriterionStatus.qualitativeAttested, classification := MatrixClassification.recommendation, note := "Public disclosure location is an attestation." },
+  { id := "C32", kind := CriterionKind.criterion, title := "Mandatory target recalculation", status := CriterionStatus.outOfScope, classification := MatrixClassification.notSupported, note := "Five-year review and recalculation policy not modeled." },
+  { id := "C33", kind := CriterionKind.criterion, title := "Triggered target recalculation", status := CriterionStatus.outOfScope, classification := MatrixClassification.notSupported, note := "Significant-change triggers are not modeled." },
+  { id := "C34", kind := CriterionKind.criterion, title := "Target validity", status := CriterionStatus.qualitativeAttested, classification := MatrixClassification.qualitativeEvidence, note := "Public announcement timing requires external evidence." },
+  { id := "R12", kind := CriterionKind.recommendation, title := "Validity of target projections", status := CriterionStatus.qualitativeAttested, classification := MatrixClassification.recommendation, note := "Annual projection checks and notifications are documentary." },
+  { id := "C35", kind := CriterionKind.criterion, title := "Requirements from sector-specific guidance", status := CriterionStatus.conditional, classification := MatrixClassification.conditional, note := "Applicable guidance and effective date depend on sector." },
+  { id := "C36", kind := CriterionKind.criterion, title := "Companies in fossil fuel production business, or with significant revenue from fossil fuel business lines", status := CriterionStatus.conditional, classification := MatrixClassification.conditional, note := "Applicability depends on business activities and revenue shares." },
+  { id := "C37", kind := CriterionKind.criterion, title := "Sale, transmission, distribution of oil, natural gas, coal as well as other fossil fuels", status := CriterionStatus.conditional, classification := MatrixClassification.conditional, note := "Scope 3 use-of-sold-products duty depends on fossil-fuel sales." },
 ]
 
 def formalizedCount : Nat := (criteriaMatrix.filter (fun e => e.status == CriterionStatus.formalized)).length
@@ -276,7 +282,15 @@ def idsUniqueAux : List String → List String → Bool
 def criteriaIdsUnique : Bool := idsUniqueAux (criteriaMatrix.map CriterionEntry.id) []
 
 example : criteriaMatrix.length = 49 := by decide
+def classificationCount (c : MatrixClassification) : Nat :=
+  (criteriaMatrix.filter (fun e => e.classification == c)).length
+
 example : formalizedCount = 14 := by decide
+example : classificationCount .executable = 14 := by decide
+example : classificationCount .conditional = 9 := by decide
+example : classificationCount .qualitativeEvidence = 8 := by decide
+example : classificationCount .recommendation = 12 := by decide
+example : classificationCount .notSupported = 6 := by decide
 example : criteriaIdsUnique = true := by decide
 
 end GlobalESGLean.Standards.SBTi

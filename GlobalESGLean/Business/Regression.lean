@@ -1,4 +1,4 @@
-import GlobalESGLean.Standards.SBTi.NetZeroV1_1
+import GlobalESGLean.Standards.SBTi.Validation
 import GlobalESGLean.GRI305Demo
 import GlobalESGLean.Standards.PCAF.PartA
 
@@ -53,4 +53,37 @@ example : financed12 thirdsExample = some 1 := by decide
 /- B1–B6 are reserved for the sibling agents' business-risk regression assertions.
    Keep these placeholders explicit; do not encode known-bad historical outcomes. -/
 
-end GlobalESGLean.Business.Regression
+/-- B6: two near-term targets cannot qualify as the required near/long pair. -/
+example : pairQualified (validatePair twoNearTargets) = false := by decide
+
+/-- B6 boundary: C4's 40% threshold is inclusive at 4000 bp. -/
+example : scope3Mandatory 3999 = false ∧ scope3Mandatory 4000 = true := by decide
+/-- B6 boundary: C5 exclusion limit is inclusive at 500 bp. -/
+example : exclusionsWithinLimit 500 500 = true ∧ exclusionsWithinLimit 501 500 = false := by decide
+/-- B6 boundary: C6 coverage threshold is inclusive at 6700 bp. -/
+example : nearTermScope3CoverageSatisfied
+    { sampleNearTermTarget with scopes := [Scope.scope3], coverageBp := 6699 } = false ∧
+  nearTermScope3CoverageSatisfied
+    { sampleNearTermTarget with scopes := [Scope.scope3], coverageBp := 6700 } = true := by decide
+/-- B6 boundary: C7 coverage threshold is inclusive at 9000 bp. -/
+example : longTermScope3CoverageSatisfied
+    { sampleLongTermScope3Target with coverageBp := 8999 } = false ∧
+  longTermScope3CoverageSatisfied
+    { sampleLongTermScope3Target with coverageBp := 9000 } = true := by decide
+/-- B6 boundary: 100% is valid, but 10001 bp is an explicit input error. -/
+example : (match checkShareInput 10000 with | .valid _ => true | _ => false) = true ∧
+  (match checkShareInput 10001 with | .invalid _ => true | _ => false) = true := by decide
+
+/-- C4+C5+C6+C7 joint pass on fixed boundaries; each predicate remains separately inspectable. -/
+def boundaryCombinationPass : ValidationInput :=
+  { samplePairInput with
+    scope3Share := checkShareInput 4000
+    excludedScope12Bp := 500
+    excludedScope3Bp := 500
+    nearTarget := { sampleNearTermTarget with scopes := [Scope.scope3], coverageBp := 6700 }
+    longTarget := { sampleLongTermScope3Target with coverageBp := 9000 } }
+
+example : pairQualified (validatePair boundaryCombinationPass) = true := by decide
+/-- Combined invalid share is a failed C4 input, not a below-trigger conclusion. -/
+example : pairQualified
+    (validatePair { boundaryCombinationPass with scope3Share := checkShareInput 10001 }) = false := by decide

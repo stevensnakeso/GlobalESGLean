@@ -72,15 +72,21 @@ structure VersionDifference where
   toVersion : String
   classification : DifferenceClass
   summary : String
+  criteriaIds : List String
+  fixedSamples : List String
   deriving DecidableEq, Repr
 
 def differencesSinceV1_1 : List VersionDifference :=
   [ { fromVersion := "1.1", toVersion := "1.3.1",
       classification := .nonSubstantiveEditorial,
-      summary := "Source labels 1.3.1 non-substantive; absolute contraction method update for recent base years and recommendation renumbering." }
+      summary := "Source labels 1.3.1 non-substantive; absolute contraction method update for recent base years and recommendation renumbering.",
+      criteriaIds := ["C18", "R5", "R6", "R7", "R8", "R9", "R10", "R11", "R12"],
+      fixedSamples := ["C18: recent base-year sample 2020→2030 at 3334 bp; illustrative linear-path check only", "R5-R12: classification entries only; no executable recommendation outcome asserted"] }
   , { fromVersion := "1.3.1", toVersion := "1.3.2",
       classification := .nonSubstantiveEditorial,
-      summary := "Source labels 1.3.2 non-substantive; copy-editing correction to Scope 3 GEVA equation documentation." } ]
+      summary := "Source labels 1.3.2 non-substantive; copy-editing correction to Scope 3 GEVA equation documentation.",
+      criteriaIds := ["C24", "C25"],
+      fixedSamples := ["C24/C25: scope3 target coverageBp=6700 sample is a coverage fixture only, not GEVA equation validation"] } ]
 
 example : differencesSinceV1_1.length = 2 := by decide
 
