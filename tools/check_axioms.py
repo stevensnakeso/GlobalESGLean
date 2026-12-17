@@ -27,6 +27,7 @@ CHECKS = [
     ("bound-reported-equity", "GlobalESGLean.Validation.BoundTheorems.reported_equity_bound"),
     ("bound-reported-plan", "GlobalESGLean.Validation.BoundTheorems.reported_plan_bound"),
     ("sbti-c6-lower", "GlobalESGLean.Validation.BoundTheorems.qualified_c6_lower"),
+    ("sbti-near-coverage-bounded", "GlobalESGLean.Validation.BoundTheorems.qualified_near_coverage_bounded"),
 
 ]
 THEOREMS = [theorem for _, theorem in CHECKS]

@@ -85,3 +85,4 @@ end GlobalESGLean.Validation.AxiomAudit
 #print axioms GlobalESGLean.Validation.BoundTheorems.reported_equity_bound
 #print axioms GlobalESGLean.Validation.BoundTheorems.reported_plan_bound
 #print axioms GlobalESGLean.Validation.BoundTheorems.qualified_c6_lower
+#print axioms GlobalESGLean.Validation.BoundTheorems.qualified_near_coverage_bounded

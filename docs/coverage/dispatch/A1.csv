@@ -1,0 +1,18 @@
+document_id,version_or_period,valid_or_effective_from,valid_or_effective_to,issuer,official_source_url,local_file,status,notes
+CDSB-ISSB-Merger-2022,2022,2022-01-31,,CDSB/ISSB,https://www.cdsb.net/news/2022/issb-consolidation,,official-live-link-only,CDSB consolidation announcement page
+EU-ESRS,Delegated Regulation 2023/2772 original OJ,2023-12-22,,European Commission,https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX:32023R2772,,official-live-link-only,HTML page mirrored at eu/EU/ESRS-2023-2772.html (round2 browser capture); PDF endpoint blocked HTTP 202; no Wayback PDF snapshot available.
+GHG-Product-Standard,2011,2011-01-01,,GHG Protocol,https://ghgprotocol.org/product-standard,,official-live-link-only,Official product standard page
+GHG-Value-Chain-Guidance,2014,2014-01-01,,GHG Protocol,https://ghgprotocol.org/value-chain-calculation-guidance-2,,official-live-link-only,Official value chain guidance page
+GRI-Industry-Series,2022-2025,2022-01-01,,GRI/GSSB,https://www.globalreporting.org/standards/sector-program/,,official-live-link-only,Industry standards catalogue
+IFRS-S1-2023,2023,2023-06-26,,ISSB/IFRS Foundation,https://www.ifrs.org/issued-standards/ifrs-sustainability-standards-navigator/,,official-live-link-only,English PDF access requires IFRS navigator/download session; exact 2023 standard page retained
+IFRS-S2-2023,2023,2023-06-26,,ISSB/IFRS Foundation,https://www.ifrs.org/issued-standards/ifrs-sustainability-standards-navigator/,,official-live-link-only,English PDF access requires IFRS navigator/download session; exact 2023 standard page retained
+ISSB-Adoption-Status-2023,2023,2023-06-26,,ISSB/IFRS Foundation,https://www.ifrs.org/sustainability/,,official-live-link-only,Jurisdictional adoption report is dynamic IFRS webpage
+PCAF-Handbook-History,2020-2023,2020-01-01,2023-12-31,PCAF,https://carbonaccountingfinancials.com/publications,,official-live-link-only,Publication archive
+SASB-IFRS-Integration-Announcement,2022,2022-08-01,,ISSB/IFRS Foundation,https://www.ifrs.org/news-and-events/news/2022/08/issb-completes-consolidation-of-value-reporting-foundation/,,official-live-link-only,Announcement page
+SASB-Industry-Standards-History,2018-2023,2018-01-01,2023-06-30,SASB/ISSB,https://sasb.ifrs.org/standards/download/,,official-live-link-only,Standards catalogue is live/dynamic
+SBTi-FLAG-Guidance,2022,2022-09-01,,SBTi,https://sciencebasedtargets.org/resources/files/SBTiFLAGGuidance.pdf,,official-live-link-only,Official FLAG guidance page/PDF requires browser access
+SBTi-Net-Zero-Updates,2022-2024,2022-01-01,2024-12-31,SBTi,https://sciencebasedtargets.org/net-zero,,official-live-link-only,Updates page
+SFDR-Review-Proposal-2025,proposal (COM/2025/841),2025-11-19,,European Commission,https://eur-lex.europa.eu/legal-content/EN/ALL/?uri=CELEX:52025PC0841,,official-live-link-only,"SFDR review proposal aligning with Omnibus simplification; proposal stage, not yet adopted (round3 survey)."
+TCFD-Scenario-Analysis-Guidance,2017,2017-06-29,,TCFD,https://assets.bbhub.io/company/sites/60/2020/09/2020-TCFD_Guidance-Scenario-Analysis-Full.pdf,,official-live-link-only,Official scenario analysis guidance link
+TCFD-Transfer-Announcement-2023,2023,2023-06-26,,FSB/ISSB,https://www.fsb.org/2023/07/fsb-to-phased-out-tcfd/,,official-live-link-only,FSB transfer and TCFD disbandment notice
+US-SEC-CLIMATE,Final rule 2024-03,2024-03,,SEC,https://www.sec.gov/rules-regulations/2024/03/s7-10-22,,official-live-link-only,Static download not obtained; check litigation and rescission status separately before applying

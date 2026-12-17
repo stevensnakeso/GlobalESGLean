@@ -1,0 +1,28 @@
+# A8 独立复核回归记录
+
+- 基线：`ff3767fa61124b97783984365d4f3c8bb6ddca9d`（`git rev-parse HEAD` 核对一致）。
+- 项目构建：`PATH="$HOME/.elan/bin:$PATH" lake build GlobalESGLean`，成功（Build completed successfully）。
+- 独立断言：在项目根目录执行 `PATH="$HOME/.elan/bin:$PATH" lake env lean docs/coverage/reviews/A8Check.lean`，退出码 0。该临时 Lean 文件位于 reviews 目录，已由该命令实跑；文件中的 `example ... := by decide` 每条都是可编译断言，不仅是对已有结果的文字复述。它 import `GlobalESGLean.Business.Regression`，故同时检查实际公开组合入口。
+
+## 各试点区分案例
+
+1. **P01 / SBTi C4：**边界输入 share=4000bp、coverage=6700bp、exception=false 时 C6 检查为 pass；share=3999bp、coverage=6699bp、exception=false 时为 notApplicable。4000 与 3999 结果区分了触发边界。`validatePair` C4 分支另检查：fossilFuelSales=true 时不依赖 share，C4 报 pass；none 为 unresolved。构建及独立断言成功。
+2. **P02 / SBTi C6（指定失败样本）：**精确复跑 `pairInputAtCoverages 4000 0 9000`，检查 `orderedChecks[9]` 的 C6Coverage 为 fail；同输入仅把 nearCoverage 改为 6700 后为 pass。`Nat` coverage 没有缺失值分支，因此实现无法辨认 missing 和显式 0；A6 对限制与失败样本的标注真实且没有过度声称。独立 Lean 断言成功。
+3. **P03 / SBTi C7：**long-term coverage 8999=false、9000=true；C7 exclusions 1000bp pass、1001bp fail（`validatePair` 的第 13 项）。这些边界区分阈值及等值处理。独立 Lean 断言成功。
+4. **P04 / India BRSR energy：**renewable=100,total=100 得 passed；101/100 精确得到 `.renewableExceedsTotal`，且 failed。相等与超额区分不等式和错误码；模块已有的断言另验证 incompatible unit 阻止算术并给 insufficientEvidence。独立 Lean 断言成功。
+5. **P05 / PCAF sovereign：**`denominatorKind .sovereignDebt = .pppAdjustedGDP`；有效 denominator evidence 的无效日期 `2026-02-30` 被拒。已有断言覆盖 denominator 缺失/零/错误家族、单位/日期/来源及正确值。本次独立 Lean 断言及构建成功。
+
+## 公理审计
+
+独立运行文件输出：
+
+- `checkedWeightedScore_numerator_bounds` 依赖 `[propext, Quot.sound]`；
+- `reportingTotal_le_inventoryGross` 依赖 `[propext]`。
+
+两者均在允许范围内，没有发现额外公理。项目 `AxiomAudit` 构建输出对 SBTi `qualified_c6_lower` 为 `[propext, Quot.sound]`，允许；样例判定断言无额外公理。
+
+## 入口与缺陷总结
+
+- 核验入口包含 `validatePair` → `orderedChecks`/`pairQualified`、India `evaluate`、PCAF `verifiedDenominatorBool`，并经 `lake env lean` 对输入断言实跑。
+- 18 条均能按 A6 状态如实确认：implemented 8、partial 6、none 4；partial/none 是已确认的覆盖状态，不当作代码失败。
+- 发现需退回 A6 的代码映射问题：**无**。P02-C6-002 的 missing-vs-zero 仍是已披露、未覆盖限制，不能作为已实现要求；P05-SOV-003 的 evidence contract 正确是内部控制/derived，并非 PCAF 原文要求。

@@ -42,6 +42,12 @@ jobs:
         run: python3 tools/verify_hash_prefixes.py
       - name: Verify source-validation failure fixtures
         run: python3 tools/test_source_validation.py
+      - name: Verify online-check mock classification
+        run: python3 tools/test_online_check.py
+      - name: Verify coverage tooling and tables
+        run: |
+          python3 tools/test_coverage.py
+          python3 tools/check_coverage.py
       - name: Verify generated statistics are current
         run: |
           python3 tools/generate_stats.py
