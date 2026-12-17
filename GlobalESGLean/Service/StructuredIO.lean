@@ -57,7 +57,7 @@ structure Response where
   deriving DecidableEq, Repr
 
 /-- ASCII boundary whitespace used by all public transport text checks. -/
-def isSpace (c : Char) : Bool := c == ' ' || c == '\t' || c == '\n' || c == '\r'
+def isSpace (c : Char) : Bool := c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '　'
 def trimLeft : List Char → List Char
   | c :: cs => if isSpace c then trimLeft cs else c :: cs
   | [] => []
@@ -98,6 +98,11 @@ example : missingValueExample.conclusion = .incomplete := by rfl
 example : missingValueExample.issues = [.missingValue, .missingApplicabilitySource] := by rfl
 example : (validate { schemaVersion := 1, ruleSetVersion := 1, ruleId := " GHG-S1 ", jurisdiction := " global ", subjectId := " subject ", measurement := ⟨some 1, .tCO2e⟩, evidenceReference := " evidence ", applicabilitySource := " disclosed " }).conclusion = .readyForRuleEvaluation := by decide
 example : (validate { schemaVersion := 1, ruleSetVersion := 1, ruleId := "  ", jurisdiction := "global", subjectId := "subject", measurement := ⟨some 1, .tCO2e⟩, evidenceReference := "e", applicabilitySource := "declared" }).issues.contains .missingRuleId := by decide
+
+example : (validate { schemaVersion := 1, ruleSetVersion := 1, ruleId := "R", jurisdiction := "global", subjectId := "subject", measurement := ⟨some 1, .tCO2e⟩, evidenceReference := "e", applicabilitySource := "s", industry := "　" }).issues.contains .missingIndustry := by decide
+example : (validate { schemaVersion := 1, ruleSetVersion := 1, ruleId := "R", jurisdiction := "global", subjectId := "　", measurement := ⟨some 1, .tCO2e⟩, evidenceReference := "e", applicabilitySource := "s" }).issues.contains .missingSubject := by decide
+example : (validate { schemaVersion := 1, ruleSetVersion := 1, ruleId := "R", jurisdiction := "global", subjectId := "subject", measurement := ⟨some 1, .tCO2e⟩, evidenceReference := "　", applicabilitySource := "s" }).issues.contains .missingEvidence := by decide
+example : (validate { schemaVersion := 1, ruleSetVersion := 1, ruleId := "R", jurisdiction := "global", subjectId := "subject", measurement := ⟨some 1, .tCO2e⟩, evidenceReference := "e", applicabilitySource := "　" }).issues.contains .missingApplicabilitySource := by decide
 
 end GlobalESGLean.Service.StructuredIO
 
@@ -149,7 +154,7 @@ structure Outcome where
 
 def ruleId : String := "IN-SEBI-BRSR-CORE-ENERGY-01"
 def ruleVersion : String := "2023"
-def provision : String := "BRSR Core: renewable energy within total energy (bounded screen)"
+def provision : String := "BRSR Core (internal rule-set label/version 2023): SEBI BRSR Format 2021, Section C, Principle 6 Leadership Indicator 1 (pp.26–27); bounded renewable-versus-total energy consistency screen"
 
 def trim (s : String) : String := GlobalESGLean.Service.IndiaBRSRFlow.clean s
 
@@ -198,7 +203,13 @@ def evaluate (i : Input) : Outcome :=
 def sample : Input := { schemaVersion := 1, ruleId := ruleId, ruleVersion := ruleVersion, subject := "Example issuer", industry := "manufacturing", listingCategory := "top-1000", fiscalYear := 2024, metric := "renewable-energy", value := some 0, totalEnergyMWh := some 100, unit := .MWh, evidence := "report#p42", applicabilitySource := "issuer declaration" }
 
 def sampleOutcome := evaluate sample
-example : (evaluate { sample with listingCategory := " " }).issues.contains .missingListingCategory = true := by decide
+example : (evaluate { sample with listingCategory := "　" }).issues.contains .missingListingCategory = true := by decide
+example : (evaluate { sample with totalEnergyMWh := none }).issues.contains .missingTotalEnergy = true := by decide
+example : (evaluate { sample with value := some 101 }).verdict.origin = ConclusionOrigin.computed := by decide
+example : (evaluate { sample with ruleId := "UNKNOWN" }).sourceSummary = "" := by decide
+example : (evaluate { sample with value := some 100, totalEnergyMWh := some 100 }).verdict.state = VerdictState.passed := by decide
+example : (evaluate { sample with value := some 101, totalEnergyMWh := some 100 }).verdict.state = VerdictState.failed := by decide
+example : (evaluate { sample with ruleId := "UNKNOWN" }).provision = "" := by decide
 example : (evaluate { sample with value := some 101 }).verdict.origin = ConclusionOrigin.computed := by decide
 example : (evaluate { sample with value := some 101 }).issues = [.renewableExceedsTotal] := by decide
 example : (evaluate { sample with ruleId := "UNKNOWN" }).provision = "" := by decide

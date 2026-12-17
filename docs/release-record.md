@@ -67,7 +67,30 @@ The old outcome is not presented as a separately reproduced binary from a tagged
 
 Append the final merge commit hash and date after integration. Refresh the concurrent source statistics/snapshot hashes, rerun the acceptance command block against the exact final commit, and replace this paragraph with the final reproducible release identity. Do not commit this group-14 change on behalf of the lead.
 
-## Final acceptance run (lead, 2026-12-17)
+## Re-verification round — work item 07 (2026-12-17)
+
+This round's per-version/per-provision records and tier-1 history classification are in `official_sources/_reports/provision-verification-records.md`. Classification counts overlap by design: 2/19 tier-1 records have same-ID records identified in the earlier history check (EU-ESRS-2023 and UK-FCA-SDR); all 19 still lack verified historical text and effective-date evidence. This does not establish continuity, supersession, gaps, or legal applicability.
+
+### Outcomes
+
+| Category | Result |
+|---|---|
+| New this round | Added clause-level verification register for requested SBTi, SEBI BRSR, PCAF, ESRS base/amendment, ADX/UAE, HKEX C2 and GHG Protocol references. PCAF p.116, ESRS E1-6, ADX E8.1 and HK C2 ¶17 have targeted locator evidence; explicit methods and artifact digests are recorded. |
+| Closed | No complete source-quality review or legal-effectiveness question was closed. The four locators above close only the narrow “targeted text located” subtask, not interpretation, quality, applicability, or compliance. |
+| Pending | SBTi C4/C6/C7; SEBI requested pages; full ESRS amendment effect; ADX E8.2/UAE Resolution 67; HK ¶¶16–18 exact text/provenance; GHG Corporate Ch.4 p.25; GHG Scope 3 Table 5.4/§§5.5, 6–9; historical text and effective evidence for all 19 tier-1 records. Full OCR/page/table/license audit remains open for all. |
+
+### Blocked / unverified external conditions
+
+Preserved blockers: EUR-Lex access restrictions mean official direct comparison/manual capture still needed; prior MAS attempts returned maintenance HTML, not normative text. HKEX “current” local HTML provenance and edition lineage are not authenticated. External legal publication/effective/repeal dates, litigation/status effects, license/reuse permissions, and official-source completeness have not been independently verified. These are unverified external conditions, separate from local extraction and executable checks. Do not infer conformity from a successful download or locator.
+
+### Counts and logs
+
+Stable ledger counts remain in generated `official_sources/_reports/source-stats.md`; they are not execution logs. The independent operational dimensions are 572 link-only, 98 downloaded, 4 strict clause locators (PCAF, ESRS, ADX, HK), and 0 fully quality-reviewed sources; additional states are 43 history-not-complete, 6 not-found, and 2 download-failed. Local run logs remain separate and are not a source of stable statistics. Provision-by-provision status and digest details are in the register cited above.
+
+Acceptance check run for this item: `python3 tools/check_ledger.py` — PASS. No source files or source manifests were edited, so `sha256sum -c official_sources/SHA256SUMS.txt` was not required by the task.
+
+---
+
 
 Executed on commit `3ad7019` (Plan 14), per the work-plan acceptance command
 block. All checks PASS:

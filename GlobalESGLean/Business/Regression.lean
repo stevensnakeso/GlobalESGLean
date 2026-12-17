@@ -57,6 +57,18 @@ not silently substitute EVIC for a mortgage property-value denominator. -/
 example : attributionBasisPoints
     { sample with assetClass := .mortgage, suppliedDenominatorKind := .evic, classDenominator := some 1000 } = none := by decide
 
+/-- PCAF evidence regression: malformed evidence never passes the Boolean gate. -/
+def malformedEvidenceKg : Exposure := { thirdsExample with amountUnit := "kg" }
+def malformedEvidenceDate : Exposure := { thirdsExample with denominatorValuationDate := "2026-02-30" }
+def malformedEvidenceSource : Exposure := { thirdsExample with denominatorSource := "" }
+example : verifiedDenominatorBool malformedEvidenceKg .outstandingDebtAndEquity (some 3) = false := by decide
+example : verifiedDenominatorBool malformedEvidenceDate .outstandingDebtAndEquity (some 3) = false := by decide
+example : verifiedDenominatorBool malformedEvidenceSource .outstandingDebtAndEquity (some 3) = false := by decide
+example : verifiedDenominatorBool thirdsExample .outstandingDebtAndEquity (some 3) = true := by decide
+example : verifiedFinanced12Bool thirdsExample = true := by decide
+example : verifiedFinanced3Bool thirdsExample = true := by decide
+example : displayTonnes ⟨0, 3⟩ = some 0 := by decide
+
 /-- B3, original Scope 3 activity-emissions entry: scale zero has no result. -/
 example : GlobalESGLean.Standards.GHGProtocol.Scope3.activityEmissions 4 3 0 = none := by decide
 

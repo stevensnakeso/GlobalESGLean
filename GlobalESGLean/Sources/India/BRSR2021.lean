@@ -8,7 +8,9 @@ Provenance: `official_sources/asia-pacific/IN/India_SEBI_BRSR_Circular_2021.pdf`
 `official_sources/asia-pacific/IN/India_SEBI_BRSR_Format_2021.pdf`
 (SHA-256 first 12: `056f2e33aed0`), issued 10 May 2021. Normative applicability
 and essential/leadership indicators; the format covers nine NGRBC principles.
-Cross-reference `IndiaBRSRFormalization` for Core arithmetic.
+Cross-reference `IndiaBRSRFormalization` for Core arithmetic. In service adapters, the
+internal `BRSR Core` / `2023` identifiers are rule-set labels; their selected energy
+source citation is this 2021 Format, not a claim that the Format was issued in 2023.
 -/
 
 namespace GlobalESGLean.Sources.India.BRSR2021

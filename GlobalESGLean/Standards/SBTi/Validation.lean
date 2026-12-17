@@ -131,7 +131,9 @@ def validatePair (i : ValidationInput) : ValidationReport := Id.run do
   let nearCoverageCheck :=
     match i.scope3Share with
     | .valid s =>
-      if i.fossilFuelSales == some true || scope3Mandatory s.basisPoints then
+      if i.nearTarget.coverageBp > 10000 then
+        .fail "C6 input error: provided near-term scope 3 coverage exceeds 10000 bp"
+      else if i.fossilFuelSales == some true || scope3Mandatory s.basisPoints then
         ok (nearTermScope3CoverageSatisfied i.nearTarget)
           "C6 near-term scope 3 coverage meets 67%"
           "C6 triggered near-term scope 3 coverage is absent or below 67%"
@@ -229,12 +231,18 @@ example :
   (validatePair { samplePairInput with c7ExcludedScope3Bp := some 1000 }).orderedChecks.getD 12 ("", CheckResult.unresolved "") = ("C7Exclusions", CheckResult.pass "C7 scope-3 exclusions are within 10%") ∧
   (validatePair { samplePairInput with c7ExcludedScope3Bp := some 1001 }).orderedChecks.getD 12 ("", CheckResult.unresolved "") = ("C7Exclusions", CheckResult.fail "C7 scope-3 inventory and target-boundary exclusions exceed 10%") ∧
   (validatePair { samplePairInput with c7ExcludedScope3Bp := none }).orderedChecks.getD 12 ("", CheckResult.unresolved "") = ("C7Exclusions", CheckResult.unresolved "C7 combined inventory/target-boundary exclusions are unverified") := by decide
-def pairInputAt (share coverage : Nat) : ValidationInput :=
+def pairInputAt (share longCoverage : Nat) : ValidationInput :=
   { samplePairInput with
     scope3Share := checkShareInput share
     nearTarget := { sampleNearTermTarget with scopes := [Scope.scope1, Scope.scope2, Scope.scope3], coverageBp := 6700 }
-    longTarget := { sampleLongTermScope3Target with coverageBp := coverage }
+    longTarget := { sampleLongTermScope3Target with coverageBp := longCoverage }
     pairYearOrderingConfirmed := true }
+
+/-- Matrix helper: third argument is near-term C6 coverage; second remains the
+    long-term C7 coverage for the retained ten-cell regression grid. -/
+def pairInputAtCoverages (share nearCoverage longCoverage : Nat) : ValidationInput :=
+  { pairInputAt share longCoverage with
+    nearTarget := { sampleNearTermTarget with scopes := [Scope.scope1, Scope.scope2, Scope.scope3], coverageBp := nearCoverage } }
 
 /-- Acceptance grid: at both 3999 and 4000 bp, C7 independently fails below 9000
     and passes at 9000/10000 when the other relevant conditions are valid. -/
@@ -258,14 +266,19 @@ example :
     pairYearOrderingConfirmed := false }).orderedChecks.any
       (fun e => e.1 == "pairYearConvention" && match e.2 with | .unresolved _ => true | _ => false) = true := by decide
 example :
-  pairQualified (validatePair (pairInputAt 3999 6699)) = false ∧
-  pairQualified (validatePair (pairInputAt 3999 6700)) = false ∧
-  pairQualified (validatePair (pairInputAt 3999 10000)) = true ∧
-  pairQualified (validatePair (pairInputAt 3999 10001)) = false ∧
-  pairQualified (validatePair (pairInputAt 4000 6699)) = false ∧
-  pairQualified (validatePair (pairInputAt 4000 6700)) = false ∧
-  pairQualified (validatePair (pairInputAt 4000 10000)) = true ∧
-  pairQualified (validatePair (pairInputAt 4000 10001)) = false := by decide
+  pairQualified (validatePair (pairInputAtCoverages 3999 6699 9000)) = true ∧
+  pairQualified (validatePair (pairInputAtCoverages 3999 6700 9000)) = true ∧
+  pairQualified (validatePair (pairInputAtCoverages 3999 10000 9000)) = true ∧
+  pairQualified (validatePair (pairInputAtCoverages 3999 10001 9000)) = false ∧
+  pairQualified (validatePair (pairInputAtCoverages 4000 6699 9000)) = false ∧
+  pairQualified (validatePair (pairInputAtCoverages 4000 6700 9000)) = true ∧
+  pairQualified (validatePair (pairInputAtCoverages 4000 10000 9000)) = true ∧
+  pairQualified (validatePair (pairInputAtCoverages 4000 10001 9000)) = false := by decide
+
+/-- A provided out-of-range C6 coverage is invalid even below the C4 trigger. -/
+example :
+  (validatePair (pairInputAtCoverages 3999 10001 9000)).orderedChecks.getD 9 ("", CheckResult.unresolved "") =
+    ("C6Coverage", CheckResult.fail "C6 input error: provided near-term scope 3 coverage exceeds 10000 bp") := by decide
 
 
 

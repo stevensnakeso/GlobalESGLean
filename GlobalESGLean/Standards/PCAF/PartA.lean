@@ -140,10 +140,17 @@ inductive EvidenceIssue where
   | mismatchedValuationDate | missingSource | invalidDenominator
   deriving DecidableEq, Repr
 
-/-- Only same-currency monetary inputs are accepted; sovereign GDP uses PPP units. -/
+/-- Evidence units are normalized labels, not ISO currency codes. Project capital
+must be converted to the exposure-currency basis; property and vehicle own-currency
+amounts are accepted as declared evidence labels (conversion must be done upstream).
+Sovereign GDP uses PPP-adjusted units. Denominator labels are class-bound. -/
 def allowedDenominatorUnit : DenominatorKind → String → Bool
   | .pppAdjustedGDP, u => u == "PPP-adjusted GDP currency units"
-  | _, u => u == "exposure currency"
+  | .projectCapital, u => u == "exposure currency" || u == "project currency"
+  | .propertyValue, u => u == "exposure currency" || u == "property currency"
+  | .vehicleValue, u => u == "exposure currency" || u == "vehicle currency"
+  | .evic, u => u == "exposure currency"
+  | .outstandingDebtAndEquity, u => u == "exposure currency"
 
 /-- Common evidence gate used by the default and explicit-denominator reporting APIs. -/
 def evidenceIssues (e : Exposure) (kind : DenominatorKind) (value : Option Nat) : List EvidenceIssue :=
@@ -166,6 +173,11 @@ def verifiedDenominator (e : Exposure) (kind : DenominatorKind) (value : Option 
     | none => .error [.invalidDenominator]
   | issues => .error issues
 
+/-- Executable Boolean view of evidence validity; suitable for `decide` regressions. -/
+def verifiedDenominatorBool (e : Exposure) (kind : DenominatorKind) (value : Option Nat) : Bool :=
+  match verifiedDenominator e kind value with
+  | .ok _ => true
+  | .error _ => false
 
 /-- PCAF score is bounded 1 (best) through 5 (lowest). -/
 def ValidScore (e : Exposure) : Prop := 1 ≤ e.dataQualityScore ∧ e.dataQualityScore ≤ 5
@@ -256,6 +268,13 @@ def verifiedFinanced3WithDenominator (e : Exposure) (kind : DenominatorKind)
 
 def verifiedFinanced3 (e : Exposure) : Except (List EvidenceIssue) Nat :=
   verifiedFinanced3WithDenominator e e.suppliedDenominatorKind e.classDenominator
+
+/-- Boolean public-result views for decidable regression checks. -/
+def verifiedFinanced12Bool (e : Exposure) : Bool :=
+  match verifiedFinanced12 e with | .ok _ => true | .error _ => false
+
+def verifiedFinanced3Bool (e : Exposure) : Bool :=
+  match verifiedFinanced3 e with | .ok _ => true | .error _ => false
 
 
 

@@ -44,15 +44,43 @@ def validInterval (s : DocumentStatus) : Bool :=
     | some f, some t => decide (f ≤ t)
     | _, _ => true
 
+/-- A string carries reviewable content when it is not empty after trimming
+    ASCII whitespace and the full-width space U+3000. -/
+def hasContent (s : String) : Bool :=
+  s.data.any (fun c =>
+    !(c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '　'))
+
+/-- Verification-time format gate: accepts YYYYMMDD or YYYY-MM-DD with a valid
+    calendar date; anything else (including whitespace-only) fails. -/
+def validVerifiedAt (s : String) : Bool :=
+  let digitValue (c : Char) : Nat := c.toNat - 48
+  if s.data.length == 8 then
+    s.data.all (fun c => c.isDigit) &&
+      validCalendarDate (s.data.foldl (fun acc c => acc * 10 + (c.toNat - 48)) 0)
+  else if s.data.length == 10 && s.data[4]? == '-' && s.data[7]? == '-' &&
+      s.data[0]!.isDigit && s.data[1]!.isDigit && s.data[2]!.isDigit && s.data[3]!.isDigit &&
+      s.data[5]!.isDigit && s.data[6]!.isDigit && s.data[8]!.isDigit && s.data[9]!.isDigit then
+    let y := digitValue s.data[0]! * 1000 + digitValue s.data[1]! * 100 +
+      digitValue s.data[2]! * 10 + digitValue s.data[3]!
+    let m := digitValue s.data[5]! * 10 + digitValue s.data[6]!
+    let d := digitValue s.data[8]! * 10 + digitValue s.data[9]!
+    validCalendarDate (y * 10000 + m * 100 + d)
+  else
+    false
+
 /-- A reviewed, text-available applicable record is selectable only with verified interval evidence. -/
 def verifiedForUse (s : DocumentStatus) : Prop :=
-  s.source != "" ∧ s.verifiedAt != "" ∧ s.humanConfirmed = true ∧
+  hasContent s.source ∧ hasContent s.verifiedAt ∧ validVerifiedAt s.verifiedAt ∧
+    s.humanConfirmed = true ∧
     s.textContentAvailable = true ∧ s.applicabilityStatus = .applicable ∧
     s.intervalVerified = true ∧ validInterval s = true
 
-/-- Select a status for an as-of date; boundaries are inclusive. -/
+/-- Select a status for an as-of date; boundaries are inclusive. `verifiedAt` is
+    the current verification timestamp; `asOf` is the historical query date —
+    the distinction is deliberate. -/
 def statusAllowsSelection (s : DocumentStatus) (asOf : Nat) : Bool :=
-  validCalendarDate asOf && s.source != "" && s.verifiedAt != "" && s.humanConfirmed && s.textContentAvailable &&
+  validCalendarDate asOf && hasContent s.source && hasContent s.verifiedAt && validVerifiedAt s.verifiedAt &&
+    s.humanConfirmed && s.textContentAvailable &&
     s.applicabilityStatus == .applicable && s.intervalVerified && validInterval s &&
     (s.validFrom.map (fun d => decide (d ≤ asOf)) |>.getD true) &&
     (s.validTo.map (fun d => decide (asOf ≤ d)) |>.getD true)
@@ -99,3 +127,23 @@ example : statusAllowsSelection boundedStatus 20230230 = false := by decide
 example : validInterval { boundedStatus with validTo := some 20241350 } = false := by decide
 example : statusAllowsSelection boundedStatus 20250101 = false := by decide
 
+
+/- B4-adjacent acceptance: whitespace-only source/verifiedAt and malformed
+verification timestamps must not select a usable rule (re-verification plan,
+item 05). -/
+example : hasContent " x " = true := by decide
+example : hasContent " " = false := by decide
+example : hasContent " " = false := by decide
+example : validVerifiedAt "2026-01-01" = true := by decide
+example : validVerifiedAt "20260101" = true := by decide
+example : validVerifiedAt " " = false := by decide
+example : validVerifiedAt "reviewed" = false := by decide
+example : validVerifiedAt "2026-13-01" = false := by decide
+example : validVerifiedAt "2023-02-29" = false := by decide
+example : validVerifiedAt "2024-02-29" = true := by decide
+example : statusAllowsSelection
+    { boundedStatus with source := " ", verifiedAt := "2026-01-01" } 20200101 = false := by decide
+example : statusAllowsSelection
+    { boundedStatus with source := "x", verifiedAt := " " } 20200101 = false := by decide
+example : statusAllowsSelection
+    { boundedStatus with source := "x", verifiedAt := "reviewed" } 20200101 = false := by decide
