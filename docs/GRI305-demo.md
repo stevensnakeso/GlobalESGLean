@@ -40,3 +40,8 @@ The following are deliberately **not** inferred from numbers: organizational/ope
 ## Source and scope note
 
 The demo is aligned to the subject matter of GRI 305, but it is not a substitute for the official GRI text, legal advice, or an assurance engagement. Exact reporting obligations should be checked against the applicable GRI publication and reporting context.
+
+
+## Version note (2026-12-17)
+
+This demo remains a selected, illustrative formalization. Validate the applicable GRI edition and reporting period against the official GRI source; the archive notes GRI 102: Climate Change 2025 takes effect 2027-01-01 and GRI 305 disclosures 305-1 through 305-5 are superseded then. No automatic edition-selection logic is implied by this demo.

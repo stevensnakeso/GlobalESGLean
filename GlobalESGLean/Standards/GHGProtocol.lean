@@ -1,0 +1,6 @@
+import GlobalESGLean.Standards.GHGProtocol.Corporate
+import GlobalESGLean.Standards.GHGProtocol.Scope2
+import GlobalESGLean.Standards.GHGProtocol.Scope2RevisionGuide2024
+import GlobalESGLean.Standards.GHGProtocol.Scope3
+import GlobalESGLean.Standards.GHGProtocol.Scope3Categories
+import GlobalESGLean.Standards.GHGProtocol.Scope3Equations

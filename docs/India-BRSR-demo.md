@@ -53,3 +53,8 @@ lake exe global_esg_lean
 ## Human audit boundary
 
 The model explicitly lists remaining audit obligations in `humanAuditItems`: confirm the applicable phase and exact effective circulars; validate organizational reporting boundaries; verify source data, conversion factors, calculation methodology and assurance evidence; review assurance provider appointment and group-level independence; and assess qualitative disclosures and explanations. The Boolean outputs do not constitute a legal compliance opinion.
+
+
+## Version note (2026-12-17)
+
+The example uses selected 2021 BRSR-format inputs and 2023 BRSR Core-era checks, with related 2024 recommendations/industry standards listed as source context. This is not an automatic statement of current applicability: check the issuer's financial year, category, phase-in, and subsequent SEBI circulars/FAQs against the official source edition before use.
