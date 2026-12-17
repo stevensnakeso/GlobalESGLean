@@ -66,3 +66,27 @@ The old outcome is not presented as a separately reproduced binary from a tagged
 ## Lead closeout
 
 Append the final merge commit hash and date after integration. Refresh the concurrent source statistics/snapshot hashes, rerun the acceptance command block against the exact final commit, and replace this paragraph with the final reproducible release identity. Do not commit this group-14 change on behalf of the lead.
+
+## Final acceptance run (lead, 2026-12-17)
+
+Executed on commit `3ad7019` (Plan 14), per the work-plan acceptance command
+block. All checks PASS:
+
+| Check | Result |
+|---|---|
+| `git rev-parse --short HEAD` | `3ad7019` |
+| `lake env lean --version` | Lean 4.19.0 (commit 6caaee842e94) |
+| `lake build GlobalESGLean global_esg_lean` | Build completed successfully (105 targets) |
+| `.lake/build/bin/global_esg_lean` | OK (16 output lines with scope annotations) |
+| `python3 tools/check_ledger.py` | PASS |
+| `sha256sum -c official_sources/SHA256SUMS.txt` | all OK |
+| `python3 tools/verify_hash_prefixes.py` | PASS (54 prefixes, 89 full digests) |
+| `python3 tools/test_negative.py` | PASS (intentional 1=2 failure detected) |
+| `python3 tools/check_axioms.py` | PASS (propext + Quot.sound allowlisted) |
+| `python3 tools/generate_stats.py` | PASS (84 archive files, 721 versions, 93 Lean modules) |
+| `git diff --exit-code -- official_sources/_reports/source-stats.md` | clean |
+
+The final release commit of this improvement round is the commit containing
+this record update (HEAD of `main` after it); its parent is `3ad7019`. Source
+register hashes and statistics were recomputed after the concurrent P1 edits
+settled (`1ed96cc`), so no further refresh is required.
