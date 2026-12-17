@@ -1,21 +1,107 @@
 #!/usr/bin/env python3
-"""Generate reproducible source-ledger statistics; Python 3 standard library only."""
-import csv, datetime, pathlib, platform, shutil, subprocess
-ROOT=pathlib.Path(__file__).resolve().parent.parent
-src=ROOT/'official_sources'; reports=src/'_reports'
-def word_count(path):
-    try: text=path.read_text(encoding='utf-8',errors='replace')
-    except OSError: return 0
+"""Generate deterministic repository statistics from Git-tracked inputs.
+
+The fixed report contains no clock/toolchain data, so rerunning it for the same
+commit and tracked inputs is byte-identical.  Volatile build metadata is written
+separately to ``source-stats.run.log``.
+"""
+from __future__ import annotations
+
+import csv
+import datetime as dt
+import pathlib
+import platform
+import shutil
+import subprocess
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+SRC = ROOT / "official_sources"
+REPORTS = SRC / "_reports"
+EXCLUDED_PARTS = {"_reports", "_extracted", "invalid_downloads"}
+ARCHIVE_SUFFIXES = {".pdf", ".html", ".htm"}
+TEXT_SUFFIXES = {".txt", ".md", ".html", ".htm"}
+
+
+def git_files() -> list[pathlib.Path]:
+    out = subprocess.check_output(["git", "-C", str(ROOT), "ls-files", "-z"])
+    return [ROOT / item for item in out.decode().split("\0") if item]
+
+
+def excluded(path: pathlib.Path) -> bool:
+    rel = path.relative_to(ROOT)
+    try:
+        under_src = rel.parts.index("official_sources")
+    except ValueError:
+        return True
+    return any(part in EXCLUDED_PARTS for part in rel.parts[under_src + 1 :])
+
+
+def substantive_words(path: pathlib.Path) -> int:
+    try:
+        text = path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return 0
+    # Keep the text statistic stable and intentionally simple; HTML tags count
+    # as source text, while reports/caches are excluded by the file scope.
     return len(text.split())
-def main():
-    py=platform.python_version(); pdftotext=shutil.which('pdftotext')
-    try: pdfver=subprocess.run([pdftotext,'-v'],capture_output=True,text=True,timeout=10).stderr.splitlines()[0] if pdftotext else 'not installed'
-    except Exception as e: pdfver=f'unavailable ({type(e).__name__})'
-    records=list(csv.DictReader((src/'versions.csv').open(encoding='utf-8-sig',newline='')))
-    local=[r['local_file'] for r in records if r.get('local_file') and (ROOT/r['local_file']).is_file()]
-    files=list(src.rglob('*')); pdfs=[p for p in files if p.is_file() and p.suffix.lower()=='.pdf']
-    texts=[p for p in files if p.is_file() and p.suffix.lower() in {'.txt','.md','.html','.htm'} and '_reports' not in p.parts]
-    body=f'''# Official-source extraction and statistics\n\nGenerated deterministically by `python3 tools/generate_stats.py`.\n\n- Generator: tools/generate_stats.py (1.0.0)\n- Python: {py}\n- pdftotext: {pdfver}\n- As-of date: {datetime.date.today().isoformat()}\n- Version ledger records: {len(records)}\n- Version rows with existing local files: {len(local)}\n- PDF files: {len(pdfs)}\n- Text/HTML/Markdown source files: {len(texts)}\n- Whitespace-delimited words in text/HTML/Markdown source files: {sum(word_count(p) for p in texts)}\n- Lean source modules: {len(list((ROOT/'GlobalESGLean').rglob('*.lean')))}\n\nCounts include source corpus files only; PDF OCR is not performed by this script.\n'''
-    reports.mkdir(parents=True,exist_ok=True); (reports/'source-stats.md').write_text(body,encoding='utf-8')
-    print(body,end='')
-if __name__=='__main__': main()
+
+
+def version_count() -> int:
+    with (SRC / "versions.csv").open(encoding="utf-8-sig", newline="") as fh:
+        rows = csv.DictReader(fh)
+        return len({(row.get("document_id", ""), row.get("version_or_period", "")) for row in rows})
+
+
+def command_version(command: str, flag: str) -> str:
+    path = shutil.which(command)
+    if not path:
+        return "not installed"
+    try:
+        proc = subprocess.run([path, flag], capture_output=True, text=True, timeout=10)
+        return (proc.stdout or proc.stderr).splitlines()[0].strip()
+    except Exception as exc:  # pragma: no cover - environment dependent
+        return f"unavailable ({type(exc).__name__})"
+
+
+def main() -> None:
+    tracked = git_files()
+    archive = [p for p in tracked if p.is_file() and not excluded(p) and p.suffix.lower() in ARCHIVE_SUFFIXES]
+    text = [p for p in tracked if p.is_file() and not excluded(p) and p.suffix.lower() in TEXT_SUFFIXES]
+    lean = [p for p in tracked if p.is_file() and p.suffix == ".lean" and "GlobalESGLean" in p.relative_to(ROOT).parts]
+    # Provisions/checks have no repository-wide machine-readable annotation.
+    # Do not infer them from declarations: report them explicitly as uncounted.
+    provisions = "未统计 (not-counted)"
+    checks = "未统计 (not-counted)"
+    head = subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True).strip()
+    fixed = f"""# Official-source extraction and statistics
+
+Generated deterministically by `python3 tools/generate_stats.py` from Git-tracked inputs.
+
+## Current computed statistics
+
+| Measure | Count | Definition |
+|---|---:|---|
+| Archive source files | {len(archive)} | Tracked PDF/HTML files under `official_sources/`, excluding caches, failed downloads, and reports |
+| Available text files | {len(text)} | Tracked TXT/Markdown/HTML files in the same excluded scope |
+| Available text words | {sum(substantive_words(p) for p in text)} | Whitespace-delimited words in available text files |
+| Deduplicated versions | {version_count()} | Unique `(document_id, version_or_period)` pairs in tracked `versions.csv` |
+| Lean modules | {len(lean)} | Tracked `GlobalESGLean/**/*.lean` files |
+| Provisions | {provisions} | No explicit repository-wide provision annotation |
+| Implemented checks | {checks} | No explicit repository-wide check annotation |
+
+Archive-material counts include every tracked PDF/HTML artifact, including metadata-only or translation captures. Available-text counts only indicate extractable text files and do not claim normative coverage. PDF OCR is not performed by this script.
+"""
+    REPORTS.mkdir(parents=True, exist_ok=True)
+    (REPORTS / "source-stats.md").write_text(fixed, encoding="utf-8")
+    run_log = (
+        f"run_date={dt.datetime.now(dt.timezone.utc).isoformat()}\n"
+        f"git_head={head}\n"
+        f"python={platform.python_version()}\n"
+        f"pdftotext={command_version('pdftotext', '-v')}\n"
+    )
+    (REPORTS / "source-stats.run.log").write_text(run_log, encoding="utf-8")
+    print(fixed, end="")
+
+
+if __name__ == "__main__":
+    main()
