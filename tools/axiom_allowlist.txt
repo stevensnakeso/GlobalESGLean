@@ -1,3 +1,6 @@
 # Exact global Lean axioms permitted for selected theorem dependency audits.
-# propext is accepted for proposition-equality simplification in the general lemma.
+# propext is accepted for proposition-equality simplification in existing general lemmas.
+# Quot.sound is accepted only as Lean's built-in quotient soundness principle; the audit
+# reports theorem-level transitive dependencies, not a blanket permission for arbitrary axioms.
 propext
+Quot.sound
