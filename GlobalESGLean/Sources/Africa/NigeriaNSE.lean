@@ -10,7 +10,8 @@ structure SustainabilityReport where
   antiCorruptionPolicy : Bool
   stakeholderMateriality : Bool
   deriving DecidableEq, Repr
-/-- Safety fatalities cannot be negative (Nat encoding). -/
+/--   Safety quantity is `Nat`, so non-negativity is guaranteed by the field type;
+    this does not establish whether fatalities were disclosed or evidenced. -/
 def safetyValid (_ : SustainabilityReport) : Prop := True
 /-- Core governance disclosures are present. -/
 def governanceComplete (r : SustainabilityReport) : Bool := r.antiCorruptionPolicy && r.stakeholderMateriality

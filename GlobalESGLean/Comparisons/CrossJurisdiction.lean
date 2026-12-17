@@ -147,4 +147,46 @@ example : indiaScopes.mandatoryScope12 = true := by decide
 example : hkexScopes.mandatoryScope12 = true := by decide
 example : ghgProtocolScopes.mandatoryScope12 = true := by decide
 
+/-- Structured source strength separates jurisdictional mandates from a standard's
+    internal reporting baseline and from recommendations. -/
+inductive ConstraintSource where
+  | jurisdictionLaw
+  | standardInternal
+  | recommendation
+  deriving DecidableEq, Repr
+inductive RequirementStrength where
+  | mandatory | recommended | voluntary | phaseIn
+  deriving DecidableEq, Repr
+structure ScopeRequirement where
+  source : ConstraintSource
+  strength : RequirementStrength
+  conditions : List String
+  deriving DecidableEq, Repr
+inductive Scope3Rule where
+  | conditionallyMandatory (trigger : String) (exception : Option String)
+  | voluntary
+  | omittedByRelief (periods : Nat)
+  | unmodeled (reason : String)
+  deriving DecidableEq, Repr
+structure ScopeRuleModel where
+  sourceId : String
+  scope12 : ScopeRequirement
+  scope3 : Scope3Rule
+  deriving DecidableEq, Repr
+
+/-- Source text does not justify collapsing the differing standards into a common
+    applicability rule. Preserve an explicit limitation reason. -/
+def scopeRulesComparable (a b : ScopeRuleModel) : Option String :=
+  if a.scope12.source != b.scope12.source || a.scope12.conditions != b.scope12.conditions then
+    some "Constraint sources or applicability conditions differ; align population before comparison."
+  else if a.scope3 != b.scope3 then
+    some "Scope 3 trigger, exception, or phase-in treatment differs."
+  else none
+
+example : (scopeRulesComparable
+  { sourceId := "BRSR", scope12 := ⟨.jurisdictionLaw, .mandatory, ["listed entity"]⟩,
+    scope3 := .voluntary }
+  { sourceId := "GHG Protocol", scope12 := ⟨.standardInternal, .mandatory, []⟩,
+    scope3 := .voluntary }).isSome = true := by decide
+
 end GlobalESGLean.Comparisons.CrossJurisdiction

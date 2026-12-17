@@ -13,6 +13,43 @@ namespace GlobalESGLean.Standards.GHGProtocol.Scope3Equations
 open GlobalESGLean.Standards.GHGProtocol.Scope3
 open GlobalESGLean.Standards.GHGProtocol.Scope3Categories
 
+/-- Coverage labels distinguish executable equations from estimates and attestations. -/
+inductive CoverageStatus where
+  | actualFormula | estimate | humanConfirmed | uncovered
+  deriving DecidableEq, Repr, BEq
+
+/-- A row cross-references category methods, equation availability, and inventory indexing. -/
+structure CoverageCrossReference where
+  category : Category
+  methodModelled : Bool
+  equationModelled : Bool
+  inventoryIndexed : Bool
+  status : CoverageStatus
+  deriving DecidableEq, Repr
+
+/-- All fifteen categories have inventory slots. Current equations are normalized screens;
+therefore formula-bearing rows are explicitly estimates, not issuer-verified actuals. Categories
+13/14 currently have human-confirmation boundaries only. -/
+def coverageCrossReference : List CoverageCrossReference := [
+  ⟨.purchasedGoodsServices, true, true, true, .estimate⟩,
+  ⟨.capitalGoods, true, true, true, .estimate⟩,
+  ⟨.fuelEnergyRelated, true, true, true, .estimate⟩,
+  ⟨.upstreamTransport, true, true, true, .estimate⟩,
+  ⟨.waste, true, true, true, .estimate⟩,
+  ⟨.businessTravel, true, true, true, .estimate⟩,
+  ⟨.employeeCommuting, true, true, true, .estimate⟩,
+  ⟨.upstreamLeasedAssets, true, true, true, .humanConfirmed⟩,
+  ⟨.downstreamTransport, true, true, true, .estimate⟩,
+  ⟨.processingSoldProducts, true, true, true, .estimate⟩,
+  ⟨.useSoldProducts, true, true, true, .estimate⟩,
+  ⟨.endOfLife, true, true, true, .estimate⟩,
+  ⟨.downstreamLeasedAssets, true, false, true, .humanConfirmed⟩,
+  ⟨.franchises, true, false, true, .humanConfirmed⟩,
+  ⟨.investments, true, true, true, .estimate⟩]
+example : coverageCrossReference.length = 15 := by decide
+example : (coverageCrossReference.filter fun r => r.status == .uncovered).length = 0 := by decide
+example : (coverageCrossReference.filter fun r => r.status == .humanConfirmed).length = 3 := by decide
+
 /-- Generic activity × factor emissions, flooring after multiplication. -/
 def emissions (activity factor scale : Nat) : Nat := activity * factor / scale
 

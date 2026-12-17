@@ -1,5 +1,10 @@
 # Manual collection checklist
 
+> Historical snapshot generated 2026-12-15 from 219 ledger rows. Counts below are retained as dated provenance and are not a live report.
+
+Current index: master source ledger `versions.csv` contains **721 data records** (722 CSV lines including the header). A refreshed evidence list must be generated from that ledger; do not reuse the historical category totals below without recalculating them. Artifact counts and ledger rows are not counts of laws or unique normative instruments.
+
+
 
 Generated 2026-12-15 (coverage/integrity re-audit) from `versions.csv` (219 ledger rows). Documents needing manual retrieval, plus live-only references kept for provenance.
 

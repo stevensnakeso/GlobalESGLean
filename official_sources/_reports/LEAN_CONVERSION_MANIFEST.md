@@ -22,7 +22,10 @@ All 74 mirrored PDF/HTML files are accounted for: every file is either formalize
 (mapped to a module), recorded as a translation duplicate referencing its English
 module, or recorded as a metadata-only/stub capture with the reason.
 
-## Notable conversion decisions (project principles applied)
+## Current index (inventory snapshot 2026-12-17)
+
+The 2026-12-15 snapshot above is retained as historical evidence and should not be read as the current inventory. Current repository inventory: 83 raw PDF/HTML files (excluding top-level underscore auxiliary directories), 78 Lean files. Deduplicated-version count, provision count, implemented-check count, and human-verification totals are not centrally tallied; no full-coverage claim follows from artifact counts. Use the README's statistics table for current status; this manifest remains a source-to-module index plus dated batch reports.
+
 
 1. **Versioning over rewriting**: amendments, historical editions and consultation
    documents are separate versioned modules (e.g. ESRS amendment vs consolidated text,

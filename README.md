@@ -57,10 +57,17 @@ captures are preserved as metadata-only modules. See
 
 ## Getting started
 
-Install Lean 4 and Lake (for example with `elan`), then run:
+Install Lean 4.19 and Lake (for example with `elan`). The default `lake build` target guarantees the executable target, but does not guarantee every library module is built. For explicit library verification and the console demo:
 
 ```bash
-lake build
+PATH="$HOME/.elan/bin:$PATH" lake build GlobalESGLean
+global_esg_lean
+```
+
+For the default executable target only:
+
+```bash
+PATH="$HOME/.elan/bin:$PATH" lake build
 ```
 
 ## Modeling principles
@@ -73,14 +80,18 @@ lake build
 
 ## Status
 
-Active. All 74 mirrored source documents in `official_sources/` (PDF/HTML) have
-been converted into 70 Lean modules (66 conversion modules plus 4 early demo
-modules), verified with `lake build GlobalESGLean` (Lean 4.19.0). Formalizations
-are bounded, selective models of normative content — not exhaustive reproductions
-or legal opinions; coverage boundaries are recorded in each module's docstrings
-and in `official_sources/_reports/`. Known limitations and planned deepening
-(e.g. EUR-Lex full-text retrieval, per-category GHG Scope 3 equations) are
-tracked in the conversion reports.
+Current repository inventory (recompute when sources or mappings change):
+
+| Measure | Current count | Definition |
+|---|---:|---|
+| Raw source files | 83 | PDF/HTML files under `official_sources/`, excluding top-level underscore auxiliary directories; includes metadata/head-only captures and non-normative material |
+| Deduplicated versions | Not reported | Requires a canonical grouping across translations, duplicate URLs and ledger aliases; do not infer from row count |
+| Lean modules | 78 | `*.lean` files under `GlobalESGLean/` |
+| Provisions | Not centrally tallied | Provision counts need a consistently defined extraction/mapping; not inferred from file/module counts |
+| Implemented checks | Not centrally tallied | No repository-wide auditable counter; examples and propositions are not equivalent to provisions |
+| Human-verified items | Not centrally tallied | Requires explicit verification annotations; not inferred from build success |
+
+These counts describe repository artifacts, not legal-framework coverage. The formalizations are bounded, selective models of normative content, not exhaustive reproductions or legal opinions. No blanket full-coverage claim is made. See `official_sources/_reports/LEAN_CONVERSION_MANIFEST.md` for the current source-to-module index and dated batch evidence.
 
 ## License
 

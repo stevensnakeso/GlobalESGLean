@@ -6,7 +6,8 @@ This is a **versioned, best-effort archive of the documents currently indexed in
 
 - `versions.csv` — current source edition ledger; `local_file` paths are relative to the repository root.
 - `JURISDICTION_SCOPE_M49.csv` — UN Statistics Division M49 country-or-area baseline (248 entries); `review_status=pending` until a regional collection pass records the jurisdiction-specific ESG instrument(s) or a sourced no-independent-framework conclusion.
-- `SHA256SUMS.txt` — checksums for locally mirrored source documents.
+- `SHA256SUMS.txt` — checksums grouped as source artifacts followed by index/ledger files (`README.md`, `registry.csv`, `versions.csv`); regenerate the index group last after edits.
+- Inventory boundary: checksum entries enumerate captured files explicitly; top-level underscore directories are auxiliary/audit material, not automatically source documents. `europe/_m49/m49.html` is auxiliary geographic reference material and is intentionally outside the normative-source checksum inventory; raw file totals must not be interpreted as regulation counts.
 - `COVERAGE_AUDIT_2026-12-15.md` — jurisdiction coverage crosswalk against the IFRS Foundation 2026 progress list, with missing-jurisdiction backlog and scope limitations.
 - `MANUAL_COLLECTION_CHECKLIST.md` — consolidated manual-retrieval checklist generated from `versions.csv`: documents that failed automated mirroring (A), documents not found and needing investigation (B), live-link-only references (C), and seed entries with incomplete history coverage (D).
 - `_fragments/` — per-region collection outputs (CSV ledgers) kept for provenance of how the master ledger was assembled.

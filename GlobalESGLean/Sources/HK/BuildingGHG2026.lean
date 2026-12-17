@@ -21,10 +21,16 @@ def hasValidArea (i : BuildingInventory) : Prop := 0 < i.floorAreaM2
 def intensityPerM2 (i : BuildingInventory) : Nat := totalEmissions i / i.floorAreaM2
 /-- Safe intensity avoids interpreting division by zero. -/
 def safeIntensity (i : BuildingInventory) : Option Nat := if i.floorAreaM2 = 0 then none else some (intensityPerM2 i)
+/-- Exact rational representation of intensity as numerator/positive-area denominator. -/
+def exactIntensity (i : BuildingInventory) : Option (Nat × Nat) :=
+  if i.floorAreaM2 = 0 then none else some (totalEmissions i, i.floorAreaM2)
 /-- Synthetic building inventory for illustration, not an actual facility. -/
 def sample : BuildingInventory := ⟨40, 60, 1000⟩
-/-- The illustrative intensity is 0 after integer truncation. -/
+/-- The legacy sample demonstrates integer truncation; 100/1000 represents exact 1/10. -/
 theorem sample_intensity : safeIntensity sample = some 0 := by decide
+example : exactIntensity sample = some (100, 1000) := by decide
+example : safeIntensity ⟨0, 0, 0⟩ = none := by decide
+example : exactIntensity ⟨0, 0, 1000⟩ = some (0, 1000) := by decide
 /-- GHG factors, boundary selection, and factors' applicable editions need documentary validation. -/
 def auditItems : List String := ["physical and organizational boundaries", "factor source and factor year", "electricity consumption and renewable attributes", "avoid double counting and verify units"]
 

@@ -35,16 +35,36 @@ def intensityDenominatorValid (i : EmissionsInventory) : Bool :=
 
 /-- GRI 305-4: intensity is reported as total tonnes per million of revenue.
     The quotient is intentionally integer-valued for a deterministic demo. -/
-def intensityTCO2ePerRevenueMillion (i : EmissionsInventory) : Nat :=
-  i.disclosedTotalTCO2e / i.revenueMillions
+def intensityTCO2ePerRevenueMillion (i : EmissionsInventory) : Option Nat :=
+  if i.revenueMillions == 0 then none
+  else some (i.disclosedTotalTCO2e / i.revenueMillions)
 
-/-- GRI 305-5: the reported reduction percentage meets the target. -/
+/-- The inventory's integer percentage is a nearest-whole-percent claim derived
+    from the stated baseline and current disclosed total. This demo uses the same
+    scope-total boundary for both values; it cannot validate a different
+    self-reported calculation boundary or underlying evidence. -/
+def derivedReductionPct (i : EmissionsInventory) : Option Nat :=
+  if i.baselineTCO2e == 0 || i.disclosedTotalTCO2e > i.baselineTCO2e then none
+  else
+    let decrease := i.baselineTCO2e - i.disclosedTotalTCO2e
+    some ((decrease * 100 + i.baselineTCO2e / 2) / i.baselineTCO2e)
+
+def reductionClaimConsistent (i : EmissionsInventory) : Bool :=
+  match derivedReductionPct i with
+  | none => false
+  | some pct => i.achievedReductionPct == pct
+
+/-- Computational consistency only; does not authenticate disclosures or decide
+    whether a target is substantively adequate. -/
+def computationallyConsistent (i : EmissionsInventory) : Bool :=
+  scopesReported i && totalMatchesScopes i && intensityDenominatorValid i &&
+    reductionClaimConsistent i
+
+/-- Compatibility name: this is not a complete GRI compliance determination. -/
+def isCompliant (i : EmissionsInventory) : Bool := computationallyConsistent i
+
 def reductionTargetMet (i : EmissionsInventory) : Bool :=
   decide (i.reductionTargetPct ≤ i.achievedReductionPct)
-
-/-- A machine-checkable conjunction of the computational checks in this demo. -/
-def isCompliant (i : EmissionsInventory) : Bool :=
-  scopesReported i && totalMatchesScopes i && intensityDenominatorValid i && reductionTargetMet i
 
 /-- A deliberately compliant 2024 example. -/
 def compliant2024 : EmissionsInventory :=
@@ -56,7 +76,7 @@ def compliant2024 : EmissionsInventory :=
     revenueMillions := 50
     baselineTCO2e := 600
     reductionTargetPct := 15
-    achievedReductionPct := 20 }
+    achievedReductionPct := 17 }
 
 /-- A deliberately non-compliant example: the disclosed total is inconsistent. -/
 def noncompliant2024 : EmissionsInventory :=
@@ -70,11 +90,17 @@ def noncompliant2024 : EmissionsInventory :=
     reductionTargetPct := 15
     achievedReductionPct := 20 }
 
-/-- The compliant sample produces the expected total. -/
 theorem compliant2024_total_proof : totalMatchesScopes compliant2024 = true := by
   decide
 
-/-- The compliant sample has a valid intensity denominator. -/
+example : intensityTCO2ePerRevenueMillion
+    { compliant2024 with revenueMillions := 0 } = none := by decide
+example : derivedReductionPct compliant2024 = some 17 := by decide
+example : reductionClaimConsistent
+    { compliant2024 with achievedReductionPct := 20 } = false := by decide
+example : reductionClaimConsistent
+    { compliant2024 with baselineTCO2e := 0 } = false := by decide
+
 theorem compliant2024_denominator_proof : intensityDenominatorValid compliant2024 = true := by
   decide
 

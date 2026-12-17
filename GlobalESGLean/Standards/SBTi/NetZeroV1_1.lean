@@ -45,26 +45,46 @@ structure Target where
 def coversScope12 (t : Target) : Bool :=
   t.scopes.contains Scope.scope1 && t.scopes.contains Scope.scope2
 
+/-- C2/C3 evidence distinctions: scope labels, organizational boundary, and GHG
+    inventory coverage are separate claims and require separate evidence. -/
+structure BoundaryCoverageEvidence where
+  scope1Tagged : Bool
+  scope2Tagged : Bool
+  organizationBoundaryComplete : Bool
+  allRelevantGasesCovered : Bool
+  deriving DecidableEq, Repr
+
+def c2c3EvidenceComplete (e : BoundaryCoverageEvidence) : Bool :=
+  e.scope1Tagged && e.scope2Tagged && e.organizationBoundaryComplete &&
+    e.allRelevantGasesCovered
+
+/-- C16 pairwise validation: near-term and long-term targets share the same valid base year. -/
+def baseYearsConsistent (nearTerm longTerm : Target) : Bool :=
+  nearTerm.baseYear == longTerm.baseYear && nearTerm.baseYear ≥ 2015 &&
+    longTerm.baseYear ≥ 2015
+
 /-- C4: company-wide scope 3 emissions at 40% or more of total scope 1+2+3 make
     scope 3 mandatory in near-term targets. `scope3ShareBp` is the scope 3 share
     of total emissions in basis points. -/
-def scope3Mandatory (scope3ShareBp : Nat) : Prop :=
-  scope3ShareBp ≥ 4000
+def scope3Mandatory (scope3ShareBp : Nat) : Bool :=
+  scope3ShareBp ≥ 4000 && scope3ShareBp ≤ 10000
 
 /-- C5: allowable exclusions are capped at 5% for combined scope 1+2 and for
     total scope 3 inventory. -/
-def exclusionsWithinLimit (excludedScope12Bp excludedScope3Bp : Nat) : Prop :=
+def exclusionsWithinLimit (excludedScope12Bp excludedScope3Bp : Nat) : Bool :=
   excludedScope12Bp ≤ 500 && excludedScope3Bp ≤ 500
 
 /-- C6: near-term scope 3 targets must collectively cover at least two-thirds
     (67%) of total reported and excluded scope 3 emissions. -/
 def nearTermScope3CoverageSatisfied (t : Target) : Bool :=
-  t.kind == TargetKind.nearTerm && t.coverageBp ≥ 6700
+  t.kind == TargetKind.nearTerm && t.scopes.contains Scope.scope3 &&
+    t.coverageBp ≤ 10000 && t.coverageBp ≥ 6700
 
-/-- C7: long-term science-based target boundaries must cover at least 90% of
-    total scope 3 emissions. -/
+/-- C7: long-term scope 3 science-based target boundaries cover at least 90%.
+    The field is a scoped coverage share, not a rate or a net-negative amount. -/
 def longTermScope3CoverageSatisfied (t : Target) : Bool :=
-  t.kind == TargetKind.longTerm && t.coverageBp ≥ 9000
+  t.kind == TargetKind.longTerm && t.scopes.contains Scope.scope3 &&
+    t.coverageBp ≤ 10000 && t.coverageBp ≥ 9000
 
 /-- C16: the base year must be no earlier than 2015, and the same base year is
     used for long-term and near-term targets. -/
@@ -75,17 +95,21 @@ def baseYearValid (t : Target) : Bool :=
     at most 10 years from submission; long-term target years are no later than
     2050 (earlier for sectors reaching net-zero before 2050). -/
 def targetYearWindowValid (t : Target) (submissionYear : Nat) : Bool :=
+  let ordered := t.targetYear ≥ submissionYear && t.targetYear ≥ t.baseYear
   let horizon := t.targetYear - submissionYear
+  ordered &&
   (t.kind != TargetKind.nearTerm ||
     (5 ≤ horizon && horizon ≤ 10)) &&
   (t.kind != TargetKind.longTerm || t.targetYear ≤ 2050)
 
-/-- C18: near-term ambition must be consistent with reaching net-zero by 2050
-    at the latest, assuming linear absolute or intensity reduction. Modeled as:
-    the implied linear trajectory reaches zero by 2050. -/
-def linearTrajectoryReachesNetZero (t : Target) : Prop :=
-  let years := t.targetYear - t.baseYear
-  years > 0 → t.baseYear ≤ 2050
+/-- C18's simplified linear-absolute-path check. Requires a positive target
+    horizon and an ordered base year; rates are compared by cross multiplication
+    to avoid rounding. This captures only the linear absolute-reduction pathway;
+    it does not establish applicability for intensity/SDA pathways or prove
+    source-data validity. `reductionBp` is reduction as a fraction of base emissions. -/
+def linearTrajectoryReachesNetZero (t : Target) : Bool :=
+  t.baseYear < t.targetYear && t.baseYear ≤ 2050 &&
+    t.reductionBp * (2050 - t.baseYear) ≥ 10000 * (t.targetYear - t.baseYear)
 
 /-- C12: carbon credits must not be counted as emission reductions toward SBTs. -/
 def carbonCreditsNotCounted (creditsUsedBp : Nat) : Prop :=
@@ -137,6 +161,10 @@ def sampleNearTermTarget : Target :=
 example : coversScope12 sampleNearTermTarget = true := by decide
 example : baseYearValid sampleNearTermTarget = true := by decide
 example : targetYearWindowValid sampleNearTermTarget 2023 = true := by decide
+example : targetYearWindowValid
+    { sampleNearTermTarget with targetYear := 2020 } 2023 = false := by decide
+example : linearTrajectoryReachesNetZero
+    { sampleNearTermTarget with reductionBp := 1000 } = false := by decide
 
 /-- A long-term scope 3 target covering 90% of scope 3 emissions. -/
 def sampleLongTermScope3Target : Target :=
@@ -147,7 +175,25 @@ def sampleLongTermScope3Target : Target :=
     reductionBp := 9000
     coverageBp := 9000 }
 
+example : scope3Mandatory 3999 = false := by decide
+example : scope3Mandatory 4000 = true := by decide
+example : exclusionsWithinLimit 500 500 = true := by decide
+example : exclusionsWithinLimit 501 500 = false := by decide
+example : nearTermScope3CoverageSatisfied
+    { sampleNearTermTarget with scopes := [Scope.scope3], coverageBp := 6699 } = false := by decide
+example : nearTermScope3CoverageSatisfied
+    { sampleNearTermTarget with scopes := [Scope.scope3], coverageBp := 6700 } = true := by decide
+example : longTermScope3CoverageSatisfied
+    { sampleLongTermScope3Target with coverageBp := 8999 } = false := by decide
 example : longTermScope3CoverageSatisfied sampleLongTermScope3Target = true := by decide
+example : baseYearsConsistent sampleNearTermTarget sampleLongTermScope3Target = true := by decide
+example : baseYearsConsistent sampleNearTermTarget
+    { sampleLongTermScope3Target with baseYear := 2020 } = false := by decide
+example : nearTermScope3CoverageSatisfied
+    { sampleNearTermTarget with coverageBp := 9000 } = false := by decide
+example : longTermScope3CoverageSatisfied
+    { sampleLongTermScope3Target with coverageBp := 10001 } = false := by decide
+
 
 /-! ## Section 7 criteria coverage matrix
 The status records implementation coverage, not SBTi validation. Qualitative attestations

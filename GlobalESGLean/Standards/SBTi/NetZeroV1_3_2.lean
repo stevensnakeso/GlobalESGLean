@@ -62,4 +62,25 @@ example : criteriaCarriedForward := by
   · rfl
   · rfl
 
-end GlobalESGLean.Standards.SBTi
+inductive DifferenceClass where
+  | clarification
+  | nonSubstantiveEditorial
+  deriving DecidableEq, Repr
+
+structure VersionDifference where
+  fromVersion : String
+  toVersion : String
+  classification : DifferenceClass
+  summary : String
+  deriving DecidableEq, Repr
+
+def differencesSinceV1_1 : List VersionDifference :=
+  [ { fromVersion := "1.1", toVersion := "1.3.1",
+      classification := .nonSubstantiveEditorial,
+      summary := "Source labels 1.3.1 non-substantive; absolute contraction method update for recent base years and recommendation renumbering." }
+  , { fromVersion := "1.3.1", toVersion := "1.3.2",
+      classification := .nonSubstantiveEditorial,
+      summary := "Source labels 1.3.2 non-substantive; copy-editing correction to Scope 3 GEVA equation documentation." } ]
+
+example : differencesSinceV1_1.length = 2 := by decide
+
