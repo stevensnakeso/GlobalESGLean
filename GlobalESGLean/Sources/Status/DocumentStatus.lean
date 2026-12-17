@@ -26,12 +26,20 @@ structure DocumentStatus where
   intervalVerified : Bool := false
   deriving DecidableEq, Repr
 
-/-- The interval is well formed when both supplied endpoints are bounded calendar dates
-and the lower endpoint does not exceed the upper endpoint. -/
+/-- YYYYMMDD calendar validation with a bounded year, month lengths, and Gregorian leap rule. -/
+def validCalendarDate (date : Nat) : Bool :=
+  let year := date / 10000
+  let month := (date / 100) % 100
+  let day := date % 100
+  let leap := year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+  let daysInMonth := if month == 2 then (if leap then 29 else 28)
+    else if month == 4 || month == 6 || month == 9 || month == 11 then 30 else 31
+  year ≥ 1 && year ≤ 9999 && month ≥ 1 && month ≤ 12 && day ≥ 1 && day ≤ daysInMonth
+
+/-- The interval requires actual YYYYMMDD calendar endpoints and ordered bounds. -/
 def validInterval (s : DocumentStatus) : Bool :=
-  let bounded : Nat → Bool := fun d => decide (d ≥ 10101) && decide (d ≤ 99991231)
-  (s.validFrom.map bounded |>.getD true) &&
-    (s.validTo.map bounded |>.getD true) &&
+  (s.validFrom.map validCalendarDate |>.getD true) &&
+    (s.validTo.map validCalendarDate |>.getD true) &&
     match s.validFrom, s.validTo with
     | some f, some t => decide (f ≤ t)
     | _, _ => true
@@ -44,7 +52,7 @@ def verifiedForUse (s : DocumentStatus) : Prop :=
 
 /-- Select a status for an as-of date; boundaries are inclusive. -/
 def statusAllowsSelection (s : DocumentStatus) (asOf : Nat) : Bool :=
-  s.source != "" && s.verifiedAt != "" && s.humanConfirmed && s.textContentAvailable &&
+  validCalendarDate asOf && s.source != "" && s.verifiedAt != "" && s.humanConfirmed && s.textContentAvailable &&
     s.applicabilityStatus == .applicable && s.intervalVerified && validInterval s &&
     (s.validFrom.map (fun d => decide (d ≤ asOf)) |>.getD true) &&
     (s.validTo.map (fun d => decide (asOf ≤ d)) |>.getD true)
@@ -81,6 +89,13 @@ def boundedStatus : DocumentStatus :=
 example : statusAllowsSelection boundedStatus 20200101 = true := by decide
 example : statusAllowsSelection boundedStatus 20241231 = true := by decide
 example : statusAllowsSelection boundedStatus 20191231 = false := by decide
+example : validInterval { boundedStatus with validFrom := some 20230230 } = false := by decide
+example : validCalendarDate 20230230 = false := by decide
+example : validCalendarDate 20240229 = true := by decide
+example : validCalendarDate 20230229 = false := by decide
+example : validCalendarDate 20241350 = false := by decide
+example : validCalendarDate 20241231 = true := by decide
+example : statusAllowsSelection boundedStatus 20230230 = false := by decide
+example : validInterval { boundedStatus with validTo := some 20241350 } = false := by decide
 example : statusAllowsSelection boundedStatus 20250101 = false := by decide
 
-end GlobalESGLean.Sources.Status
