@@ -10,7 +10,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Install Lean toolchain
         run: |
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o elan-init.sh
@@ -32,8 +32,8 @@ jobs:
   offline-source-validation:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.x'
       - name: Validate source ledgers and local files (offline)
@@ -68,25 +68,65 @@ jobs:
       - name: Audit transitive theorem axioms
         run: python3 tools/check_axioms.py
 
-  # Manual and non-blocking by design: temporary network/source outages do not block Lean builds.
+  # Manual and non-blocking by design: probe each recorded target, not just its host root.
   online-source-availability:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     continue-on-error: true
     steps:
-      - uses: actions/checkout@v4
-      - name: Probe official source host availability
+      - uses: actions/checkout@v6
+      - name: Classify official source URLs
         run: |
           python3 - <<'PY'
-          import csv, urllib.parse, urllib.request
+          import csv, urllib.error, urllib.parse, urllib.request
+
           with open('official_sources/versions.csv', encoding='utf-8-sig', newline='') as stream:
-              urls = sorted({r['official_source_url'] for r in csv.DictReader(stream) if r.get('official_source_url','').startswith('https://')})
-          hosts = sorted({urllib.parse.urlparse(u).netloc for u in urls})
-          failures = []
-          for host in hosts:
-              try:
-                  req = urllib.request.Request('https://' + host + '/', method='HEAD', headers={'User-Agent':'GlobalESGLean-source-check/1.0'})
-                  with urllib.request.urlopen(req, timeout=10): pass
-              except Exception as exc: failures.append((host, str(exc)))
-          print(f'checked {len(hosts)} official hosts; failures={failures}')
+              rows = csv.DictReader(stream)
+              sources = sorted({r.get('official_source_url', '').strip() for r in rows
+                                if r.get('official_source_url', '').strip().startswith('https://')})
+
+          maintenance_markers = ('maintenance', 'temporarily unavailable', 'under construction',
+                                 'service unavailable', 'site is currently unavailable')
+          categories = ('host-responded', 'target-document-readable', 'maintenance-page', 'unverified')
+          counts = {category: 0 for category in categories}
+          with open('online-source-results.md', 'w', encoding='utf-8') as report:
+              report.write('# Online official-source availability results\\n\\n')
+              report.write('| Source URL | Classification | HTTP / detail |\\n|---|---|---|\\n')
+              for url in sources:
+                  status, detail, classification = '—', '', 'unverified'
+                  try:
+                      request = urllib.request.Request(url, headers={'User-Agent': 'GlobalESGLean-source-check/1.0'})
+                      with urllib.request.urlopen(request, timeout=15) as response:
+                          status = str(response.status)
+                          content_type = response.headers.get('Content-Type', '').lower()
+                          sample = response.read(65536).decode('utf-8', errors='replace').lower()
+                          if any(marker in sample for marker in maintenance_markers):
+                              classification = 'maintenance-page'
+                              detail = 'maintenance marker in response sample'
+                          elif response.status < 400 and ('text/' in content_type or 'html' in content_type or 'pdf' in content_type) and sample.strip():
+                              classification = 'target-document-readable'
+                              detail = f'body sampled; content-type={content_type or "unspecified"}'
+                          else:
+                              classification = 'host-responded'
+                              detail = f'HTTP response but target content not established; content-type={content_type or "unspecified"}'
+                  except urllib.error.HTTPError as exc:
+                      status, detail, classification = str(exc.code), str(exc.reason), 'host-responded'
+                  except Exception as exc:
+                      detail = f'{type(exc).__name__}: {exc}'
+                  counts[classification] += 1
+                  report.write(f'| `{url}` | **{classification}** | HTTP {status}; {detail.replace("|", "/")} |\\n')
+              report.write('\\n## Summary\\n\\n')
+              for category, count in counts.items():
+                  report.write(f'- {category}: {count}\\n')
+              report.write(f'- total URLs checked: {len(sources)}\\n')
+          print('Per-source report: online-source-results.md')
+          print('Classification totals:', counts, 'total URLs:', len(sources))
           PY
+      - name: Upload per-source report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: online-source-availability-${{ github.run_id }}
+          path: online-source-results.md
+          if-no-files-found: warn
+          retention-days: 30

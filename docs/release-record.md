@@ -1,39 +1,44 @@
-# Release record — final group 14 integration candidate
+# Release record — evidence snapshots
 
-## Candidate release record (Task 7 / P2; baseline `6fda519`)
+## Accepted code baseline: `8acc130` (CI run 50015782149)
 
-This is the release-evidence structure for the candidate under review. The final merge commit and remote run URL are intentionally left for the lead to fill after the remaining round commits and push; no claim of final release is made here.
+This is the **accepted code commit** tested by the recorded GitHub Actions run. Later commits that only update this release record or CI maintenance are documentation/CI commits, not the code revision attested by run 50015782149. The successful run does not attest to any later commit.
 
-| Field | Candidate value / evidence |
+| Evidence | Result |
 |---|---|
-| Commit | **to be filled by lead** (comparison baseline: `6fda519`; current checkout was inspected at baseline before this documentation update) |
-| Toolchain | Lean `leanprover/lean4:v4.19.0` (Lean commit `6caaee842e94`); Lake `5.0.0-6caaee8`; Python `3.14.4`; `pdftotext` `26.01.0` |
-| Build result | **to be rerun by lead on final candidate**: `PATH="$HOME/.elan/bin:$PATH" lake build GlobalESGLean global_esg_lean`; prior baseline result PASS (105 targets), but this record does not transfer that result to later edits |
-| Demo / remote run | **remote run link to be filled by lead after push**; prior local executable result is not a remote-run attestation |
-| Reference bindings | **94** (candidate planning count; rerun the repository binding check at closeout) |
-| Theorem audit | **15** theorem/audit items (rerun `python3 tools/check_axioms.py`; named-declaration audit only) |
-| Open items | Final hash/date and pushed run URL; rerun build/demo/ledger/hash/negative/axiom/stats checks; complete source-quality and legal-effectiveness review; resolve all pending provision and tier-1 history evidence listed below. |
+| Accepted code commit | [`8acc130`](https://github.com/stevensnakeso/GlobalESGLean/commit/8acc130) |
+| Workflow run | [Run 50015782149](https://github.com/stevensnakeso/GlobalESGLean/actions/runs/50015782149) |
+| `build` | **SUCCESS** — [job log](https://github.com/stevensnakeso/GlobalESGLean/actions/runs/50015782149/job/154176444426); elan available; Lean 4.19.0 installed; full build, demo and business regression passed. |
+| `offline-source-validation` | **SUCCESS** — [job log](https://github.com/stevensnakeso/GlobalESGLean/actions/runs/50015782149/job/154176444954); 94/94 bindings, 89 distinct digests; ledger, fixtures, stats-diff, clean build, negative test and axiom audit passed. |
+| `online-source-availability` | **NOT EXECUTED (skipped)** — [job](https://github.com/stevensnakeso/GlobalESGLean/actions/runs/50015782149/job/154176447048); it is gated to `workflow_dispatch`. This is not evidence of source availability. |
+| Toolchain / utilities recorded for the checkout | Lean 4.19.0 (`leanprover/lean4:v4.19.0`, commit `6caaee842e94`); Python 3.14.4; `pdftotext` 26.01.0. |
+| Theorem audit | 15 theorem/audit items; named-declaration audit only. |
+| Runtime warning | Both successful jobs emitted Node.js 20 deprecation warnings for actions. A subsequent CI maintenance commit upgrades the actions; it must be independently validated on its own run. |
 
-The earlier commit statistics in this file (including `1ed96cc`, `3ad7019`, and their associated build/source counts) are **historical snapshots**, not evidence for this candidate. They remain for comparison and must not be read as the final release identity. The lead should append the final commit hash and exact command outputs once the candidate is pushed.
+### Follow-up CI maintenance (not attested by run 50015782149)
 
-Recorded 2026-12-17 against the remote checkout `/home/user/GlobalESGLean`. The checkout was on `main`; `git log --oneline -10` showed the following newest-first chain (P1/group 12 source-evidence work may still be landing concurrently):
+The workflow now pins `actions/checkout@v6`, `actions/setup-python@v6`, and `actions/upload-artifact@v6`. These majors use Node.js 24, matching the current runner action runtime and addressing the Node.js 20 deprecation warnings; checkout v6 and upload-artifact v6 require a recent Actions runner (upload-artifact v6 specifies v2.327.1 minimum; GitHub-hosted Ubuntu runners satisfy it). The project uses their standard checkout, Python setup, and artifact upload behavior, preserving `python-version: '3.x'`. See the upstream release notes for [checkout v6](https://github.com/actions/checkout/releases/tag/v6.0.0), [setup-python v6](https://github.com/actions/setup-python/releases/tag/v6.0.0), and [upload-artifact v6](https://github.com/actions/upload-artifact/releases/tag/v6.0.0). The elan installation step still exports `$HOME/.elan/bin` immediately and appends it to `$GITHUB_PATH` for subsequent steps.
 
-```text
-1ed96cc Stats refresh after P1 commits: 84 archive files, 93 Lean modules
-27d5a7c Plan 12: source evidence retries, registers and validation enforcement
-2a0a1fe Plan 13 (+07 follow-up): period selectors call actual rules; cross-region pair
-98e4771 Plan 11: public imports and documentation examples
-5b06b6a Plan 10: expanded axiom audit with theorem manifest
-3c32ca3 Plan 09: combined SBTi validation entry + 49-label classification (B6)
-7642fb0 Plan 08: India BRSR structured intake-to-verdict flow (B5)
-ff84797 Plan 07 (risk B4): review records vs applicability status
-1b5cb08 Plan 04+05 (risks B2/B3): PCAF denominator wiring; zero-denominator entries closed
-e31c0a4 Plan 03 (risk B1): unified comparison fields; equivalence vs field-consistency
-```
+Online availability remains manual (`workflow_dispatch`) and non-blocking. It now probes each distinct HTTPS URL in `official_sources/versions.csv`, emits per-source classifications (`host-responded`, `target-document-readable`, `maintenance-page`, `unverified`) and category totals in the job log, and uploads a readable Markdown artifact retained for 30 days. The probe samples at most 64 KiB of each response. “Readable” means a body of an expected text/HTML/PDF content type was received; it does not establish authenticity, completeness, or legal effect. No online probe was run for this follow-up, so there is no link-failure list to report; do not infer sources are available.
 
-`1ed96cc` is the latest commit observed, not the final release merge. The lead must append the final merge/commit hash and rerun the documented checks against the merged tree. The coverage matrix is modified by group 14 and is intentionally uncommitted.
+**Required closeout:** after push, inspect the run triggered by the new commit (not run 50015782149), confirm both `build` and `offline-source-validation` conclusions and absence of Node.js 20 deprecation warnings, and record the new commit/run/job links here. If `workflow_dispatch` is run, record its run/artifact link, date, and per-source failures/classifications.
 
-## Toolchain and source snapshot
+### Earlier candidate snapshot (historical, not current acceptance)
+
+The following section was drafted for Task 7 / P2 at baseline `6fda519`. Its unfilled candidate fields are intentionally cleared; it is retained only as a historical snapshot and makes no claims about the accepted baseline above. Do not fill it with data from a later doc-only or CI-maintenance commit.
+
+| Field | Historical candidate status |
+|---|---|
+| Commit / run | Not recorded in this snapshot. |
+| Toolchain | Lean `leanprover/lean4:v4.19.0`; Python `3.14.4`; `pdftotext` `26.01.0` (observed at that time). |
+| Build / demo / reference bindings / theorem audit | No candidate-specific results recorded here. |
+| Open items | This historical candidate was superseded by the accepted code baseline documented above. |
+
+The earlier commit statistics in this file (including `1ed96cc`, `3ad7019`, and their associated build/source counts) are **historical snapshots**, not evidence for the accepted code identity. They remain for comparison and must not be read as final release identity.
+
+Recorded 2026-12-17 against the remote checkout `/home/user/GlobalESGLean`.
+
+## Historical toolchain and source snapshot
 
 - Lean: `leanprover/lean4:v4.19.0` (`lean-toolchain`); observed `Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)`.
 - Lake: observed `5.0.0-6caaee8` (same Lean commit).

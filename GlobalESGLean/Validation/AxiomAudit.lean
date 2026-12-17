@@ -5,6 +5,7 @@ import GlobalESGLean.IndiaBRSRFormalization
 import GlobalESGLean.Comparisons.SemanticComparison
 import GlobalESGLean.Comparisons.CrossJurisdiction
 import GlobalESGLean.Standards.SBTi.Validation
+import GlobalESGLean.Validation.BoundTheorems
 
 /-!
 Axiom audit coverage. The listed declarations are intentionally named and
@@ -78,3 +79,9 @@ theorem qualified_implies_c7 (i : ValidationInput)
 #print axioms qualified_implies_c7
 
 end GlobalESGLean.Validation.AxiomAudit
+
+
+
+#print axioms GlobalESGLean.Validation.BoundTheorems.reported_equity_bound
+#print axioms GlobalESGLean.Validation.BoundTheorems.reported_plan_bound
+#print axioms GlobalESGLean.Validation.BoundTheorems.qualified_near_coverage_bounded

@@ -244,6 +244,14 @@ example : (evaluate { sample with value := some 100, totalEnergyMWh := some 100 
 example : (evaluate { sample with value := some 101, totalEnergyMWh := some 100 }).verdict.state = VerdictState.failed := by decide
 example : (evaluate { sample with fiscalYear := 2023 }).verdict.state = VerdictState.notApplicable := by decide
 example : (evaluate { sample with value := some 0 }).verdict.state = VerdictState.passed := by decide
-example : (evaluate { sample with schemaVersion := 2 }).issues.contains .schemaVersion = true := by decide
+example : (evaluate { sample with ruleId := "UNKNOWN", value := some 101 }).issues.contains .renewableExceedsTotal = false := by decide
+example : (evaluate { sample with ruleId := "UNKNOWN", value := some 101 }).verdict.state = VerdictState.insufficientEvidence := by decide
+example : (evaluate { sample with ruleVersion := "unknown", value := some 101 }).issues.contains .renewableExceedsTotal = false := by decide
+example : (evaluate { sample with ruleVersion := "unknown", value := some 101 }).provision = "" := by decide
+example : (evaluate { sample with industry := "not-applicable", value := some 101 }).issues.contains .renewableExceedsTotal = false := by decide
+example : (evaluate { sample with industry := "not-applicable", value := some 101 }).verdict.state = VerdictState.notApplicable := by decide
+example : (evaluate { sample with unit := .tCO2e, value := some 101, totalEnergyMWh := some 100 }).issues.contains .renewableExceedsTotal = false := by decide
+example : (evaluate { sample with unit := .tCO2e, value := some 101, totalEnergyMWh := some 100 }).issues.contains .incompatibleUnit = true := by decide
+
 
 end IndiaBRSR
