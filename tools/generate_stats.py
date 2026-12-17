@@ -3,7 +3,7 @@
 
 The fixed report contains no clock/toolchain data, so rerunning it for the same
 commit and tracked inputs is byte-identical.  Volatile build metadata is written
-separately to ``source-stats.run.log``.
+separately under ``build-artifacts/source-stats.run.log``.
 """
 from __future__ import annotations
 
@@ -99,7 +99,8 @@ Archive-material counts include every tracked PDF/HTML artifact, including metad
         f"python={platform.python_version()}\n"
         f"pdftotext={command_version('pdftotext', '-v')}\n"
     )
-    (REPORTS / "source-stats.run.log").write_text(run_log, encoding="utf-8")
+    (ROOT / "build-artifacts").mkdir(parents=True, exist_ok=True)
+    (ROOT / "build-artifacts" / "source-stats.run.log").write_text(run_log, encoding="utf-8")
     print(fixed, end="")
 
 

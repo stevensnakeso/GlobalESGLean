@@ -43,5 +43,31 @@ def main():
             vers['local_file']=''; put_csv(root/'official_sources/versions.csv', ['document_id','version_or_period','valid_or_effective_from','valid_or_effective_to','issuer','official_source_url','local_file','status','notes'],[vers])
             cp=run()
             assert cp.returncode!=0 and 'downloaded row has empty local_file' in cp.stdout, cp.stdout+cp.stderr
+    # Reference binding fixtures: digest must match the referenced local source path.
+    with tempfile.TemporaryDirectory() as d:
+        root=Path(d); (root/'official_sources').mkdir(); (root/'GlobalESGLean').mkdir()
+        a=b'building module source'; b=b'PCAF source'
+        (root/'official_sources/building.html').write_bytes(a)
+        (root/'official_sources/pcaf.html').write_bytes(b)
+        da=hashlib.sha256(a).hexdigest(); db=hashlib.sha256(b).hexdigest()
+        fields=['document_id','sha256_full','local_file','notes_sha_reference']
+        rows=[{'document_id':'building','sha256_full':da,'local_file':'official_sources/building.html','notes_sha_reference':''},
+              {'document_id':'pcaf','sha256_full':db,'local_file':'official_sources/pcaf.html','notes_sha_reference':''}]
+        put_csv(root/'official_sources/hashes.csv',fields,rows)
+        source='official_sources/building.html'
+        def ref(text): (root/'GlobalESGLean/sample.lean').write_text(text,encoding='utf-8'); return verify.verify(root)[0]
+        # 1. Correct-reference control.
+        assert not ref(f'Provenance: `{source}`, SHA256: `{da[:12]}`'), 'correct reference rejected'
+        # 2. Swap two valid, globally unique digests: must reject path mismatch.
+        problems=ref(f'Provenance: `{source}`, SHA256: `{db[:12]}`')
+        assert any('reference' in p.lower() or 'path' in p.lower() for p in problems), problems
+        # 3. Same text with multiple ledger versions must remain resolvable by exact path.
+        rows.append({'document_id':'building-v2','sha256_full':da,'local_file':'official_sources/building.html','notes_sha_reference':''})
+        put_csv(root/'official_sources/hashes.csv',fields,rows)
+        assert not ref(f'Provenance: `{source}`, SHA256: `{da[:12]}`'), 'same-text versions rejected'
+        # 4. Unrecognizable source-path format must be rejected rather than globally accepted.
+        problems=ref(f'Provenance: source unknown, SHA256: `{da[:12]}`')
+        assert any('reference' in p.lower() or 'path' in p.lower() for p in problems), problems
+    print('PASS: reference-binding control, swapped digests, multiple versions, and unrecognizable format')
     print('PASS: failure fixtures rejected path/digest mismatch, ambiguous digest prefix, and empty paths')
 if __name__=='__main__': main()

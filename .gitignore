@@ -1,2 +1,7 @@
 .lake/
 official_sources/_extracted/
+
+# Volatile local build metadata and Python test caches
+build-artifacts/
+tools/__pycache__/
+.pytest_cache/
