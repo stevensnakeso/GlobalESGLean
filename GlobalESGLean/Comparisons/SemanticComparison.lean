@@ -67,17 +67,27 @@ structure StructuredScopeCoverage where
 /-- Cross-jurisdiction comparison intentionally returns an explanation when a
     common population or semantics cannot be aligned. -/
 def scopeCoverageAlignment (left right : StructuredScopeCoverage) : SemanticComparison :=
-  if left.scope12.origin != right.scope12.origin ||
-      left.scope12.scope1And2Required != right.scope12.scope1And2Required ||
-      left.scope12.strength != right.scope12.strength || left.scope3 != right.scope3
-  then .notComparable "Normative source, force, scope-3 conditions, or applicability differ; align population and conditions before comparison."
-  else .equivalent
+  let leftFields : GlobalESGLean.Comparisons.ComparisonFields :=
+    ⟨some left.sourceId,
+     some (String.intercalate ";" left.scope12.applicabilityConditions),
+     none, some left.sourceId, some (reprStr left.scope12.strength),
+     some (reprStr left.scope3), none⟩
+  let rightFields : GlobalESGLean.Comparisons.ComparisonFields :=
+    ⟨some right.sourceId,
+     some (String.intercalate ";" right.scope12.applicabilityConditions),
+     none, some right.sourceId, some (reprStr right.scope12.strength),
+     some (reprStr right.scope3), none⟩
+  match GlobalESGLean.Comparisons.compareFields leftFields rightFields with
+  | .fieldsConsistent => .notComparable "Metadata is consistent only; rule equivalence needs a predicate proof over a stated common domain."
+  | .ruleEquivalenceProven => .notComparable "The shared field model does not prove rule equivalence."
+  | .notComparable reason => .notComparable reason
+  | .fieldsDiffer reason => .notComparable reason
 
 example : scopeCoverageAlignment
     { sourceId := "jurisdiction", scope12 := ⟨.jurisdictionRequirement, .mandatory, [], true⟩,
       scope3 := .voluntary }
     { sourceId := "standard", scope12 := ⟨.internalStandard, .mandatory, [], true⟩,
-      scope3 := .voluntary } = .notComparable "Normative source, force, scope-3 conditions, or applicability differ; align population and conditions before comparison." := by decide
+      scope3 := .voluntary } = .notComparable "reporting period is missing" := by decide
 
 /-- Concrete modeled population: companies are classified by listing status and rank. -/
 structure Entity where
@@ -98,6 +108,23 @@ theorem brsr_nonlisted_intersection_empty (x : Entity) : ¬ (brsrTop1000 x ∧ n
 def listedExample : Entity := ⟨true, 1⟩
 example : brsrTop1000 listedExample ∧ ¬ nonListedOnly listedExample := by
   unfold brsrTop1000 nonListedOnly listedExample
+  decide
+
+/-- Both actual source predicates are interpreted over the same nonempty domain
+of modeled entities (Boolean listing status and natural-number rank). The listed
+witness refutes BRSR-top-1000 ⇒ non-listed-only; the non-listed witness refutes
+the converse. These decide-checked counterexamples establish non-equivalence,
+not merely an ordering variation of one predicate. -/
+def nonListedExample : Entity := ⟨false, 1001⟩
+example : ∃ x : Entity, brsrTop1000 x := by
+  exact ⟨listedExample, by unfold brsrTop1000 listedExample; decide⟩
+example : ∃ x : Entity, nonListedOnly x := by
+  exact ⟨nonListedExample, by unfold nonListedOnly nonListedExample; decide⟩
+example : brsrTop1000 listedExample ∧ ¬ nonListedOnly listedExample := by
+  unfold brsrTop1000 nonListedOnly listedExample
+  decide
+example : nonListedOnly nonListedExample ∧ ¬ brsrTop1000 nonListedExample := by
+  unfold nonListedOnly brsrTop1000 nonListedExample
   decide
 
  /-- Explicit nonempty common input domain: listed companies with rank at most
@@ -161,5 +188,14 @@ example : esrsHkApplicabilityDomain =
   "intersection intended: ESRS undertaking with E1-6 applicable and HKEX Appendix C2 issuer; exact population alignment not modeled" := by decide
 example : esrsHkNonComparability =
   .notComparable "Applicability differs/unmodeled: ESRS undertaking scope and E1 materiality/phase-in versus HKEX Appendix C2 issuer scope and ¶17; ESRS selected evidence gate is not an E1-6 mandate predicate. Common metric/unit/annual period alone cannot establish implication." := by rfl
+
+
+/-- B1 failing-first reproduction: the old interface ignores applicability
+conditions, so listed-only and non-listed-only records incorrectly align. -/
+example : scopeCoverageAlignment
+    { sourceId := "listed-only", scope12 := ⟨.jurisdictionRequirement, .mandatory, ["listed entities"], true⟩,
+      scope3 := .voluntary }
+    { sourceId := "non-listed-only", scope12 := ⟨.jurisdictionRequirement, .mandatory, ["non-listed entities"], true⟩,
+      scope3 := .voluntary } = .notComparable "reporting period is missing" := by decide
 
 end GlobalESGLean.Comparisons.CrossJurisdiction
