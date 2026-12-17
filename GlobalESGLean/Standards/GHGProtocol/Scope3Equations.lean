@@ -129,7 +129,13 @@ def cat12Boundary (soldThisYear expectedEndOfLife includesTreatmentEvidence : Bo
 
 /-- Category 15: investee scope 1+2 emissions × reporter proportional share.
 Portfolio uses fixed-date or representative annual-average holdings; excludes scope 1/2 overlap. -/
-def cat15 (investeeScope12 shareBasisPoints : Nat) : Option Nat := emissions investeeScope12 shareBasisPoints 10000
+def cat15 (investeeScope12 shareBasisPoints : Nat) : Option Nat :=
+  if shareBasisPoints ≤ 10000 then emissions investeeScope12 shareBasisPoints 10000 else none
+
+example : cat15 100 20000 = none := by decide
+example : cat15 100 0 = some 0 := by decide
+example : cat15 100 10000 = some 100 := by decide
+example : cat15 100 10001 = none := by decide
 /-- Attests profit-motivated investor/financial-service applicability, proportional
 allocation, portfolio snapshot/representative average, and scope 1/2 screening. -/
 def cat15Boundary (applicable proportionalAllocation portfolioBasis excludesScope12 evidence : Bool) : Bool :=

@@ -44,7 +44,7 @@ theorem everySubclassHasOwner (s : SubClass) : ∃ a, subclassOwner s = a := by
 
 /-- PCAF attribution denominator family, selected by the financial asset class. -/
 inductive DenominatorKind where
-  | evic | outstandingDebtAndEquity | projectCapital | propertyValue | vehicleValue | sovereignDebtOutstanding
+  | evic | outstandingDebtAndEquity | projectCapital | propertyValue | vehicleValue | pppAdjustedGDP
   deriving DecidableEq, Repr
 
 def denominatorKind : AssetClass → DenominatorKind
@@ -53,7 +53,7 @@ def denominatorKind : AssetClass → DenominatorKind
   | .projectFinance => .projectCapital
   | .commercialRealEstate | .mortgage => .propertyValue
   | .motorVehicleLoan => .vehicleValue
-  | .sovereignDebt => .sovereignDebtOutstanding
+  | .sovereignDebt => .pppAdjustedGDP
 
 /-- Denominator lookup distinguishes missing required data from a generic fallback. -/
 inductive DenominatorResult where
@@ -100,7 +100,7 @@ def denominatorMetadata : DenominatorKind → DenominatorMetadata
   | .projectCapital => ⟨.projectCapital, "total project capital; PCAF 2nd ed. (2022), §5.3, p.79 onward", "project currency", "reporting valuation point", "missingRequired; no proxy substituted"⟩
   | .propertyValue => ⟨.propertyValue, "property value; PCAF 2nd ed. (2022), §§5.4–5.5, pp.88,94 onward", "property/exposure currency", "loan reporting valuation point", "missingRequired; no property value means no attribution"⟩
   | .vehicleValue => ⟨.vehicleValue, "vehicle value; PCAF 2nd ed. (2022), §5.6, p.101 onward", "vehicle/exposure currency", "loan reporting valuation point", "missingRequired; no proxy substituted"⟩
-  | .sovereignDebtOutstanding => ⟨.sovereignDebtOutstanding, "PPP-adjusted GDP; PCAF Part A 2nd ed. (2022), §5.7, printed p.116 (method begins p.109)", "PPP-adjusted GDP currency units", "country GDP aligned to reporting year/valuation point", "missingRequired; no ordinary GDP fallback asserted"⟩
+  | .pppAdjustedGDP => ⟨.pppAdjustedGDP, "PPP-adjusted GDP; PCAF Part A 2nd ed. (2022), §5.7, printed p.116 (method begins p.109)", "PPP-adjusted GDP currency units", "country GDP aligned to reporting year/valuation point", "missingRequired; no ordinary GDP fallback asserted"⟩
 
 
 /-- Each exposure's outstanding amount and borrower emissions, in scaled integer units. -/
@@ -108,6 +108,10 @@ structure Exposure where
   assetClass : AssetClass
   outstanding : Nat
   classDenominator : Option Nat
+  suppliedDenominatorKind : DenominatorKind
+  denominatorSource : String
+  denominatorValuationDate : String
+  denominatorUnit : String
   borrowerScope1TCO2e : Nat
   borrowerScope2TCO2e : Nat
   borrowerScope3TCO2e : Nat
@@ -120,7 +124,7 @@ def ValidScore (e : Exposure) : Prop := 1 ≤ e.dataQualityScore ∧ e.dataQuali
 /-- Attribution is the exposure divided by total borrower/project equity and debt.
 Invalid zero denominator yields none, and the quotient is scaled basis points. -/
 def attributionBasisPoints (e : Exposure) : Option Nat :=
-  match denominatorValue (selectDenominator e.assetClass (denominatorKind e.assetClass) e.classDenominator) with
+  match denominatorValue (selectDenominator e.assetClass e.suppliedDenominatorKind e.classDenominator) with
   | none => none
   | some d => some (e.outstanding * 10000 / d)
 
@@ -132,11 +136,11 @@ structure EmissionsFraction where
   deriving DecidableEq, Repr
 
 def financed12Exact (e : Exposure) : Option EmissionsFraction :=
-  match denominatorValue (selectDenominator e.assetClass (denominatorKind e.assetClass) e.classDenominator) with
+  match denominatorValue (selectDenominator e.assetClass e.suppliedDenominatorKind e.classDenominator) with
   | none => none
   | some d => some ⟨e.outstanding * (e.borrowerScope1TCO2e + e.borrowerScope2TCO2e), d⟩
 def financed3Exact (e : Exposure) : Option EmissionsFraction :=
-  match denominatorValue (selectDenominator e.assetClass (denominatorKind e.assetClass) e.classDenominator) with
+  match denominatorValue (selectDenominator e.assetClass e.suppliedDenominatorKind e.classDenominator) with
   | none => none
   | some d => some ⟨e.outstanding * e.borrowerScope3TCO2e, d⟩
 def displayTonnes (f : EmissionsFraction) : Nat := f.numerator / f.denominator
@@ -253,7 +257,7 @@ theorem checkedWeightedScore_numerator_bounds (es : List Exposure)
 
 
 /-- Illustrative business loan: 20% attribution of a borrower emitting 100 tonnes S1+2. -/
-def sample : Exposure := ⟨.businessLoan, 200, some 1000, 60, 40, 500, 2⟩
+def sample : Exposure := ⟨.businessLoan, 200, some 1000, .outstandingDebtAndEquity, "borrower balance sheet", "2026-12-31", "exposure currency", 60, 40, 500, 2⟩
 
 /-- Illustrative category-15 arithmetic; this is not an audited portfolio. -/
 def sampleCheck : Bool := attributionBasisPoints sample == some 2000 &&
@@ -262,9 +266,14 @@ def sampleCheck : Bool := attributionBasisPoints sample == some 2000 &&
 example : (subclassOwner .listedEquity) = .listedEquityAndCorporateBonds := by decide
 example : requireDenominator .evic none = .missingRequired .evic := by decide
 
+def mortgageWithUnlabelledOldDebt : Exposure := ⟨.mortgage, 200, some 1000, .outstandingDebtAndEquity, "borrower balance sheet", "2026-12-31", "exposure currency", 60, 40, 500, 2⟩
+example : attributionBasisPoints mortgageWithUnlabelledOldDebt = none := by decide
+def mortgageWithPropertyValue : Exposure := ⟨.mortgage, 200, some 1000, .propertyValue, "property appraisal", "2026-12-31", "property currency", 60, 40, 500, 2⟩
+example : attributionBasisPoints mortgageWithPropertyValue = some 2000 := by decide
+
 /-- Corporate loan changed to a mortgage but lacking its property value cannot silently
 reuse the borrower balance sheet or display the former `some 20` result. -/
-def mortgageWithoutPropertyValue : Exposure := ⟨.mortgage, 200, none, 60, 40, 500, 2⟩
+def mortgageWithoutPropertyValue : Exposure := ⟨.mortgage, 200, none, .propertyValue, "property appraisal", "2026-12-31", "property currency", 60, 40, 500, 2⟩
 example : attributionBasisPoints mortgageWithoutPropertyValue = none := by decide
 example : financed12 mortgageWithoutPropertyValue = none := by decide
 example : financed3 mortgageWithoutPropertyValue = none := by decide
@@ -275,15 +284,20 @@ def subclassDenominatorCases : List (AssetClass × DenominatorKind) := [
   (.businessLoan, .outstandingDebtAndEquity), (.unlistedEquity, .outstandingDebtAndEquity),
   (.projectFinance, .projectCapital), (.commercialRealEstate, .propertyValue),
   (.mortgage, .propertyValue), (.motorVehicleLoan, .vehicleValue),
-  (.sovereignDebt, .sovereignDebtOutstanding)]
+  (.sovereignDebt, .pppAdjustedGDP)]
 example : subclassDenominatorCases.length = 9 := by decide
+example : subclassDenominatorCases.all (fun p =>
+    selectDenominator p.1 p.2 (some 0) == .zeroRequired p.2) = true := by decide
+example : subclassDenominatorCases.all (fun p =>
+    selectDenominator p.1 .evic (some 500) ==
+      (if p.2 == .evic then .available 500 else .mismatchedKind p.2 .evic)) = true := by decide
 example : subclassDenominatorCases.all (fun p =>
     selectDenominator p.1 p.2 (some 500) == .available 500) = true := by decide
 example : subclassDenominatorCases.all (fun p =>
     selectDenominator p.1 p.2 none == .missingRequired p.2) = true := by decide
 
 /-- Two-stage integer truncation loses a unit for 1/3 × 3; exact fraction retains 1. -/
-def thirdsExample : Exposure := ⟨.businessLoan, 1, some 3, 1, 2, 0, 2⟩
+def thirdsExample : Exposure := ⟨.businessLoan, 1, some 3, .outstandingDebtAndEquity, "borrower balance sheet", "2026-12-31", "exposure currency", 1, 2, 0, 2⟩
 example : attributionBasisPoints thirdsExample = some 3333 := by decide
 example : financed12 thirdsExample = some 1 := by decide
 example : ((attributionBasisPoints thirdsExample).getD 0 * 3) / 10000 = 0 := by decide
@@ -294,6 +308,12 @@ example : checkedWeightedScore [sample] = some ⟨400, 200⟩ := by decide
 
 
 theorem missing_denominator (e : Exposure) (h : e.classDenominator = none) :
-    attributionBasisPoints e = none := by simp [attributionBasisPoints, h, selectDenominator, denominatorValue, requireDenominator]
+    attributionBasisPoints e = none := by
+  cases hd : e.classDenominator with
+  | none =>
+      by_cases hk : denominatorKind e.assetClass = e.suppliedDenominatorKind <;>
+        simp [attributionBasisPoints, selectDenominator, denominatorValue, requireDenominator, hd, hk]
+  | some n => simp_all
+
 
 end GlobalESGLean.Standards.PCAF.PartA
