@@ -1,15 +1,44 @@
 #!/usr/bin/env python3
-"""Assert that the deliberately false Lean test fails to elaborate."""
-import pathlib, subprocess, sys
-root=pathlib.Path(__file__).resolve().parent.parent
-cmd=['lake','env','lean','tools/negative/Negative.lean']
-run=subprocess.run(cmd,cwd=root,text=True,capture_output=True)
+"""Confirm the negative fixture fails specifically on its intentional 1 = 2 assertion."""
+import pathlib
+import subprocess
+import sys
+
+root = pathlib.Path(__file__).resolve().parent.parent
+fixture = root / "tools/negative/Negative.lean"
+if not fixture.is_file():
+    print(f"ERROR: negative-test fixture is missing: {fixture}", file=sys.stderr)
+    raise SystemExit(1)
+
+cmd = ["lake", "env", "lean", str(fixture.relative_to(root))]
+run = subprocess.run(cmd, cwd=root, text=True, capture_output=True)
+diagnostic = run.stdout + run.stderr
 print(f"negative-test command exit={run.returncode}")
-if run.stdout: print(run.stdout,end='')
-if run.stderr: print(run.stderr,end='',file=sys.stderr)
+if run.stdout:
+    print(run.stdout, end="")
+if run.stderr:
+    print(run.stderr, end="", file=sys.stderr)
+
 if run.returncode == 0:
-    print('ERROR: intentionally false theorem unexpectedly compiled',file=sys.stderr); raise SystemExit(1)
-diagnostic=run.stdout+run.stderr
-if 'tools/negative/Negative.lean:' not in diagnostic or 'error:' not in diagnostic.lower():
-    print('ERROR: Lean failed for an unexpected reason; expected Negative.lean assertion diagnostic',file=sys.stderr); raise SystemExit(1)
-print('PASS: wrong result is a nonzero failure from the intended negative module')
+    print("ERROR: intentionally false theorem unexpectedly compiled", file=sys.stderr)
+    raise SystemExit(1)
+
+# Lean 4.19's decide diagnostic identifies the proposition itself. Requiring both
+# the fixture location and that diagnostic prevents import/parse/missing-file
+# failures from being mistaken for a passing negative test.
+expected_markers = (
+    f"{fixture.relative_to(root)}:",
+    "error:",
+    "tactic 'decide' proved that the proposition",
+    "1 = 2",
+    "is false",
+)
+missing = [marker for marker in expected_markers if marker not in diagnostic]
+if missing:
+    print(
+        "ERROR: Lean failed, but not on the intended (1 = 2) decide assertion; "
+        f"missing diagnostic marker(s): {missing}",
+        file=sys.stderr,
+    )
+    raise SystemExit(1)
+print("PASS: failure is specifically the intentional 1 = 2 assertion")

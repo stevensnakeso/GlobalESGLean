@@ -18,9 +18,11 @@ jobs:
           elan toolchain install $(cat lean-toolchain)
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Build all Lean targets
-        run: lake build
+        run: lake build GlobalESGLean global_esg_lean
       - name: Run demo executable
         run: .lake/build/bin/global_esg_lean
+      - name: Run business regression assertions
+        run: lake build GlobalESGLean.Business.Regression
 
   offline-source-validation:
     runs-on: ubuntu-latest
@@ -41,8 +43,12 @@ jobs:
           sh elan-init.sh -y --default-toolchain none
           elan toolchain install $(cat lean-toolchain)
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - name: Build validation modules
-        run: lake build
+      - name: Build validation and audit modules from fresh checkout
+        run: |
+          test ! -d .lake || rm -rf .lake
+          lake build GlobalESGLean global_esg_lean
+          lake build GlobalESGLean.Validation.Rules GlobalESGLean.Validation.AxiomAudit GlobalESGLean.Business.Regression
+          test -f .lake/build/lib/lean/GlobalESGLean/Validation/Rules.olean
       - name: Verify negative-test failure behavior
         run: python3 tools/test_negative.py
       - name: Audit transitive theorem axioms
