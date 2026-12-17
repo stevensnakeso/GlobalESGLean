@@ -30,3 +30,8 @@ For every retrieved edition create a separate row (do not overwrite a previous e
 ## Human review needed
 
 Confirm what “actual usage” means (formalized rules only, or Lean imports/comments/provenance); determine the authoritative legal interval when instruments have delayed/staged applicability; decide whether parallel official-language records should be separate rows or linked translation variants. This plan does not assert any exact gap/overlap without full historical source verification.
+
+
+## Group 12 row-level ledger check (2026-12-17)
+
+Added `official_sources/_reports/history-record-checks.csv` (43 rows; Tier 1: 19, Tier 2: 13, Tier 3: 11). Each seed entry records same-document versions already present, any related companion family (translations/guidance/consultations remain distinct), whether an interval pair exists, and an action to verify official predecessor/successor editions and effective/repeal dates. This is a ledger-relationship audit, not a legal interval certification: empty or open intervals and missing predecessor editions are recorded as unresolved; no unverified gap, overlap, or supersession edge has been invented. In particular, the two UK-FCA-SDR entries show one dated 2023 policy statement but no validated end date or full chronology; EU-ESRS entries include the seed, enacted OJ, consolidated 2025, and 2025 stop-the-clock event, which are not treated as equivalent instruments or assumed supersession.

@@ -74,7 +74,11 @@ def main():
         key=(r['document_id'].strip(),r['version_or_period'].strip(),start,end,r['local_file'].strip())
         keys[key].append(line)
         local=r['local_file'].strip()
-        if local and not (root/local).is_file():
+        if status=="downloaded" and not local:
+            errors.append(f"versions.csv:{line}: downloaded row has empty local_file")
+        if status=="downloaded" and local and not (root/local).is_file():
+            errors.append(f"versions.csv:{line}: downloaded row local_file is not a valid file path: {local}")
+        elif local and not (root/local).is_file():
             message=f"versions.csv:{line}: local file missing: {local}"
             (errors if status=="downloaded" else warnings).append(message)
         m=SHA_RE.search(r['notes'])

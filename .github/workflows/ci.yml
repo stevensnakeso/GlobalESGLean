@@ -33,6 +33,10 @@ jobs:
           python-version: '3.x'
       - name: Validate source ledgers and local files (offline)
         run: python3 tools/check_ledger.py
+      - name: Verify source digests against Lean references and local files (offline)
+        run: python3 tools/verify_hash_prefixes.py
+      - name: Verify source-validation failure fixtures
+        run: python3 tools/test_source_validation.py
       - name: Verify generated statistics are current
         run: |
           python3 tools/generate_stats.py
