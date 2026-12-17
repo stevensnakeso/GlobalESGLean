@@ -1,3 +1,4 @@
+import GlobalESGLean.Shared.TextEvidence
 import GlobalESGLean.GRI305Demo
 import GlobalESGLean.Standards.GHGProtocol.Scope2
 
@@ -58,8 +59,7 @@ structure Intensity where
 def ratio (i : Intensity) : Option Nat :=
   if i.denominator = 0 then none else some (i.numeratorTCO2e / i.denominator)
 
-def textHasContent (s : String) : Bool :=
-  s.toList.any (fun c => c != ' ' && c != '\t' && c != '\n' && c != '\r')
+def textHasContent (s : String) : Bool := GlobalESGLean.Shared.hasEvidenceContent s
 
 /-- Selected ratio compilation obligations; Scope 3 ratios are reported separately. -/
 def IntensityRequirements (i : Intensity) : Prop :=
@@ -105,5 +105,10 @@ theorem sample_ratio : ratio sampleIntensity = some 4 := by decide
 /-- Explicitly prevents totalized natural-number division at zero. -/
 theorem zero_denominator (i : Intensity) (h : i.denominator = 0) : ratio i = none := by
   simp [ratio, h]
+
+example : textHasContent "\u00a0\u3000" = false := by decide
+example : textHasContent "denominator" = true := by decide
+example : ¬ IntensityRequirements { sampleIntensity with denominatorDescription := "\u00a0" } := by
+  simp [IntensityRequirements, textHasContent, GlobalESGLean.Shared.hasEvidenceContent, GlobalESGLean.Shared.isEvidenceWhitespace]
 
 end GlobalESGLean.Standards.GRI.Emissions2016

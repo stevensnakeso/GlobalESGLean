@@ -1,4 +1,5 @@
 import GlobalESGLean.Basic
+import GlobalESGLean.Shared.TextEvidence
 import GlobalESGLean.Assessment.Verdict
 import GlobalESGLean.Service.IndiaBRSRFlow
 
@@ -57,7 +58,7 @@ structure Response where
   deriving DecidableEq, Repr
 
 /-- ASCII boundary whitespace used by all public transport text checks. -/
-def isSpace (c : Char) : Bool := c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '　' || c == ' '
+def isSpace (c : Char) : Bool := GlobalESGLean.Shared.isEvidenceWhitespace c
 def trimLeft : List Char → List Char
   | c :: cs => if isSpace c then trimLeft cs else c :: cs
   | [] => []

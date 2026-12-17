@@ -97,6 +97,17 @@ example : verifiedFinanced12Bool thirdsExample = true := by decide
 example : verifiedFinanced3Bool thirdsExample = true := by decide
 example : displayTonnes ⟨0, 3⟩ = some 0 := by decide
 
+/-- Appendix C corrected expectation: NBSP denominator source is not evidence. -/
+example : verifiedFinanced12Bool { sample with denominatorSource := "\u00a0" } = false := by decide
+/-- Appendix C corrected expectation: ASCII-space-only Scope 3 source fails. -/
+example : verifiedFinanced3Bool { sample with denominatorSource := " " } = false := by decide
+/-- A standalone alternate number cannot inherit the original denominator provenance. -/
+example : verifiedDenominatorBool sample .outstandingDebtAndEquity (some 1) = false := by decide
+/-- A bound independently identified replacement record is accepted. -/
+example : (verifiedReplacementFinanced12 sample
+    ⟨1, .outstandingDebtAndEquity, "replacement-record-2", "2026-12-31",
+      "exposure currency", "updated borrower statement"⟩).isOk = true := by decide
+
 /-- B3, original Scope 3 activity-emissions entry: scale zero has no result. -/
 example : GlobalESGLean.Standards.GHGProtocol.Scope3.activityEmissions 4 3 0 = none := by decide
 

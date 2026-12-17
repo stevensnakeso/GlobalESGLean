@@ -1,3 +1,4 @@
+import GlobalESGLean.Shared.TextEvidence
 import GlobalESGLean.Standards.GHGProtocol.Corporate
 import GlobalESGLean.Standards.PCAF.AssetClasses
 
@@ -152,8 +153,7 @@ def allowedDenominatorUnit : DenominatorKind → String → Bool
   | .evic, u => u == "exposure currency"
   | .outstandingDebtAndEquity, u => u == "exposure currency"
 
-def textHasContent (s : String) : Bool :=
-  s.toList.any (fun c => c != ' ' && c != '\t' && c != '\n' && c != '\r')
+def textHasContent (s : String) : Bool := GlobalESGLean.Shared.hasEvidenceContent s
 
 /-- Common evidence gate used by the default and explicit-denominator reporting APIs. -/
 def evidenceIssues (e : Exposure) (kind : DenominatorKind) (value : Option Nat) : List EvidenceIssue :=
@@ -170,6 +170,7 @@ def evidenceIssues (e : Exposure) (kind : DenominatorKind) (value : Option Nat) 
   (if denominatorValue (selectDenominator e.assetClass kind value) |>.isSome then [] else [.invalidDenominator])
 
 def verifiedDenominator (e : Exposure) (kind : DenominatorKind) (value : Option Nat) : Except (List EvidenceIssue) Nat :=
+  if value != e.classDenominator then .error [.invalidDenominator] else
   match evidenceIssues e kind value with
   | [] => match denominatorValue (selectDenominator e.assetClass kind value) with
     | some n => .ok n
@@ -250,6 +251,7 @@ def financed3 (e : Exposure) : Option Nat := ((financed3Exact e).map displayTonn
 /-- Reportable outputs are separate from pure arithmetic: all evidence must pass. -/
 def verifiedFinanced12WithDenominator (e : Exposure) (kind : DenominatorKind)
     (denominator : Option Nat) : Except (List EvidenceIssue) Nat := do
+  if denominator != e.classDenominator then .error [.invalidDenominator] else pure ()
   let d ← verifiedDenominator e kind denominator
   match financedExactWithDenominator e kind (some d) false with
   | none => .error [.invalidDenominator]
@@ -262,6 +264,7 @@ def verifiedFinanced12 (e : Exposure) : Except (List EvidenceIssue) Nat :=
 
 def verifiedFinanced3WithDenominator (e : Exposure) (kind : DenominatorKind)
     (denominator : Option Nat) : Except (List EvidenceIssue) Nat := do
+  if denominator != e.classDenominator then .error [.invalidDenominator] else pure ()
   let d ← verifiedDenominator e kind denominator
   match financedExactWithDenominator e kind (some d) true with
   | none => .error [.invalidDenominator]
@@ -271,6 +274,33 @@ def verifiedFinanced3WithDenominator (e : Exposure) (kind : DenominatorKind)
 
 def verifiedFinanced3 (e : Exposure) : Except (List EvidenceIssue) Nat :=
   verifiedFinanced3WithDenominator e e.suppliedDenominatorKind e.classDenominator
+
+/-- A replacement denominator and all of its provenance travel as one evidence input.
+The caller must supply a traceable record identifier; the value is never paired with old metadata. -/
+structure DenominatorEvidence where
+  value : Nat
+  kind : DenominatorKind
+  evidenceId : String
+  valuationDate : String
+  unit : String
+  source : String
+  deriving DecidableEq, Repr
+
+def withDenominatorEvidence (e : Exposure) (d : DenominatorEvidence) : Exposure :=
+  { assetClass := e.assetClass, outstanding := e.outstanding, amountUnit := e.amountUnit,
+    amountValuationDate := e.amountValuationDate, classDenominator := some (d.value),
+    suppliedDenominatorKind := d.kind, denominatorSource := d.source,
+    denominatorValuationDate := d.valuationDate, denominatorUnit := d.unit,
+    borrowerScope1TCO2e := e.borrowerScope1TCO2e, borrowerScope2TCO2e := e.borrowerScope2TCO2e,
+    borrowerScope3TCO2e := e.borrowerScope3TCO2e, dataQualityScore := e.dataQualityScore }
+
+def verifiedReplacementFinanced12 (e : Exposure) (d : DenominatorEvidence) : Except (List EvidenceIssue) Nat :=
+  if !textHasContent d.evidenceId then .error [.missingSource]
+  else verifiedFinanced12WithDenominator (withDenominatorEvidence e d) d.kind (some d.value)
+
+def verifiedReplacementFinanced3 (e : Exposure) (d : DenominatorEvidence) : Except (List EvidenceIssue) Nat :=
+  if !textHasContent d.evidenceId then .error [.missingSource]
+  else verifiedFinanced3WithDenominator (withDenominatorEvidence e d) d.kind (some d.value)
 
 /-- Boolean public-result views for decidable regression checks. -/
 def verifiedFinanced12Bool (e : Exposure) : Bool :=
@@ -415,5 +445,17 @@ theorem missing_denominator (e : Exposure) (h : e.classDenominator = none) :
         simp [attributionBasisPoints, selectDenominator, denominatorValue, requireDenominator, hd, hk]
   | some n => simp_all
 
+
+example : textHasContent "\u00a0" = false := by decide
+example : textHasContent "\u3000" = false := by decide
+example : textHasContent "\t" = false := by decide
+example : textHasContent "evidence" = true := by decide
+example : verifiedFinanced12Bool { sample with denominatorSource := "\u00a0" } = false := by decide
+example : verifiedFinanced3Bool { sample with denominatorSource := " " } = false := by decide
+example : verifiedDenominatorBool sample .outstandingDebtAndEquity (some 1) = false := by decide
+example : (verifiedReplacementFinanced12 sample
+    ⟨1, .outstandingDebtAndEquity, "record-2", "2026-12-31", "exposure currency", "updated borrower statement"⟩).isOk = true := by decide
+example : (verifiedReplacementFinanced12 sample
+    ⟨1, .outstandingDebtAndEquity, "  ", "2026-12-31", "exposure currency", "updated borrower statement"⟩).isOk = false := by decide
 
 end GlobalESGLean.Standards.PCAF.PartA

@@ -27,7 +27,29 @@ Inspected the 19 tier-1 rows in `history-record-checks.csv`. Results are ledger-
 
 Tier-1 IDs (19): `EU-ESRS-2023`, `GLOBAL-GRI-305`, `GLOBAL-IFRS-S1S2`, `US-SEC-CLIMATE-2024`, `US-CAL-SB253`, `UK-FCA-SDR`, `AU-ASIC-SR`, `CA-OSFI-B303`, `CN-MOF-BASIC`, `HKEX-ESG-ISSB`, `IN-SEBI-BRSR`, `BR-CVM-193`, `BR-CVM-244`, `ZA-GFT`, `IND-SEBI-BRSR-CIRC-2023`, `IND-SEBI-BRSR-FORMAT-2021`, `IND-SEBI-BRSR-MEMO-2021`, `IND-SEBI-BRSR-REC-2024`, `GLOBAL-GHG-CORP`.
 
-## Honest status tally (2026-12-17)
+## Task 7 provision review and five independent dimensions (2026-12-17)
+
+The previous tally is superseded for provision-level counts: it omitted located provisions and used `reviewed-ok` as an ambiguous label. These figures are stage-specific; do not add them. Ledger totals remain 721 rows: 98 `downloaded`, 572 `official-live-link-only`, 43 `history-not-complete`, 2 `download-failed`, 6 `not-found`.
+
+| Dimension | Count | Scope / meaning |
+|---|---:|---|
+| File available | 98 / 721 ledger rows | Status says `downloaded`; proves local artifact is recorded, not that contents are complete/current or actually provision-reviewed. This is ledger count, not fresh filesystem audit of all 98. |
+| Target provision located | 6 document records (within report register) | SBTi C4/C6/C7; India BRSR Format 2021; PCAF Part A 2022; EU ESRS enacted 2023/2772 E1-6; ADX E8.1; HKEX C2 ¶17. Locator evidence is summarized in provision-verification-records.md; not a ledger-wide provision inventory. |
+| Semantic comparison reviewed | 3 document records / 5 clauses | SBTi C4/C6/C7 (one artifact; three clauses), India energy disclosure (one artifact), PCAF sovereign denominator (one artifact). Only those passages have dated interpretation notes in the Task 7 addendum. Build/hash checks count as zero semantic reviews. |
+| Historical-version applicable | 0 established / 3 semantic-reviewed documents | Edition wording was reviewed, but current operative/version applicability was not legally confirmed; explicitly 待人工确认. |
+| Distribution permission reviewed/cleared | 0 established / 3 semantic-reviewed documents | License/reuse rights not assessed; distribution permission remains unknown, not inferred from official source or local availability. |
+
+Do not label `EU-ESRS-2023` or `ADX-ESG-Guidance-2025` `reviewed-ok` without qualification: those labels in the table mean provision-location evidence only, while whole-source QA and rights remain `review-required`. No full-source `reviewed-ok` exists in this register. The Task 7 semantic comparison does not elevate file-quality, historical applicability, or distribution-permission status.
+
+### Incomplete-history / failed-download / link-only action ledger summary
+
+`versions.csv` is the count authority. All 43 `history-not-complete` rows remain unresolved (current status: history incomplete); per-row IDs, checked relations, evidence limits, and next actions are retained in `history-record-checks.csv`. This pass adds no effective intervals or supersession edges. Next action per row remains the row's `prioritized_action`: identify authoritative edition(s), retrieve source(s), establish publication/effective/repeal dates, and perform interval/lineage review; discovery/coverage placeholders need instrument identity resolved first. Tier-1 remains 19/19 without verified operative interval evidence.
+
+Two `download-failed` rows remain blocked: `SG-MAS-SGX` and `SG-MAS-SD` (not-found is a separate 6). `download-failures-review.md` records repeated HTTP 200 maintenance pages, not normative text. Next action: identify exact operative MAS/SGX instrument and edition, then retry the exact official document endpoint; do not promote maintenance HTML.
+
+The 572 link-only rows will not all be downloaded. Apply evidence-of-use ordering from `GlobalESGLean/**/*.lean` citations/imports and high-impact logic: (1) directly cited by current Lean modules and provision-critical references, starting EU ESRS 2023/2772, US SEC climate final rule, India BRSR instruments, PCAF, SBTi, HKEX C2; (2) mandatory jurisdictional local rules that resolve modeled applicability (including SGX/MAS candidates only after exact instrument identification); (3) guidance, broad portals, announcements and lower-impact references remain link-only unless code use or a concrete review need is demonstrated. Preserve the register's batches as an initial heuristic, not proof of actual citation frequency; before retrieval, match stable document IDs/edition to module citations and log actual module paths. Archive only after exact source/version, completeness, and distribution rights are checked. The link-only CSV is at `official_sources/link-only-register.csv`; the report's initial list location was wrong, corrected here.
+
+
 
 **Per-source quality-review register:** 2 blocked MAS captures; 3 provision-location-only `reviewed-ok` entries (PCAF p.116, ESRS E1-6, ADX E8.1 — overall sources still review-required); remaining entries `review-required`. No complete-source quality pass is claimed. Other unlisted sources are `not-reviewed` by default.
 

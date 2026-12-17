@@ -1,4 +1,5 @@
 import GlobalESGLean.Basic
+import GlobalESGLean.Shared.TextEvidence
 import GlobalESGLean.Assessment.Verdict
 import GlobalESGLean.Units.Units
 import GlobalESGLean.IndiaBRSRFormalization
@@ -46,7 +47,7 @@ structure Result where
   deriving Repr
 
  /-- ASCII and ideographic boundary whitespace normalization. -/
-def whitespace (c : Char) : Bool := c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '　' || c == ' '
+def whitespace (c : Char) : Bool := GlobalESGLean.Shared.isEvidenceWhitespace c
 def dropWhitespace : List Char → List Char
   | c :: cs => if whitespace c then dropWhitespace cs else c :: cs
   | [] => []

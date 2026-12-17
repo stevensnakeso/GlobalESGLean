@@ -1,4 +1,5 @@
 import GlobalESGLean.Basic
+import GlobalESGLean.Shared.TextEvidence
 
 namespace GlobalESGLean.Sources.Status
 
@@ -44,16 +45,10 @@ def validInterval (s : DocumentStatus) : Bool :=
     | some f, some t => decide (f ≤ t)
     | _, _ => true
 
-/-- A string carries reviewable content when it contains a character other than
-    common ASCII and Unicode whitespace (including NBSP, U+3000, and BOM). -/
-def isSourceWhitespace (c : Char) : Bool :=
-  let n := c.toNat
-  n == 0x20 || (n >= 0x09 && n <= 0x0D) || n == 0x85 || n == 0xA0 ||
-    n == 0x1680 || (n >= 0x2000 && n <= 0x200A) || n == 0x2028 ||
-    n == 0x2029 || n == 0x202F || n == 0x205F || n == 0x3000 || n == 0xFEFF
+/-- Compatibility alias for the shared evidence whitespace predicate. -/
+def isSourceWhitespace (c : Char) : Bool := GlobalESGLean.Shared.isEvidenceWhitespace c
 
-def hasContent (s : String) : Bool :=
-  s.data.any (fun c => !isSourceWhitespace c)
+def hasContent (s : String) : Bool := GlobalESGLean.Shared.hasEvidenceContent s
 
 /-- Verification-time format gate: accepts YYYYMMDD or YYYY-MM-DD with a valid
     calendar date; anything else (including whitespace-only) fails. -/

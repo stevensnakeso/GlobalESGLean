@@ -90,11 +90,35 @@ def main():
         assert not ref(f'Provenance: `{source}`, SHA256: `{da[:12]}`'), 'correct reference rejected'
         # Same-comment binding; adjacent independent -- comments cannot borrow a path.
         problems=ref(f'-- Source: `{source}`\n-- SHA-256: `{da[:12]}`')
-        assert any('unbound' in p for p in problems), problems
+        assert any('missing source path' in p or 'unbound' in p for p in problems), problems
+
         problems=ref(f'-- SHA-256 abc')
         _, stats=verify.verify(root)
         assert any('malformed SHA-256' in p for p in problems), problems
-        assert stats['total']==1 and stats['parseable']==0 and stats['bound']==0, stats
+        assert stats['declarations']==1 and stats['valid_digests']==0 and stats['bound_paths']==0, stats
+        # Empty digest must be enumerated, not silently dropped.
+        problems=ref('SHA256:')
+        _, stats=verify.verify(root)
+        assert stats['declarations']==1 and stats['valid_digests']==0 and stats['missing']==1, stats
+        assert any('missing digest' in p and 'sample.lean:1' in p for p in problems), problems
+        # Correct cross-line binding and explicit missing B digest.
+        assert not ref(f'/-! Source: {source}\nOfficial publication details\nSHA256: {da[:12]} -/'), 'correct cross-line reference rejected'
+        problems=ref(f'Source: {source} SHA256: {da[:12]} and official_sources/pcaf.html')
+        _, stats=verify.verify(root)
+        assert stats['declarations']==2 and stats['missing']==1 and stats['bound_paths']==1, (problems,stats)
+        assert any('missing digest' in p and 'official_sources/pcaf.html' in p for p in problems), problems
+        # Explicit empty B declaration is also a failure, not a 1/1 pass.
+        problems=ref(f'Source: {source} SHA256: {da[:12]} and official_sources/pcaf.html SHA256:')
+        _, stats=verify.verify(root)
+        assert stats['declarations']==2 and stats['missing']==1 and stats['bound_paths']==1, (problems,stats)
+        assert any('sample.lean:1' in p and 'official_sources/pcaf.html' in p and 'missing digest' in p for p in problems), problems
+        # Translation mirrors and informational links are explicitly exempt.
+        problems=ref(f'Translation mirror: official_sources/pcaf.html SHA256: {db[:12]}')
+        _, stats=verify.verify(root)
+        assert not problems and stats['exempted']==1, (problems,stats)
+        problems=ref(f'See also official_sources/pcaf.html SHA256: {db[:12]}')
+        _, stats=verify.verify(root)
+        assert not problems and stats['exempted']==1, (problems,stats)
         # Multiple sources on one line and leading text on later lines exercise offsets.
         assert not ref(f'cite {source} {da[:12]} and official_sources/pcaf.html {db[:12]}'), 'same-line multiple sources rejected'
         assert not ref(f'/-! leading words then {source}\nmore leading text SHA256 {da[:12]} -/'), 'second-line leading-text reference rejected'
