@@ -43,12 +43,23 @@ structure ValidationInput where
   excludedScope3Bp : Nat
   c2c3 : BoundaryCoverageEvidence
   sectorDeadline : Option SectorDeadline
+  /-- Number of relevant scope-3 categories known to be missing; none means evidence unresolved. -/
+  missingRelevantCategories : Option Nat
+  /-- Whether the fossil-fuel sales/distribution exception applies; none is unresolved. -/
+  fossilFuelSales : Option Bool
+  /-- Total scope-3 inventory and boundary exclusions in bp; none is unverified. -/
+  c7ExcludedScope3Bp : Option Nat
+  /-- True only when optional emissions are excluded from C6/C7 threshold accounting. -/
+  optionalEmissionsExcludedFromThresholds : Bool
+  /-- Explicit confirmation of the local convention that long-term year follows near-term year. -/
+  pairYearOrderingConfirmed : Bool
   deriving DecidableEq, Repr
 
 inductive CheckResult where
   | pass (reason : String)
   | fail (reason : String)
   | notApplicable (reason : String)
+  | unresolved (reason : String)
   deriving DecidableEq, Repr
 
 structure ValidationReport where
@@ -77,7 +88,7 @@ def validatePair (i : ValidationInput) : ValidationReport := Id.run do
       targetYearWindowValid i.longTarget i.submissionYear)
     "near-term horizon and long-term outer limit are valid"
     "target horizon/order or long-term 2050 limit is invalid"
-  let sectorCheck := match i.sectorDeadline with
+  let sectorCheck : CheckResult := match i.sectorDeadline with
     | none => .notApplicable "no confirmed industry deadline supplied; no sector conclusion"
     | some d =>
       if !d.confirmed then .notApplicable "industry date is unconfirmed; not used as a deadline"
@@ -87,41 +98,88 @@ def validatePair (i : ValidationInput) : ValidationReport := Id.run do
   let evidenceCheck := ok (c2c3EvidenceComplete i.c2c3)
     "C2/C3 scope tags, organization boundary and relevant-gas evidence complete"
     "C2/C3 evidence incomplete"
-  let triggerCheck := match i.scope3Share with
-    | .invalid raw => .fail s!"C4 input error: scope 3 share {raw} bp exceeds 10000; trigger cannot be inferred"
-    | .valid share =>
-      if scope3Mandatory share.basisPoints then .pass "C4 scope 3 share reaches 40% trigger"
-      else .pass "C4 valid scope 3 share is below 40% trigger"
+  let targetHasScope1 := i.nearTarget.scopes.contains Scope.scope1 || i.longTarget.scopes.contains Scope.scope1
+  let targetHasScope2 := i.nearTarget.scopes.contains Scope.scope2 || i.longTarget.scopes.contains Scope.scope2
+  let scopeConflictCheck : CheckResult :=
+    if i.c2c3.scope1Tagged != targetHasScope1 || i.c2c3.scope2Tagged != targetHasScope2 then
+      .fail "Conflict notice: C2/C3 scope evidence tags disagree with scopes declared across the near- and long-term targets"
+    else .pass "C2/C3 scope evidence tags agree with the union of both target scopes"
+  let triggerCheck : CheckResult := match i.scope3Share, i.fossilFuelSales with
+    | .invalid raw, _ => .fail s!"C4 input error: scope 3 share {raw} bp exceeds 10000; trigger cannot be inferred"
+    | .valid _, none => .unresolved "C4 fossil-fuel exception applicability is unconfirmed"
+    | .valid share, some fossilSales =>
+      if fossilSales then .pass "C4 scope 3 target required under fossil-fuel sales/distribution exception"
+      else if scope3Mandatory share.basisPoints then .pass "C4 scope 3 share reaches 40% near-term trigger"
+      else .pass "C4 valid scope 3 share is below 40% trigger; near-term C6 is not applicable"
+  let relevantCategoriesCheck : CheckResult := match i.missingRelevantCategories with
+    | none => .unresolved "Review required: completeness of relevant scope-3 categories is unconfirmed"
+    | some n => if n == 0 then .pass "No relevant scope-3 categories are reported missing"
+      else .fail s!"{n} relevant scope-3 categories are missing"
+  let c7ExclusionsCheck : CheckResult := match i.c7ExcludedScope3Bp with
+    | none => .unresolved "C7 combined inventory/target-boundary exclusions are unverified"
+    | some bp => ok (bp <= 1000)
+      "C7 scope-3 exclusions are within 10%"
+      "C7 scope-3 inventory and target-boundary exclusions exceed 10%"
+  let optionalAccountingCheck := ok i.optionalEmissionsExcludedFromThresholds
+    "Optional scope-3 emissions are not counted toward C6/C7 thresholds (R2)"
+    "Optional scope-3 emissions cannot count toward C6/C7 thresholds (R2)"
   let exclusionCheck := ok (exclusionsWithinLimit i.excludedScope12Bp i.excludedScope3Bp)
     "C5 exclusions within separate 5% caps"
     "C5 one or more exclusions exceed 5% cap"
   let nearCoverageCheck :=
     match i.scope3Share with
     | .valid s =>
-      if scope3Mandatory s.basisPoints then
+      if i.fossilFuelSales == some true || scope3Mandatory s.basisPoints then
         ok (nearTermScope3CoverageSatisfied i.nearTarget)
           "C6 near-term scope 3 coverage meets 67%"
-          "C6 triggered scope 3 near-term coverage is absent or below 67%"
-      else .notApplicable "C6 scope 3 near-term coverage not assessed because C4 is not triggered"
+          "C6 triggered near-term scope 3 coverage is absent or below 67%"
+      else .notApplicable "C6 near-term scope 3 coverage not applicable: below 40% share and fossil-fuel exception confirmed absent"
     | .invalid _ => .notApplicable "C6 scope 3 near-term coverage not assessed because share input is invalid"
+  /- SBTi C4/C6/C7 (v1.1, printed pp.49–50): C4's 40% trigger governs near-term targets; C7 independently requires all relevant scope 3 categories in long-term targets and C7's coverage threshold. Category relevance and fossil-fuel exception need evidence outside this bounded input. -/
   let longCoverageCheck :=
     match i.scope3Share with
-    | .valid s =>
-      if scope3Mandatory s.basisPoints then
+    | .valid _ =>
+      if i.longTarget.scopes.contains Scope.scope3 then
         ok (longTermScope3CoverageSatisfied i.longTarget)
           "C7 long-term scope 3 coverage meets 90%"
-          "C7 triggered scope 3 long-term coverage is absent or below 90%"
-      else .notApplicable "C7 scope 3 long-term coverage not assessed because C4 is not triggered"
-    | .invalid _ => .notApplicable "C7 scope 3 long-term coverage not assessed because share input is invalid"
+          "C7 long-term scope 3 coverage is absent or below 90%"
+      else .fail "C7 long-term target omits scope 3; all relevant categories must be included"
+    | .invalid raw => .fail s!"C7 input error: scope 3 share {raw} bp is outside 0–10000"
+  let yearConventionCheck : CheckResult :=
+    if !i.pairYearOrderingConfirmed then .unresolved
+      "Review required: confirm local convention that long-term target year follows near-term year"
+    else ok (i.longTarget.targetYear >= i.nearTarget.targetYear)
+      "Confirmed convention: long-term year is not earlier than near-term year"
+      "Confirmed convention violated: long-term year precedes near-term year"
   return { orderedChecks := [
     ("targetKinds", kindCheck), ("commonBaseYear", baseCheck),
     ("yearOrdering", orderingCheck), ("horizon", horizonCheck),
     ("confirmedSectorDeadline", sectorCheck), ("C2C3Evidence", evidenceCheck),
+    ("C1ScopeEvidenceConflict", scopeConflictCheck),
     ("C4Trigger", triggerCheck), ("C5Exclusions", exclusionCheck),
-    ("C6Coverage", nearCoverageCheck), ("C7Coverage", longCoverageCheck)] }
+    ("C6Coverage", nearCoverageCheck), ("C7Coverage", longCoverageCheck),
+    ("relevantCategories", relevantCategoriesCheck), ("C7Exclusions", c7ExclusionsCheck),
+    ("optionalEmissionsAccounting", optionalAccountingCheck),
+    ("pairYearConvention", yearConventionCheck)] }
 
+def requiredCheckNames : List String := [
+  "targetKinds", "commonBaseYear", "yearOrdering", "horizon",
+  "confirmedSectorDeadline", "C2C3Evidence", "C1ScopeEvidenceConflict",
+  "C4Trigger", "C5Exclusions",
+  "C6Coverage", "C7Coverage", "relevantCategories", "C7Exclusions",
+  "optionalEmissionsAccounting", "pairYearConvention"]
+
+/-- An empty, incomplete, reordered, or duplicate-bearing report cannot qualify.
+    Unresolved review items also fail closed; not-applicable remains explicit and
+    distinct from missing or unresolved checks. -/
 def pairQualified (r : ValidationReport) : Bool :=
-  r.orderedChecks.all (fun entry => match entry.2 with | .fail _ => false | _ => true)
+  let names := r.orderedChecks.map Prod.fst
+  names == requiredCheckNames &&
+    r.orderedChecks.all (fun entry => match entry.2 with
+      | .pass _ => true
+      | .notApplicable _ => true
+      | .fail _ => false
+      | .unresolved _ => false)
 
 def samplePairInput : ValidationInput :=
   { nearTarget := sampleNearTermTarget
@@ -131,7 +189,12 @@ def samplePairInput : ValidationInput :=
     excludedScope12Bp := 500
     excludedScope3Bp := 500
     c2c3 := ⟨true, true, true, true⟩
-    sectorDeadline := none }
+    sectorDeadline := none
+    missingRelevantCategories := some 0
+    fossilFuelSales := some false
+    c7ExcludedScope3Bp := some 0
+    optionalEmissionsExcludedFromThresholds := true
+    pairYearOrderingConfirmed := false }
 
 /-- Regression: two near-term targets are rejected before other checks can qualify them. -/
 def twoNearTargets : ValidationInput :=
@@ -140,6 +203,53 @@ def twoNearTargets : ValidationInput :=
 example : pairQualified (validatePair twoNearTargets) = false := by decide
 example : (match checkShareInput 10001 with | .invalid _ => true | _ => false) = true := by decide
 example : (match checkShareInput 3999 with | .valid _ => true | _ => false) = true := by decide
-example : (validatePair samplePairInput).orderedChecks.length = 10 := by decide
+example : pairQualified ⟨[]⟩ = false := by decide
+/-- Conflict notice is explicit when reported C1/C2 scope evidence disagrees with the union of target scopes. -/
+example :
+  (validatePair { samplePairInput with c2c3 := { samplePairInput.c2c3 with scope1Tagged := false } }).orderedChecks.getD 6 ("", CheckResult.unresolved "") =
+    ("C1ScopeEvidenceConflict", CheckResult.fail "Conflict notice: C2/C3 scope evidence tags disagree with scopes declared across the near- and long-term targets") := by decide
+/- A general implication theorem over arbitrary reports is intentionally not claimed: `ValidationReport`
+   exposes an untyped list of string-keyed checks, so `pairQualified` can establish exact checklist
+   names and outcomes but cannot recover the originating `ValidationInput` or relate a report's C7
+   text/value to that input. The finite 10-cell `pairInputAt` cross-grid below is the verified
+   bounded evidence; proving the implication requires a dependent report carrying its validated input. -/
+/-- Missing evidence is unresolved, distinct from a verified empty missing-category set. -/
+example :
+  (validatePair { samplePairInput with missingRelevantCategories := none }).orderedChecks.getD 11 ("", CheckResult.unresolved "") = ("relevantCategories", CheckResult.unresolved "Review required: completeness of relevant scope-3 categories is unconfirmed") ∧
+  (validatePair { samplePairInput with missingRelevantCategories := some 0 }).orderedChecks.getD 11 ("", CheckResult.unresolved "") = ("relevantCategories", CheckResult.pass "No relevant scope-3 categories are reported missing") := by decide
+/-- C7 exclusion cap is 10% inclusive; unverified exclusions remain unresolved. -/
+example :
+  (validatePair { samplePairInput with c7ExcludedScope3Bp := some 1000 }).orderedChecks.getD 12 ("", CheckResult.unresolved "") = ("C7Exclusions", CheckResult.pass "C7 scope-3 exclusions are within 10%") ∧
+  (validatePair { samplePairInput with c7ExcludedScope3Bp := some 1001 }).orderedChecks.getD 12 ("", CheckResult.unresolved "") = ("C7Exclusions", CheckResult.fail "C7 scope-3 inventory and target-boundary exclusions exceed 10%") ∧
+  (validatePair { samplePairInput with c7ExcludedScope3Bp := none }).orderedChecks.getD 12 ("", CheckResult.unresolved "") = ("C7Exclusions", CheckResult.unresolved "C7 combined inventory/target-boundary exclusions are unverified") := by decide
+def pairInputAt (share coverage : Nat) : ValidationInput :=
+  { samplePairInput with
+    scope3Share := checkShareInput share
+    nearTarget := { sampleNearTermTarget with scopes := [Scope.scope1, Scope.scope2, Scope.scope3], coverageBp := 6700 }
+    longTarget := { sampleLongTermScope3Target with coverageBp := coverage }
+    pairYearOrderingConfirmed := true }
+
+/-- Acceptance grid: at both 3999 and 4000 bp, C7 independently fails below 9000
+    and passes at 9000/10000 when the other relevant conditions are valid. -/
+example :
+  pairQualified (validatePair (pairInputAt 3999 0)) = false ∧
+  pairQualified (validatePair (pairInputAt 3999 8999)) = false ∧
+  pairQualified (validatePair (pairInputAt 3999 9000)) = true ∧
+  pairQualified (validatePair (pairInputAt 3999 10000)) = true ∧
+  pairQualified (validatePair (pairInputAt 3999 10001)) = false ∧
+  pairQualified (validatePair (pairInputAt 4000 0)) = false ∧
+  pairQualified (validatePair (pairInputAt 4000 8999)) = false ∧
+  pairQualified (validatePair (pairInputAt 4000 9000)) = true ∧
+  pairQualified (validatePair (pairInputAt 4000 10000)) = true ∧
+  pairQualified (validatePair (pairInputAt 4000 10001)) = false := by decide
+/-- A 2025 long-term target paired with a 2030 near-term target is explicitly unresolved
+    until the chosen year convention is confirmed. -/
+example :
+  (validatePair { samplePairInput with
+    nearTarget := { sampleNearTermTarget with targetYear := 2030 }
+    longTarget := { sampleLongTermScope3Target with targetYear := 2025 }
+    pairYearOrderingConfirmed := false }).orderedChecks.any
+      (fun e => e.1 == "pairYearConvention" && match e.2 with | .unresolved _ => true | _ => false) = true := by decide
+
 
 end GlobalESGLean.Standards.SBTi

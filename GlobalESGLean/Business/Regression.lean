@@ -80,8 +80,9 @@ def boundaryCombinationPass : ValidationInput :=
     scope3Share := checkShareInput 4000
     excludedScope12Bp := 500
     excludedScope3Bp := 500
-    nearTarget := { sampleNearTermTarget with scopes := [Scope.scope3], coverageBp := 6700 }
-    longTarget := { sampleLongTermScope3Target with coverageBp := 9000 } }
+    nearTarget := { sampleNearTermTarget with scopes := [Scope.scope1, Scope.scope2, Scope.scope3], coverageBp := 6700 }
+    longTarget := { sampleLongTermScope3Target with coverageBp := 9000 }
+    pairYearOrderingConfirmed := true }
 
 example : pairQualified (validatePair boundaryCombinationPass) = true := by decide
 /-- Combined invalid share is a failed C4 input, not a below-trigger conclusion. -/
