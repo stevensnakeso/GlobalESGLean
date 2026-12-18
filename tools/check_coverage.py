@@ -8,6 +8,14 @@ def rows(p):
  try:
   with p.open(encoding='utf-8-sig',newline='') as f: d=csv.DictReader(f); return d.fieldnames or [],list(d)
  except Exception as x:e(p,1,f'CSV读取失败 {x}');return [],[]
+def reviewed_digest(rid, provision, binding, version):
+ # Review conclusion is deliberately excluded: digest binds the material's fixed fields.
+ fields = [version.get(rid, ()), provision.get(rid, {}).get('requirement',''),
+           provision.get(rid, {}).get('applicability',''), provision.get(rid, {}).get('conditions',''),
+           binding.get(rid, {}).get('module_path',''), binding.get(rid, {}).get('lean_declaration',''),
+           binding.get(rid, {}).get('positive_test',''), binding.get(rid, {}).get('negative_test',''),
+           binding.get(rid, {}).get('boundary_test','')]
+ return hashlib.sha256('\x1f'.join(str(x) for x in fields).encode()).hexdigest()
 def main():
  result={}
  seen_keys={}
@@ -72,7 +80,9 @@ def main():
   if 'module_path' in h:
    for n,r in enumerate(rs,2):
     vals={v.strip() for v in re.split(r'[;|]',r.get('module_path','')) if v.strip()}
-    if vals and not vals & module_set:e(p,n,f'缺失模块 {r.get("module_path","")}')
+    for module in vals:
+     if module not in module_set:e(p,n,f'缺失模块 {module}')
+     if not (R/module).is_file():e(p,n,f'模块路径不存在 {module}')
  provision={}; provision_keys={}; obligation={}
  for p in sorted((B/'provisions').glob('*.csv')):
   h,rs=rows(p)
@@ -83,7 +93,7 @@ def main():
    obligation[rid]=text
    k=(r.get('document_id','').strip(),r.get('version_or_period','').strip()); provision_keys[rid]=k
    if k not in ledger_keys:e(p,n,f'无匹配的主台账版本 {k[0]}/{k[1]}')
- binding_ids=set(); binding_status={}
+ binding_ids=set(); binding_status={}; binding_rows={}
  for p in sorted((B/'bindings').glob('*.csv')):
   h,rs=rows(p)
   if 'requirement_id' not in h:continue
@@ -94,7 +104,7 @@ def main():
    status=r.get('implementation','').strip().lower()
    if status not in ('implemented','partial','none'):e(p,n,f'非法实现状态 {status!r}；仅允许 implemented/partial/none')
    if rid in binding_status: e(p,n,f'重复映射 {rid}；要求每个条款恰有一条状态记录')
-   binding_status[rid]=status
+   binding_status[rid]=status; binding_rows[rid]=r
    if rid:
     for module in (x.strip() for x in re.split(r'[;|]',r.get('module_path','')) if x.strip()):
      if not (R/module).is_file():e(p,n,f'模块路径不存在 {module}')
@@ -115,7 +125,8 @@ def main():
     for x in ('lean_declaration','positive_test','negative_test','boundary_test','module_path'):
      if not r.get(x,'').strip() or r.get(x,'').strip().lower() in ('none','not applicable'):e(p,n,f'implemented 证据不足：{x}')
     refs={x.strip() for x in re.split(r'[;|]',r.get('module_path','')) if x.strip()}
-    if refs and not refs & module_set:e(p,n,f'implemented 模块未登记 {r.get("module_path","")}')
+    for module in refs:
+     if module not in module_set:e(p,n,f'implemented 模块未登记 {module}')
     for m in refs:
      if not (R/m).is_file():e(p,n,f'implemented 模块不存在 {m}')
  for rid,pr in provision.items():
@@ -134,6 +145,14 @@ def main():
    result_state=r.get('result','').strip().lower()
    statuses.setdefault(rid,set()).add(result_state)
    if result_state in ('pass','passed','approved'):
+    for field in ('reviewer','reviewed_on','evidence'):
+     if not r.get(field,'').strip():e(p,n,f'通过复核缺少 {field}（ID {rid}）')
+    if rid in provision:
+     digest=reviewed_digest(rid,provision,binding_rows,provision_keys)
+     expected=r.get('material_sha256','').strip().lower()
+     if expected and expected!=digest:e(p,n,f'复核材料摘要不匹配（ID {rid}）；材料已变更，需重审')
+     elif not expected:w(p,n,f'复核材料版本绑定待补（ID {rid}）：material_sha256 缺失')
+   if result_state in ('pass','passed','approved'):
     if r.get('revision','').strip()!=rid:w(p,n,f'复核 revision 未绑定 requirement_id {rid}；原通过记录待确认')
     commit=r.get('result_commit','').strip()
     if not re.fullmatch(r'[0-9a-fA-F]{7,40}',commit):e(p,n,f'无效 result_commit {commit}')
@@ -143,10 +162,8 @@ def main():
       q=subprocess.run(['git','cat-file','-e',commit+'^{commit}'],cwd=R,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
       if q.returncode:e(p,n,f'不存在的提交 result_commit {commit}')
   for rid,states in statuses.items():
-   if states & {'pass','passed','approved'} and 'pending' in states:e(p,1,f'矛盾复核状态 {rid}：同一复核表同时存在 pass 与 pending')
- # Limitation: reviews have no material hash; requirement text rewrites cannot be conclusively bound.
- if any(r.get('result','').strip().lower() in ('pass','passed','approved') for name in ('text','code') for r in rows(B/'reviews'/f'{name}.csv')[1]):
-  w(B/'reviews',1,'复核材料版本绑定待补：review 表无 material revision/hash；当前通过状态无法证明对应 provisions/bindings 内容')
+   if states & {'pass','passed','approved'} and states & {'pending','changes_requested'}:e(p,1,f'矛盾复核状态 {rid}：同一复核表同时存在相反结论')
+ 
 
  # report-linked downgrade: each binding declared implemented must map back to requirement state if present.
  for p in sorted((B/'bindings').glob('*.csv')):

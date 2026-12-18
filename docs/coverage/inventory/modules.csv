@@ -94,3 +94,6 @@ GlobalESGLean/Validation/AxiomAudit.lean,proposition-only,Counted once by canoni
 GlobalESGLean/Validation/BoundTheorems.lean,proposition-only,Counted once by canonical git-tracked path; translation/mirror variants retained as distinct paths only if independently tracked.
 GlobalESGLean/Validation/DomainReferenceExamples.lean,executable-rule,Counted once by canonical git-tracked path; translation/mirror variants retained as distinct paths only if independently tracked.
 GlobalESGLean/Validation/Rules.lean,executable-rule,Counted once by canonical git-tracked path; translation/mirror variants retained as distinct paths only if independently tracked.
+GlobalESGLean/Service/IndiaEnergyDisclosure.lean,executable-rule,Batch-02 A6 delivery; status pending review.
+GlobalESGLean/Service/IndiaPATDisclosure.lean,executable-rule,Batch-02 A6 delivery; status pending review.
+GlobalESGLean/Service/SBTiCoverageInput.lean,executable-rule,Batch-02 A6 delivery; status pending review.

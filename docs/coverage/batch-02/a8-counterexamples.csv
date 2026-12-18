@@ -1,0 +1,12 @@
+id,parent,case,expected,notes
+A8-P04-002-positive,A6-1,renewable-components-sum,consistent,"10+20+30=60 MWh; additive check only, no applicability inference"
+A8-P04-002-negative,A6-1,renewable-components-off-by-one,inconsistent,"10+20+29 differs from total 60 MWh"
+A8-P04-002-missing,A6-1,component-absent,missing component,"Missing value is Option.none; not imputed as zero"
+A8-P04-003-unit-mix,A6-1,mixed-energy-units,incomparable,"Same physical dimension but conversion not implemented; honest indeterminate result"
+A8-P06-001-unknown,A6-2,facility-unknown,unresolved,"No specified-facility claim without an explicit answer"
+A8-P06-002-negative-answer,A6-2,target-not-achieved,reported,"Not achieved is an answered outcome, not unanswered"
+A8-P06-002-conflict,A6-2,no-facility-not-achieved,conflict,"Independent contradictory-input notice"
+A8-P02-C6-3999,A6-3,share-3999-exception-absent,not-applicable,"Below 40 percent, explicit absence of exception"
+A8-P02-C6-4000-missing,A6-3,share-4000-coverage-missing,missingCoverage,"At trigger boundary, absence is not pass or zero"
+A8-P02-C6-zero,A6-3,share-4000-explicit-zero,belowThreshold,"Explicit zero differs from absent input"
+A8-P02-C6-upper,A6-3,coverage-10001,outOfRange,"Reject above bounded 10000 bp"

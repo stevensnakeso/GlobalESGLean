@@ -1,0 +1,11 @@
+document_id,version_or_period,valid_or_effective_from,valid_or_effective_to,issuer,official_source_url,local_file,status,notes,owner,wave,prior_finding,prior_blocker,prior_action,base_sha
+AU_ASIC_sustainability,2024-current,,,ASIC,https://asic.gov.au/regulatory-resources/sustainability-reporting/,,official-live-link-only,获取气候报告实施指引、过渡安排和更新。,A4,link-batch-2,,,,1a779ed26ffd9df46362d7289f52423269a75884
+BR_CVM_193,2023,2024-01-01,,CVM,https://conteudo.cvm.gov.br/legislacao/resolucoes/resolucao193.html,,official-live-link-only,IFRS S1/S2 adoption,A4,link-batch-2,,,,1a779ed26ffd9df46362d7289f52423269a75884
+CA_OSFI_B15,2023,,,OSFI,https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/climate-risk-management,,official-live-link-only,B-15 guideline and 2024 update on page,A4,link-batch-2,,,,1a779ed26ffd9df46362d7289f52423269a75884
+China_MOF_standards,current,,,财政部,https://kjs.mof.gov.cn/,,official-live-link-only,检索并保存《企业可持续披露准则——基本准则（试行）》及其后续具体准则、历史版。,A4,link-batch-2,,,,1a779ed26ffd9df46362d7289f52423269a75884
+China_exchange_ESG,2024-current,,,沪深交易所,https://www.sse.com.cn/lawandrules/sselawsrules/stocks/main/,,official-live-link-only,在规则库下载上交所可持续发展报告指引及深交所对应规则和历史版本。,A4,link-batch-2,,,,1a779ed26ffd9df46362d7289f52423269a75884
+India_BRSR_2024_2025-26,2024-2025/26,,,SEBI,https://www.sebi.gov.in/legal/circulars.html,,official-live-link-only,核对2024和2025-26 BRSR/BRSR Core适用更新，检索下载官方通告并确认年份齐备。,A4,link-batch-2,,,,1a779ed26ffd9df46362d7289f52423269a75884
+SG_MAS,current,,,MAS,https://www.mas.gov.sg/regulation/sustainability-reporting,,official-live-link-only,获取MAS现行可持续披露规则、过渡安排和历史版。,A4,link-batch-2,,,,1a779ed26ffd9df46362d7289f52423269a75884
+SG_SGX_Rule_711,2021-current,,,SGX,https://rulebook.sgx.com/rulebook/711a,,official-live-link-only,保存711A/711B现行条文及历史修订；用户所称第171条须进一步核对。,A4,link-batch-2,,,,1a779ed26ffd9df46362d7289f52423269a75884
+UK-FCA-SDR,2023 policy statement,2023-11-28,,FCA,https://www.fca.org.uk/publications/policy-statements/ps23-16,,official-live-link-only,Dynamic FCA page,A4,link-batch-2,,,,1a779ed26ffd9df46362d7289f52423269a75884
+US_CA_SB253,2023,2023-01-01,,California Legislature,https://leginfo.legislature.ca.gov/faces/billTextClient.xhtml?bill_id=202320240SB253,,official-live-link-only,Statutory HTML,A4,link-batch-2,,,,1a779ed26ffd9df46362d7289f52423269a75884

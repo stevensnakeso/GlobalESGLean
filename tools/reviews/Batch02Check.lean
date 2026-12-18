@@ -1,0 +1,55 @@
+import GlobalESGLean.All
+import GlobalESGLean.Service.IndiaEnergyDisclosure
+import GlobalESGLean.Service.IndiaPATDisclosure
+import GlobalESGLean.Service.SBTiCoverageInput
+import GlobalESGLean.Validation.BoundTheorems
+
+/-!
+# Batch 02 independent code review checks
+Anchored to baseline 1a779ed26ffd9df46362d7289f52423269a75884.
+Standalone: `PATH="$HOME/.elan/bin:$PATH" lake env lean tools/reviews/Batch02Check.lean`.
+These constructed distinguishing cases exercise public intake functions; they are
+not claims of full legal applicability or source-evidence validation.
+-/
+
+open GlobalESGLean.Service.IndiaEnergyDisclosure
+open GlobalESGLean.Service.IndiaPATDisclosure
+open GlobalESGLean.Service.SBTiCoverageInput
+
+-- P04: additive mismatch by exactly one, explicit zeros, and mixed units.
+example : additiveCheck ⟨some 60, .MWh⟩ [⟨some 10, .MWh⟩, ⟨some 20, .MWh⟩, ⟨some 29, .MWh⟩] = .inconsistent := by decide
+example : additiveCheck ⟨some 60, .MWh⟩ [⟨some 0, .MWh⟩, ⟨some 0, .MWh⟩, ⟨some 60, .MWh⟩] = .consistent := by decide
+example : additiveCheck ⟨some 60, .MWh⟩ [⟨some 20, .gigajoule⟩, ⟨some 40, .MWh⟩] = .incomparable := by decide
+example : additiveCheck ⟨some 0, .MWh⟩ [⟨some 0, .MWh⟩] = .consistent := by decide
+example : additiveCheck ⟨some 60, .MWh⟩ [⟨none, .MWh⟩] = .missing "component" := by decide
+example : intensity (some 3) (some 0) = none := by decide
+
+-- P06: no-facility/not-achieved has an explicit conflict signal, while
+-- not-achieved with an applicable facility is still a reported answer.
+example : targetFinding .no .notAchieved = .conflict := by decide
+example : targetFinding .yes .notAchieved = .reported := by decide
+example : targetFinding .yes .unanswered = .unresolved := by decide
+example : facilityFinding .unknown = .unresolved := by decide
+example : remedyFinding .explicitlyNone = .notReported := by decide
+example : remedyFinding .blank = .unresolved := by decide
+
+-- P02 C6 intake: complete boundary cross-product for 3999/4000 and
+-- exception false/true/unknown at missing coverage, plus explicit 0 and limits.
+example : evaluateC6 3999 (some false) none = .notApplicable "below 40% scope-3 share and exception confirmed absent" := by decide
+example : evaluateC6 3999 (some true) none = .missingCoverage := by decide
+example : evaluateC6 3999 none none = .applicabilityPending := by decide
+example : evaluateC6 4000 (some false) none = .missingCoverage := by decide
+example : evaluateC6 4000 (some true) none = .missingCoverage := by decide
+example : evaluateC6 4000 none none = .missingCoverage := by decide
+example : evaluateC6 4000 (some false) (some 0) = .belowThreshold 0 := by decide
+example : evaluateC6 4000 (some false) (some 6699) = .belowThreshold 6699 := by decide
+example : evaluateC6 4000 (some false) (some 6700) = .sufficient 6700 := by decide
+example : evaluateC6 3999 (some false) (some 10001) = .outOfRange 10001 := by decide
+example : evaluateC6 10001 (some false) none = .outOfRange 10001 := by decide
+
+-- The theorem's own hypotheses explicitly bound the triggered share.
+-- Existing pair-validation bound theorems remain available alongside the intake.
+#check GlobalESGLean.Validation.BoundTheorems.qualified_near_coverage_bounded
+#check GlobalESGLean.Validation.BoundTheorems.qualified_c6_lower
+
+#print axioms GlobalESGLean.Service.SBTiCoverageInput.missing_triggered_coverage_not_qualified

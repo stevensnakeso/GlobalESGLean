@@ -103,7 +103,7 @@ def stress_cases():
  ]
  ok=True
  for c in cases: ok &= run_stress_case(*c)
- ok &= run_stress_case('downgrade partial','bindings/P02.csv',lambda r:r[0].update(implementation='partial'),' ',False,lambda p:'7 部分' in p.read_text(encoding='utf-8'))
+ ok &= run_stress_case('downgrade partial','bindings/P02.csv',lambda r:r[0].update(implementation='partial'),' ',False,lambda p:'7 已实现 / 12 部分' in p.read_text(encoding='utf-8'))
  ok &= run_stress_case('delete text review','reviews/text.csv',lambda r:r.pop(0),'',False,lambda p:'双审（全部要求及推导项）' in p.read_text(encoding='utf-8'))
  return ok
 
@@ -150,7 +150,7 @@ def metric_and_generator_tests():
   shutil.copy(ROOT/'tools/generate_coverage.py',root/'tools/generate_coverage.py'); shutil.copytree(ROOT/'official_sources',root/'official_sources')
   gen=subprocess.run(['python3',str(root/'tools/generate_coverage.py')],capture_output=True,text=True)
   report=root/'docs/coverage/report.md'; body=report.read_text(encoding='utf-8') if report.exists() else ''
-  expected=['| 已核查结果数 | 46 条 |','| 正文可读版本 | 1/721 = 0.1% |','| 未核版本 | 718 |','| 已核实但正文不可读 | 2 |','| 待识别来源键 | 676 |','| 已下载记录 | 98 |','| 历史不完整但有文件 | 20 |','| 原文要求（kind=source） | 14 |','| 项目推导（derived/metadata） | 5 |','| 全部条款绑定状态 | 19 条 | 8 已实现 / 7 部分 / 4 未实现；状态读取 bindings/*.csv 的 implementation 列。 |','| 可执行原文要求 | 5/14 = 35.7% |','| 人工判断 / 未定 | 9 / 0 |','| 双审（全部要求及推导项） | 19/19 = 100.0% |','| 双审（原文要求） | 14/14 = 100.0% |','| 双审（项目推导/元数据） | 5/5 = 100.0% |','| 双审且已有实现 | 15/19 |']
+  expected=['| 已核查结果数 | 46 条 |','| 正文可读版本 | 1/721 = 0.1% |','| 未核版本 | 718 |','| 已核实但正文不可读 | 2 |','| 待识别来源键 | 676 |','| 已下载记录 | 98 |','| 历史不完整但有文件 | 20 |','| 原文要求（kind=source） | 17 |','| 项目推导（derived/metadata） | 6 |','| 全部条款绑定状态 | 23 条 |','| 可执行原文要求 | 5/17 = 29.4% |','| 人工判断 / 未定 | 12 / 0 |','| 双审（全部要求及推导项） | 19/23 = 82.6% |','| 双审（原文要求） | 14/17 = 82.4% |','| 双审（项目推导/元数据） | 5/6 = 83.3% |']
   ok=gen.returncode==0 and report.is_file() and all(x in body for x in expected)
   if not ok: print('missing full metric rows:',[x for x in expected if x not in body])
   bad=root/'tools/bad_generator.py'; bad.write_text("print('all done')\n",encoding='utf-8'); report.unlink(missing_ok=True)
