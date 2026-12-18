@@ -1,82 +1,746 @@
 # 覆盖率与自动验收报告
 
-> 本报告由 `python3 tools/generate_coverage.py` 生成；来源下载状态如实保留。未提供的范围/字段标为“未知”，不得解释为零。
+> 由 `python3 tools/generate_coverage.py` 生成。所有数量按不同键或唯一 requirement_id 计。
 
-## 手册第 6 节：四个问题
+## 手册第 6 节：核心统计
 
-| 问题 | 当前统计 | 口径 / 限制 |
+| 指标 | 当前值 | 口径 |
 |---|---:|---|
-| 44 条查了多少？ | 44 个唯一版本键；目标 44 条 | 只数 dispatch 中的唯一 `(document_id, version_or_period)`；不同分单表重复不重复计数。 |
-| 正文可用比例？ | 14/44 = 31.8% | `local_file` 有值仅表示登记了本地文件；不代表正文质量已核验。可核验正文状态未知。 |
-| 试点可执行比例？ | 10/18 条需求标为 executable = 55.6% | 只统计条款表 `automation=executable`；`human`、derived 等不计为完整执行。 |
-| 完整复核比例？ | 18/18 = 100.0% | 必须同时有 source_review、code_review 通过及结果 commit；当前 reviews 表缺失时为未知/0 条有证据，不等同于未复核。 |
+| 已核查结果数 | 46 条 | sources/*.csv 中具有 checked_on 的结果记录数（非分单数）。 |
+| 正文可读版本 | 1/721 = 0.1% | 已核实且有本地正文文件的不同版本键 / inventory 主台账版本键。 |
+| 未核版本 | 718 | 未有 content_verified 正向确认；不表示已确认缺失。 |
+| 已核实但正文不可读 | 2 | 主台账键中已核实但没有本地正文路径。 |
+| 待识别来源键 | 676 | 主台账版本键在 sources 结果表中无匹配。 |
+| 下载记录 | 118 | availability=available 或 ledger_status=downloaded 的主台账行数，独立列示。 |
+| 原文要求 | 14 | provisions 中 kind=source 的唯一 ID。 |
+| 可执行 | 5/14 = 35.7% | 仅 kind=source 且 automation=executable；排除 derived/metadata。 |
+| 人工判断 / 未定 / 部分实现 | 9 / 0 / 0 | 唯一 ID；部分实现由状态字段识别。 |
+| 完整双审 | 18/19 = 94.7% | text.csv 与 code.csv 均 result=pass 的 requirement_id 交集。 |
 
-## 按版本和试点
+- 实现模块记录：95 个不同路径。
 
-### 来源版本（dispatch 唯一键）
+## 版本结果
 
-| 文档 ID | 版本/期间 | 状态 | 本地证据 | 备注/阻塞 |
-|---|---|---|---|---|
-| CA-OSFI-B303 | edition represented by seed registry entry; historical coverage not established | history-not-complete | 未知 | This is the source already catalogued in registry.csv; previous editions were not exhaustively obtained in this pass. See official source for version history. |
-| CDSB-ISSB-Merger-2022 | 2022 | official-live-link-only | 未知 | CDSB consolidation announcement page |
-| EU-ESRS | Delegated Regulation 2023/2772 original OJ | official-live-link-only | 未知 | HTML page mirrored at eu/EU/ESRS-2023-2772.html (round2 browser capture); PDF endpoint blocked HTTP 202; no Wayback PDF snapshot available. |
-| EU-ESRS-2023 | edition represented by seed registry entry; historical coverage not established | history-not-complete | 未知 | This is the source already catalogued in registry.csv; previous editions were not exhaustively obtained in this pass. See official source for version history. |
-| GHG-Product-Standard | 2011 | official-live-link-only | 未知 | Official product standard page |
-| GHG-Value-Chain-Guidance | 2014 | official-live-link-only | 未知 | Official value chain guidance page |
-| GLOBAL-GHG-CORP | edition represented by seed registry entry; historical coverage not established | history-not-complete | official_sources/global/GHG_Protocol/GHG_Protocol_Corporate_Standard.pdf | This is the source already catalogued in registry.csv; previous editions were not exhaustively obtained in this pass. See official source for version history. |
-| GLOBAL-GRI-1 | edition represented by seed registry entry; historical coverage not established | history-not-complete | official_sources/global/GRI/GRI_1_Foundation_2021.pdf | This is the source already catalogued in registry.csv; previous editions were not exhaustively obtained in this pass. See official source for version history. |
-| GLOBAL-GRI-305 | edition represented by seed registry entry; historical coverage not established | history-not-complete | official_sources/global/GRI/history/GRI_305_Emissions_2016_zh.pdf | This is the source already catalogued in registry.csv; previous editions were not exhaustively obtained in this pass. See official source for version history. |
-| GRI-Industry-Series | 2022-2025 | official-live-link-only | 未知 | Industry standards catalogue |
-| HK-HKEX-CLIMATE-CONSULT-2024 | edition represented by seed registry entry; historical coverage not established | history-not-complete | official_sources/asia-pacific/HK/HKEX_Climate_Disclosure_Consultation_Conclusions_2024.pdf | This is the source already catalogued in registry.csv; previous editions were not exhaustively obtained in this pass. See official source for version history. |
-| HK-HKEX-CLIMATE-IG-2024 | edition represented by seed registry entry; historical coverage not established | history-not-complete | official_sources/asia-pacific/HK/HKEX_Climate_Disclosure_Implementation_Guidance_2024_en.pdf | This is the source already catalogued in registry.csv; previous editions were not exhaustively obtained in this pass. See official source for version history. |
-| HK-HKEX-CLIMATE-IG-2024-ZH | edition represented by seed registry entry; historical coverage not established | history-not-complete | official_sources/asia-pacific/HK/HKEX_Climate_Disclosure_Implementation_Guidance_2024_zh.pdf | This is the source already catalogued in registry.csv; previous editions were not exhaustively obtained in this pass. See official source for version history. |
-| HK-HKEX-ESG-CODE-C2 | edition represented by seed registry entry; historical coverage not established | history-not-complete | 未知 | This is the source already catalogued in registry.csv; previous editions were not exhaustively obtained in this pass. See official source for version history. |
-| HK-HKEX-FAQ-2026-EN | edition represented by seed registry entry; historical coverage not established | history-not-complete | official_sources/asia-pacific/HK/HKEX_ESG_Climate_FAQ_Consolidated_2026_en.pdf | This is the source already catalogued in registry.csv; previous editions were not exhaustively obtained in this pass. See official source for version history. |
-| HK-HKEX-FAQ-2026-ZH | edition represented by seed registry entry; historical coverage not established | history-not-complete | official_sources/asia-pacific/HK/HKEX_ESG_Climate_FAQ_Consolidated_2026_zh.pdf | This is the source already catalogued in registry.csv; previous editions were not exhaustively obtained in this pass. See official source for version history. |
-| HK-HKEX-GUIDANCE-ISSB-2024 | edition represented by seed registry entry; historical coverage not established | history-not-complete | official_sources/asia-pacific/HK/HKEX_ESG_Code_ISSB_Implementation_Guide_2025_en.pdf | This is the source already catalogued in registry.csv; previous editions were not exhaustively obtained in this pass. See official source for version history. |
-| HK-HKICPA-HKFRS-S1S2 | edition represented by seed registry entry; historical coverage not established | history-not-complete | 未知 | This is the source already catalogued in registry.csv; previous editions were not exhaustively obtained in this pass. See official source for version history. |
-| IFRS-S1-2023 | 2023 | official-live-link-only | 未知 | English PDF access requires IFRS navigator/download session; exact 2023 standard page retained |
-| IFRS-S2-2023 | 2023 | official-live-link-only | 未知 | English PDF access requires IFRS navigator/download session; exact 2023 standard page retained |
-| IN-SEBI-BRSR | edition represented by seed registry entry; historical coverage not established | history-not-complete | official_sources/asia-pacific/IN/India_SEBI_BRSR_Core_FAQ_2023.pdf | This is the source already catalogued in registry.csv; previous editions were not exhaustively obtained in this pass. See official source for version history. |
-| IND-SEBI-BRSR-CIRC-2023 | edition represented by seed registry entry; historical coverage not established | history-not-complete | official_sources/asia-pacific/IN/India_SEBI_BRSR_Core_Circular_2023.pdf | This is the source already catalogued in registry.csv; previous editions were not exhaustively obtained in this pass. See official source for version history. |
-| IND-SEBI-BRSR-FORMAT-2021 | edition represented by seed registry entry; historical coverage not established | history-not-complete | official_sources/asia-pacific/IN/India_SEBI_BRSR_Format_2021.pdf | This is the source already catalogued in registry.csv; previous editions were not exhaustively obtained in this pass. See official source for version history. |
-| IND-SEBI-BRSR-MEMO-2021 | edition represented by seed registry entry; historical coverage not established | history-not-complete | official_sources/asia-pacific/IN/India_SEBI_BRSR_2021_Memorandum.pdf | This is the source already catalogued in registry.csv; previous editions were not exhaustively obtained in this pass. See official source for version history. |
-| IND-SEBI-BRSR-REC-2024 | edition represented by seed registry entry; historical coverage not established | history-not-complete | official_sources/asia-pacific/IN/India_SEBI_BRSR_Recommendations_2024.pdf | This is the source already catalogued in registry.csv; previous editions were not exhaustively obtained in this pass. See official source for version history. |
-| ISSB-Adoption-Status-2023 | 2023 | official-live-link-only | 未知 | Jurisdictional adoption report is dynamic IFRS webpage |
-| Netherlands-ESG | framework | not-found | 未知 | Round2: no standalone national ESG framework; CSRD/ESRS applies via EU law. |
-| PCAF-Handbook-History | 2020-2023 | official-live-link-only | 未知 | Publication archive |
-| SASB-IFRS-Integration-Announcement | 2022 | official-live-link-only | 未知 | Announcement page |
-| SASB-Industry-Standards-History | 2018-2023 | official-live-link-only | 未知 | Standards catalogue is live/dynamic |
-| SBTi-FLAG-Guidance | 2022 | official-live-link-only | 未知 | Official FLAG guidance page/PDF requires browser access |
-| SBTi-Net-Zero-Updates | 2022-2024 | official-live-link-only | 未知 | Updates page |
-| SFDR-Review-Proposal-2025 | proposal (COM/2025/841) | official-live-link-only | 未知 | SFDR review proposal aligning with Omnibus simplification; proposal stage, not yet adopted (round3 survey). |
-| SG-MAS-SD | 2024-current | download-failed | 未知 | Invalid capture: title=Maintenance/robots=noindex, not a MAS rule page; exact operative rule and historical versions require manual retrieval. |
-| SG-MAS-SGX | edition represented by seed registry entry; historical coverage not established | download-failed | 未知 | Invalid capture: saved HTML title is Maintenance with robots=noindex, not a MAS/SGX sustainability rule page. Exact source page returned a maintenance response; obtain operative MAS/SGX rule and historical editions manually. |
-| Sweden-ESG | framework | not-found | 未知 | Round2: no standalone all-company framework; CSRD/ESRS; SOE sustainability reporting obligations. |
-| TCFD-Scenario-Analysis-Guidance | 2017 | official-live-link-only | 未知 | Official scenario analysis guidance link |
-| TCFD-Transfer-Announcement-2023 | 2023 | official-live-link-only | 未知 | FSB transfer and TCFD disbandment notice |
-| UK-Taxonomy | framework | not-found | 未知 | Round2: gov.uk consultation outcome (2025-07-15) concludes taxonomy would not be effective / not adopted. |
-| US-SEC-CLIMATE | Final rule 2024-03 | official-live-link-only | 未知 | Static download not obtained; check litigation and rescission status separately before applying |
-| US-SEC-CLIMATE-2024 | edition represented by seed registry entry; historical coverage not established | history-not-complete | 未知 | This is the source already catalogued in registry.csv; previous editions were not exhaustively obtained in this pass. See official source for version history. |
-| US_NJ_ESG | 2023 | not-found | 未知 | Round2 investigation: S2814 is STEM fellowship bill; no comprehensive NJ ESG law; sectoral disclosure only. |
-| US_OR_ESG | 2023 | not-found | 未知 | Round2 investigation: SB 543 is polystyrene/foodware, not ESG; no standalone Oregon ESG disclosure law verified. |
-| Ukraine-ESG | framework | not-found | 未知 | Round2: NSSMC/IFC describing guidance under development, not an issued instrument. |
-
-### 试点条款
-
-| Pilot | 来源版本 | 条款数 | 可执行 | 完整双审 | 未完成要求 / 阻塞 |
-|---|---|---:|---:|---:|---|
-| P01 | SBTi-Net-Zero-Standard-v1.1 / 2023 | 5 | 2 | 5 | P01-C4-002: validatePair models bool but source marks fossil-fuel exception not modeled<br>P01-C4-003: Coverage formalized, category completeness unresolved<br>P01-C5-001: Context for total-emissions denominator; coverage implementation needs exclusions accounted<br>P01-R2-001: Not required, encouraged if significant; may be targeted, but excluded from C6/C7 thresholds. |
-| P02 | SBTi-Net-Zero-Standard-v1.1 / 2023 | 2 | 2 | 2 | P02-C6-002: Implementation models branch; verify formal distinction in outputs |
-| P03 | SBTi-Net-Zero-Standard-v1.1 / 2023 | 3 | 2 | 3 | P03-C7-003: Include all relevant categories; missing relevant category evidence must be reviewed. |
-| P04 | SEBI-BRSR / 2021 BRSR format | 5 | 2 | 5 | P04-ENERGY-001: Disclose each and renewable total A+B+C; report energy in Joules or multiples.<br>P04-ENERGY-002: Disclose each and non-renewable total D+E+F.<br>P04-ENERGY-005: State whether external independent assessment/evaluation/assurance was carried out; if yes name agency. |
-| P05 | PCAF-Global-Standard-2022 / 2022 Part A, 2nd ed. | 3 | 2 | 3 | P05-SOV-001: Use PPP-adjusted GDP (international USD) as denominator in attribution; formula: sovereign debt exposure × Scope 1 emissions / PPP-adjusted GDP. |
-
-## 条款覆盖率与数据完整性
-
-条款覆盖率：**未知**。虽然已有 inventory 来源/文档可用性记录，但它们不是完整条款清点范围，且未提供范围完整性标志；现存 provision 表只是试点要求清单，不能据此声称覆盖率。
-
-- 来源工作表记录：48 行；dispatch 版本：44 个唯一键。状态分布：download-failed 2; history-not-complete 19; not-found 6; official-live-link-only 17.
-- `inventory/` 和 `reviews/` 表缺失时按“待补”处理；因此完整清点、双审通过均没有可核验证据。
-- 缺失不等于零：目前没有独立“未提供”的数值状态字段，不用 Nat/0 表示缺失。C6 覆盖字段若只允许 Nat，无法表达未提供；须以缺失标志/Option 化字段或显式 blocker 扩展，并保留失败样本。
-- 自动验收只校验 CSV 字段、键、关联、路径/摘要、日期与状态一致性；原文语义、版本法律效力、替代关系仍需 A7/A8 独立复核。
+| 文档 ID | 版本/期间 | 已核查 | 正文可读 |
+|---|---|---:|---:|
+| AE-ADX-ESG-2025 | June 2025 | 否 | 否 |
+| AE-DFM-ESG-2025 | 2025 | 否 | 否 |
+| AE-SCA-ESG-2021 | 2021 and updates | 否 | 否 |
+| AF-AO-ESG-current | current/unknown | 否 | 否 |
+| AF-AO-ESG-history | historical versions (search required) | 否 | 否 |
+| AF-APAC-COVERAGE | current | 否 | 否 |
+| AF-BF-ESG-current | current/unknown | 否 | 否 |
+| AF-BF-ESG-history | historical versions (search required) | 否 | 否 |
+| AF-BI-ESG-current | current/unknown | 否 | 否 |
+| AF-BI-ESG-history | historical versions (search required) | 否 | 否 |
+| AF-BJ-ESG-current | current/unknown | 否 | 否 |
+| AF-BJ-ESG-history | historical versions (search required) | 否 | 否 |
+| AF-BW-ESG-current | current/unknown | 否 | 否 |
+| AF-BW-ESG-history | historical versions (search required) | 否 | 否 |
+| AF-CD-ESG-current | current/unknown | 否 | 否 |
+| AF-CD-ESG-history | historical versions (search required) | 否 | 否 |
+| AF-CF-ESG-current | current/unknown | 否 | 否 |
+| AF-CF-ESG-history | historical versions (search required) | 否 | 否 |
+| AF-CG-ESG-current | current/unknown | 否 | 否 |
+| AF-CG-ESG-history | historical versions (search required) | 否 | 否 |
+| AF-CI-ESG-current | current/unknown | 否 | 否 |
+| AF-CI-ESG-history | historical versions (search required) | 否 | 否 |
+| AF-CM-ESG-current | current/unknown | 否 | 否 |
+| AF-CM-ESG-history | historical versions (search required) | 否 | 否 |
+| AF-CV-ESG-current | current/unknown | 否 | 否 |
+| AF-CV-ESG-history | historical versions (search required) | 否 | 否 |
+| AF-DJ-ESG-current | current/unknown | 否 | 否 |
+| AF-DJ-ESG-history | historical versions (search required) | 否 | 否 |
+| AF-DZ-ESG-current | current/unknown | 否 | 否 |
+| AF-DZ-ESG-history | historical versions (search required) | 否 | 否 |
+| AF-EG-ESG-current | current/unknown | 否 | 否 |
+| AF-EG-ESG-history | historical versions (search required) | 否 | 否 |
+| AF-ER-ESG-current | current/unknown | 否 | 否 |
+| AF-ER-ESG-history | historical versions (search required) | 否 | 否 |
+| AF-ET-ESG-current | current/unknown | 否 | 否 |
+| AF-ET-ESG-history | historical versions (search required) | 否 | 否 |
+| AF-GA-ESG-current | current/unknown | 否 | 否 |
+| AF-GA-ESG-history | historical versions (search required) | 否 | 否 |
+| AF-GH-ESG-current | current/unknown | 否 | 否 |
+| AF-GH-ESG-history | historical versions (search required) | 否 | 否 |
+| AF-GM-ESG-current | current/unknown | 否 | 否 |
+| AF-GM-ESG-history | historical versions (search required) | 否 | 否 |
+| AF-GN-ESG-current | current/unknown | 否 | 否 |
+| AF-GN-ESG-history | historical versions (search required) | 否 | 否 |
+| AF-GQ-ESG-current | current/unknown | 否 | 否 |
+| AF-GQ-ESG-history | historical versions (search required) | 否 | 否 |
+| AF-GW-ESG-current | current/unknown | 否 | 否 |
+| AF-GW-ESG-history | historical versions (search required) | 否 | 否 |
+| AF-KE-ESG-current | current/unknown | 否 | 否 |
+| AF-KE-ESG-history | historical versions (search required) | 否 | 否 |
+| AF-KM-ESG-current | current/unknown | 否 | 否 |
+| AF-KM-ESG-history | historical versions (search required) | 否 | 否 |
+| AF-LR-ESG-current | current/unknown | 否 | 否 |
+| AF-LR-ESG-history | historical versions (search required) | 否 | 否 |
+| AF-LS-ESG-current | current/unknown | 否 | 否 |
+| AF-LS-ESG-history | historical versions (search required) | 否 | 否 |
+| AF-LY-ESG-current | current/unknown | 否 | 否 |
+| AF-LY-ESG-history | historical versions (search required) | 否 | 否 |
+| AF-MA-ESG-current | current/unknown | 否 | 否 |
+| AF-MA-ESG-history | historical versions (search required) | 否 | 否 |
+| AF-MG-ESG-current | current/unknown | 否 | 否 |
+| AF-MG-ESG-history | historical versions (search required) | 否 | 否 |
+| AF-ML-ESG-current | current/unknown | 否 | 否 |
+| AF-ML-ESG-history | historical versions (search required) | 否 | 否 |
+| AF-MR-ESG-current | current/unknown | 否 | 否 |
+| AF-MR-ESG-history | historical versions (search required) | 否 | 否 |
+| AF-MU-ESG-current | current/unknown | 否 | 否 |
+| AF-MU-ESG-history | historical versions (search required) | 否 | 否 |
+| AF-MW-ESG-current | current/unknown | 否 | 否 |
+| AF-MW-ESG-history | historical versions (search required) | 否 | 否 |
+| AF-MZ-ESG-current | current/unknown | 否 | 否 |
+| AF-MZ-ESG-history | historical versions (search required) | 否 | 否 |
+| AF-NA-ESG-current | current/unknown | 否 | 否 |
+| AF-NA-ESG-history | historical versions (search required) | 否 | 否 |
+| AF-NE-ESG-current | current/unknown | 否 | 否 |
+| AF-NE-ESG-history | historical versions (search required) | 否 | 否 |
+| AF-NG-ESG-history | historical versions (search required) | 否 | 否 |
+| AF-RW-ESG-current | current/unknown | 否 | 否 |
+| AF-RW-ESG-history | historical versions (search required) | 否 | 否 |
+| AF-SC-ESG-current | current/unknown | 否 | 否 |
+| AF-SC-ESG-history | historical versions (search required) | 否 | 否 |
+| AF-SD-ESG-current | current/unknown | 否 | 否 |
+| AF-SD-ESG-history | historical versions (search required) | 否 | 否 |
+| AF-SL-ESG-current | current/unknown | 否 | 否 |
+| AF-SL-ESG-history | historical versions (search required) | 否 | 否 |
+| AF-SN-ESG-current | current/unknown | 否 | 否 |
+| AF-SN-ESG-history | historical versions (search required) | 否 | 否 |
+| AF-SO-ESG-current | current/unknown | 否 | 否 |
+| AF-SO-ESG-history | historical versions (search required) | 否 | 否 |
+| AF-SS-ESG-current | current/unknown | 否 | 否 |
+| AF-SS-ESG-history | historical versions (search required) | 否 | 否 |
+| AF-ST-ESG-current | current/unknown | 否 | 否 |
+| AF-ST-ESG-history | historical versions (search required) | 否 | 否 |
+| AF-SZ-ESG-current | current/unknown | 否 | 否 |
+| AF-SZ-ESG-history | historical versions (search required) | 否 | 否 |
+| AF-TD-ESG-current | current/unknown | 否 | 否 |
+| AF-TD-ESG-history | historical versions (search required) | 否 | 否 |
+| AF-TG-ESG-current | current/unknown | 否 | 否 |
+| AF-TG-ESG-history | historical versions (search required) | 否 | 否 |
+| AF-TN-ESG-current | current/unknown | 否 | 否 |
+| AF-TN-ESG-history | historical versions (search required) | 否 | 否 |
+| AF-TZ-ESG-current | current/unknown | 否 | 否 |
+| AF-TZ-ESG-history | historical versions (search required) | 否 | 否 |
+| AF-UG-ESG-current | current/unknown | 否 | 否 |
+| AF-UG-ESG-history | historical versions (search required) | 否 | 否 |
+| AF-ZA-ESG-history | historical versions (search required) | 否 | 否 |
+| AF-ZM-ESG-current | current/unknown | 否 | 否 |
+| AF-ZM-ESG-history | historical versions (search required) | 否 | 否 |
+| AF-ZW-ESG-current | current/unknown | 否 | 否 |
+| AF-ZW-ESG-history | historical versions (search required) | 否 | 否 |
+| AG_ECCB | current | 否 | 否 |
+| AR_CNVSF | current | 否 | 否 |
+| AR_ESG | current | 否 | 否 |
+| AS-APAC-COVERAGE | current | 否 | 否 |
+| AU-APAC-COVERAGE | current | 否 | 否 |
+| AU-ASIC-SR | edition represented by seed registry entry; historical coverage not established | 否 | 否 |
+| AU_ASIC_sustainability | 2024-current | 否 | 否 |
+| AU_ASX_CG | 4th edition | 否 | 否 |
+| AW_CBA | current | 否 | 否 |
+| BB_FSC | current | 否 | 否 |
+| BD-APAC-COVERAGE | current | 否 | 否 |
+| BD_BSEC_ESG | current | 否 | 否 |
+| BH-BHB-ESG | latest | 否 | 否 |
+| BM_BMA | current | 否 | 否 |
+| BN-APAC-COVERAGE | current | 否 | 否 |
+| BO_ASFI | current | 否 | 否 |
+| BR-CVM-193 | edition represented by seed registry entry; historical coverage not established | 否 | 否 |
+| BR-CVM-244 | edition represented by seed registry entry; historical coverage not established | 否 | 否 |
+| BR_B3_ESG | current | 否 | 否 |
+| BR_CVM193 | current | 否 | 否 |
+| BR_CVM244_local | 2026 | 否 | 否 |
+| BR_CVM_193 | 2023 | 否 | 否 |
+| BR_CVM_244 | 2026 | 否 | 否 |
+| BR_GREEN_TAXONOMY | 2023 | 否 | 否 |
+| BS_SC | current | 否 | 否 |
+| BT-APAC-COVERAGE | current | 否 | 否 |
+| BZ_IFS | current | 否 | 否 |
+| Belgium-ESG | framework | 否 | 否 |
+| CA-OSFI-B15-FR | 2023 | 否 | 否 |
+| CA-OSFI-B303 | edition represented by seed registry entry; historical coverage not established | 是 | 否 |
+| CA_CSA_NI51522 | 2019 | 否 | 否 |
+| CA_CSA_NI51_522 | 2019 | 否 | 否 |
+| CA_FED_NET_ZERO_ACT | 2016 | 否 | 否 |
+| CA_OSFI_B15 | 2023 | 否 | 否 |
+| CA_OSFI_B15_PDF | 2023 | 否 | 否 |
+| CA_OSFI_B15_history | 2021 | 否 | 否 |
+| CA_SUSTAINABLE_FINANCE | 2023 | 否 | 否 |
+| CC-APAC-COVERAGE | current | 否 | 否 |
+| CDSB-Framework-2019 | 2019 | 否 | 否 |
+| CDSB-ISSB-Merger-2022 | 2022 | 是 | 否 |
+| CI-BRVM-ESG | latest | 否 | 否 |
+| CK-APAC-COVERAGE | current | 否 | 否 |
+| CL_CMF461 | current | 否 | 否 |
+| CL_CMF_385_history | 2016-2021 | 否 | 否 |
+| CL_CMF_461 | 2021 | 否 | 否 |
+| CN-APAC-COVERAGE | current | 否 | 否 |
+| CN-ESG-APPLICATION-GUIDE | 2024 | 否 | 否 |
+| CN-MOF-BASIC | edition represented by seed registry entry; historical coverage not established | 否 | 否 |
+| CO_ESG | current | 否 | 否 |
+| CO_SFC_Circular029 | 2021 | 否 | 否 |
+| CO_SFC_ESG | current | 否 | 否 |
+| CR_SUGEVAL | current | 否 | 否 |
+| CSRD | 2022/2464 | 否 | 否 |
+| CU_BCC | current | 否 | 否 |
+| CW_CBCS | current | 否 | 否 |
+| CX-APAC-COVERAGE | current | 否 | 否 |
+| China_MOF_standards | current | 否 | 否 |
+| China_exchange_ESG | 2024-current | 否 | 否 |
+| China_green_catalog | 2021 | 否 | 否 |
+| Climate-Delegated | EU 2021/2139 | 否 | 否 |
+| Complementary-Delegated | EU 2023/2485 | 否 | 否 |
+| DM_ECCB | current | 否 | 否 |
+| DO_SIV | current | 否 | 否 |
+| Denmark-ESG | framework | 否 | 否 |
+| EC_SCVS | current | 否 | 否 |
+| EG-FRA-ESG | latest | 否 | 否 |
+| ESRS | EU 2023/2772 | 否 | 否 |
+| ESRS-amendment | EU 2025/1416 | 否 | 否 |
+| EU-CLIMATE-DEL-2021 | enacted OJ text | 否 | 否 |
+| EU-COMPL-DEL-2023 | enacted OJ text | 否 | 否 |
+| EU-CSRD | 2022/2464 | 否 | 否 |
+| EU-CSRD-2022 | enacted OJ text | 否 | 否 |
+| EU-Climate-Delegated | EU 2021/2139 | 否 | 否 |
+| EU-Complementary | EU 2023/2485 | 否 | 否 |
+| EU-Disclosure | EU 2021/2178 | 否 | 否 |
+| EU-ESRS | Consolidated version 2025-01-01 | 否 | 否 |
+| EU-ESRS | Delegated Regulation 2023/2772 original OJ | 是 | 否 |
+| EU-ESRS | Delegated Regulation 2025/1416 stop-the-clock amendment | 否 | 否 |
+| EU-ESRS-2023 | edition represented by seed registry entry; historical coverage not established | 是 | 否 |
+| EU-ESRS-2023 | enacted OJ text | 否 | 否 |
+| EU-NFRD | 2014/95/EU | 否 | 否 |
+| EU-NFRD-2014 | enacted OJ text | 否 | 否 |
+| EU-SFDR | EU 2019/2088 | 否 | 否 |
+| EU-SFDR-2019 | enacted OJ text | 否 | 否 |
+| EU-TAX-DISC-2021 | enacted OJ text | 否 | 否 |
+| EU-TAX-REPORTING-2020 | enacted OJ text | 否 | 否 |
+| EU-TAXONOMY-2020 | enacted OJ text | 否 | 否 |
+| EU-Taxonomy | EU 2020/852 | 否 | 否 |
+| EU27-AT-CSRD-SEARCH | CSRD transposition verification pending | 否 | 否 |
+| EU27-BE-CSRD-SEARCH | CSRD transposition verification pending | 否 | 否 |
+| EU27-BG-CSRD-SEARCH | CSRD transposition verification pending | 否 | 否 |
+| EU27-CY-CSRD-SEARCH | CSRD transposition verification pending | 否 | 否 |
+| EU27-CZ-CSRD-SEARCH | CSRD transposition verification pending | 否 | 否 |
+| EU27-DE-CSRD-SEARCH | CSRD transposition verification pending | 否 | 否 |
+| EU27-DK-CSRD-SEARCH | CSRD transposition verification pending | 否 | 否 |
+| EU27-EE-CSRD-SEARCH | CSRD transposition verification pending | 否 | 否 |
+| EU27-ES-CSRD-SEARCH | CSRD transposition verification pending | 否 | 否 |
+| EU27-FI-CSRD-SEARCH | CSRD transposition verification pending | 否 | 否 |
+| EU27-FR-CSRD-SEARCH | CSRD transposition verification pending | 否 | 否 |
+| EU27-GR-CSRD-SEARCH | CSRD transposition verification pending | 否 | 否 |
+| EU27-HISTORICAL | NFRD 2014/95/EU transpositions | 否 | 否 |
+| EU27-HR-CSRD-SEARCH | CSRD transposition verification pending | 否 | 否 |
+| EU27-HU-CSRD-SEARCH | CSRD transposition verification pending | 否 | 否 |
+| EU27-IE-CSRD-SEARCH | CSRD transposition verification pending | 否 | 否 |
+| EU27-IT-CSRD-SEARCH | CSRD transposition verification pending | 否 | 否 |
+| EU27-LT-CSRD-SEARCH | CSRD transposition verification pending | 否 | 否 |
+| EU27-LU-CSRD-SEARCH | CSRD transposition verification pending | 否 | 否 |
+| EU27-LV-CSRD-SEARCH | CSRD transposition verification pending | 否 | 否 |
+| EU27-MT-CSRD-SEARCH | CSRD transposition verification pending | 否 | 否 |
+| EU27-NL-CSRD-SEARCH | CSRD transposition verification pending | 否 | 否 |
+| EU27-PL-CSRD-SEARCH | CSRD transposition verification pending | 否 | 否 |
+| EU27-PT-CSRD-SEARCH | CSRD transposition verification pending | 否 | 否 |
+| EU27-RO-CSRD-SEARCH | CSRD transposition verification pending | 否 | 否 |
+| EU27-SE-CSRD-SEARCH | CSRD transposition verification pending | 否 | 否 |
+| EU27-SI-CSRD-SEARCH | CSRD transposition verification pending | 否 | 否 |
+| EU27-SK-CSRD-SEARCH | CSRD transposition verification pending | 否 | 否 |
+| EU27-TRANSPOSITION | CSRD-2022/2464 member-state transposition status | 否 | 否 |
+| FJ-APAC-COVERAGE | current | 否 | 否 |
+| FM-APAC-COVERAGE | current | 否 | 否 |
+| Finland-ESG | framework | 否 | 否 |
+| France-AGEC | 2020 | 否 | 否 |
+| France-Transition-law | 2015 | 否 | 否 |
+| GD_ECCB | current | 否 | 否 |
+| GH-GSE-ESG | latest | 否 | 否 |
+| GHG-CORP | Corporate Accounting and Reporting Standard 2004 revised edition | 否 | 否 |
+| GHG-Corporate-Standard | 2004 | 否 | 否 |
+| GHG-Product-Standard | 2011 | 是 | 否 |
+| GHG-SCOPE2 | Scope 2 Guidance 2015 | 否 | 否 |
+| GHG-SCOPE2 | Scope 2 Revision Guide Framework 2024 | 否 | 否 |
+| GHG-SCOPE3 | Corporate Value Chain (Scope 3) Standard 2011 | 否 | 否 |
+| GHG-Scope2-Guidance | 2015 | 否 | 否 |
+| GHG-Scope2-Revision | 2024 | 否 | 否 |
+| GHG-Scope3-Standard | 2011 | 否 | 否 |
+| GHG-Value-Chain-Guidance | 2014 | 是 | 否 |
+| GLOBAL-GHG-CORP | edition represented by seed registry entry; historical coverage not established | 是 | 否 |
+| GLOBAL-GRI-1 | edition represented by seed registry entry; historical coverage not established | 是 | 否 |
+| GLOBAL-GRI-305 | edition represented by seed registry entry; historical coverage not established | 是 | 否 |
+| GLOBAL-IFRS-S1S2 | edition represented by seed registry entry; historical coverage not established | 否 | 否 |
+| GL_GOV | current | 否 | 否 |
+| GRI-1 | Foundation 2021 | 否 | 否 |
+| GRI-1-Foundation-2021 | 2021 | 否 | 否 |
+| GRI-102 | Climate Change 2025 GSSB approved text | 否 | 否 |
+| GRI-102 | Climate Change and Just Transition 2025 earlier approval draft | 否 | 否 |
+| GRI-102-Climate-Change-2025 | 2025 | 否 | 否 |
+| GRI-305 | Emissions 2016 Chinese | 否 | 否 |
+| GRI-305 | Emissions 2016 English | 否 | 否 |
+| GRI-305-Emissions-2016-en | 2016 | 否 | 否 |
+| GRI-305-Emissions-2016-zh | 2016 | 否 | 否 |
+| GRI-Industry-Series | 2022-2025 | 是 | 否 |
+| GT_BV_guide | current | 否 | 否 |
+| GU-APAC-COVERAGE | current | 否 | 否 |
+| GY_BOI | current | 否 | 否 |
+| Germany-FCSG | 2021 | 否 | 否 |
+| HK-APAC-COVERAGE | current | 否 | 否 |
+| HK-EEB-EMSD-BLDG-GHG-2026 | edition represented by seed registry entry; historical coverage not established | 否 | 否 |
+| HK-FSTB-ROADMAP-2024 | edition represented by seed registry entry; historical coverage not established | 否 | 否 |
+| HK-FSTB-ROADMAP-2024-ZH | edition represented by seed registry entry; historical coverage not established | 否 | 否 |
+| HK-HKEX-CLIMATE-CONSULT-2024 | edition represented by seed registry entry; historical coverage not established | 是 | 否 |
+| HK-HKEX-CLIMATE-IG-2024 | edition represented by seed registry entry; historical coverage not established | 是 | 否 |
+| HK-HKEX-CLIMATE-IG-2024-ZH | edition represented by seed registry entry; historical coverage not established | 是 | 否 |
+| HK-HKEX-ESG-CODE-C2 | edition represented by seed registry entry; historical coverage not established | 是 | 否 |
+| HK-HKEX-FAQ-2026-EN | edition represented by seed registry entry; historical coverage not established | 是 | 否 |
+| HK-HKEX-FAQ-2026-ZH | edition represented by seed registry entry; historical coverage not established | 是 | 否 |
+| HK-HKEX-GUIDANCE-ISSB-2024 | edition represented by seed registry entry; historical coverage not established | 是 | 否 |
+| HK-HKICPA-GUIDANCE-PART1-2025 | edition represented by seed registry entry; historical coverage not established | 否 | 否 |
+| HK-HKICPA-GUIDANCE-PART2-2025 | edition represented by seed registry entry; historical coverage not established | 否 | 否 |
+| HK-HKICPA-HKFRS-S1S2 | edition represented by seed registry entry; historical coverage not established | 是 | 否 |
+| HK-HKICPA-UPDATE-319 | edition represented by seed registry entry; historical coverage not established | 否 | 否 |
+| HKEX-APP-C2 | 2023-12-31 snapshot | 否 | 否 |
+| HKEX-APP-C2 | 2023-12-31 snapshot (Traditional Chinese) | 否 | 否 |
+| HKEX-APP-C2 | 2025 climate amendments/current text | 否 | 否 |
+| HKEX-APP-C2-ZH-ALT | 2023-12-31 snapshot (Traditional Chinese) | 否 | 否 |
+| HKEX-C2-2025 | 2025-current | 否 | 否 |
+| HKEX-ESG-ISSB | edition represented by seed registry entry; historical coverage not established | 否 | 否 |
+| HKEX-ESG-REV | 2015 consultation conclusions | 否 | 否 |
+| HKEX-ESG-REV | 2019 consultation conclusions | 否 | 否 |
+| HKEX-ESG-REV | 2019 consultation conclusions (Traditional Chinese) | 否 | 否 |
+| HKEX-ESG-REV | 2019 consultation conclusions Traditional Chinese | 否 | 否 |
+| HM-APAC-COVERAGE | current | 否 | 否 |
+| HN_CNBS | current | 否 | 否 |
+| HT_BRH | current | 否 | 否 |
+| ICMA-GBP-2014 | 2014 | 否 | 否 |
+| ICMA-GBP-2017 | 2017 | 否 | 否 |
+| ICMA-GBP-2021 | 2021 | 否 | 否 |
+| ICMA-GSS-2023 | 2023 | 否 | 否 |
+| ICMA-SLBP-2017 | 2017 | 否 | 否 |
+| ICMA-SLBP-2020 | 2020 | 否 | 否 |
+| ICMA-SLBP-2023 | 2023 | 否 | 否 |
+| ICMA-SLLP | 2020 | 否 | 否 |
+| ID-APAC-COVERAGE | current | 否 | 否 |
+| ID-OJK-POJK-51 | 2017-current | 否 | 否 |
+| IDX_sustainability | 2021-current | 否 | 否 |
+| IFRS-S1-2023 | 2023 | 是 | 否 |
+| IFRS-S2-2023 | 2023 | 是 | 否 |
+| IL-TASE-ESG-2023 | 2023 onward | 否 | 否 |
+| IN-APAC-COVERAGE | current | 否 | 否 |
+| IN-SEBI-BRSR | edition represented by seed registry entry; historical coverage not established | 是 | 否 |
+| IN-SEBI-BRSR-CORE | 2023 | 否 | 否 |
+| IN-SEBI-BRSR-INDSTD | 2024 | 否 | 否 |
+| IND-SEBI-BRSR-CIRC-2023 | edition represented by seed registry entry; historical coverage not established | 是 | 否 |
+| IND-SEBI-BRSR-FORMAT-2021 | edition represented by seed registry entry; historical coverage not established | 是 | 否 |
+| IND-SEBI-BRSR-MEMO-2021 | edition represented by seed registry entry; historical coverage not established | 是 | 否 |
+| IND-SEBI-BRSR-REC-2024 | edition represented by seed registry entry; historical coverage not established | 是 | 否 |
+| IR-APAC-COVERAGE | current | 否 | 否 |
+| ISSB-Adoption-Status-2023 | 2023 | 是 | 否 |
+| India_BRSR_2024_2025-26 | 2024-2025/26 | 否 | 否 |
+| Ireland-ESG | framework | 否 | 否 |
+| Italy-ESG | framework | 否 | 否 |
+| JM_FSC | current | 否 | 否 |
+| JP-APAC-COVERAGE | current | 否 | 否 |
+| JP-MOE-GF | 2022 (English PDF; originally labelled 2024) | 否 | 否 |
+| JP-MOE-GF | Green Bond Guidelines 2017 | 否 | 否 |
+| JP-MOE-GF | Green Bond and Sustainability-Linked Bond Guidelines 2020 | 否 | 否 |
+| JP-MOE-GF | Green Bond and Sustainability-Linked Bond Guidelines 2022 (Japanese) | 否 | 否 |
+| JP-MOE-GF | Green Bond and Sustainability-Linked Bond/Loan Guidelines 2026 | 否 | 否 |
+| JP-MOE-GF-2022-EN | 2022 (English PDF; originally labelled 2024) | 否 | 否 |
+| JP-MOE-GF-2022-JA | 2022 Japanese | 否 | 否 |
+| Japan_JBRC_guidance | current | 否 | 否 |
+| Japan_METI_green_guidelines | current | 否 | 否 |
+| Japan_TSE_climate | current | 否 | 否 |
+| KE-NSE-ESG-2021 | November 2021 | 否 | 否 |
+| KG-APAC-COVERAGE | current | 否 | 否 |
+| KH-APAC-COVERAGE | current | 否 | 否 |
+| KI-APAC-COVERAGE | current | 否 | 否 |
+| KN_ECCB | current | 否 | 否 |
+| KP-APAC-COVERAGE | current | 否 | 否 |
+| KR-APAC-COVERAGE | current | 否 | 否 |
+| KW-BK-ESG | latest | 否 | 否 |
+| KY_CIMA | current | 否 | 否 |
+| KZ-APAC-COVERAGE | current | 否 | 否 |
+| Korea_KESG | current | 否 | 否 |
+| Korea_KRX_ESG | current | 否 | 否 |
+| Korea_Ktaxonomy | current | 否 | 否 |
+| LA-APAC-COVERAGE | current | 否 | 否 |
+| LC_ECCB | current | 否 | 否 |
+| LK-APAC-COVERAGE | current | 否 | 否 |
+| LK_CSE_ESG | current | 否 | 否 |
+| M49-AE-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-AG | M49-current | 否 | 否 |
+| M49-AI | M49-current | 否 | 否 |
+| M49-ALA | 2026 inventory | 否 | 否 |
+| M49-ALB | 2026 inventory | 否 | 否 |
+| M49-AM-ESG-current | current/unknown | 否 | 否 |
+| M49-AM-ESG-history | historical versions (search required) | 否 | 否 |
+| M49-AM-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-AND | 2026 inventory | 否 | 否 |
+| M49-AO-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-AR | M49-current | 否 | 否 |
+| M49-AUT | 2026 inventory | 否 | 否 |
+| M49-AW | M49-current | 否 | 否 |
+| M49-AZ-ESG-current | current/unknown | 否 | 否 |
+| M49-AZ-ESG-history | historical versions (search required) | 否 | 否 |
+| M49-AZ-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-BB | M49-current | 否 | 否 |
+| M49-BEL | 2026 inventory | 否 | 否 |
+| M49-BF-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-BGR | 2026 inventory | 否 | 否 |
+| M49-BH-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-BI-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-BIH | 2026 inventory | 否 | 否 |
+| M49-BJ-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-BL | M49-current | 否 | 否 |
+| M49-BLR | 2026 inventory | 否 | 否 |
+| M49-BM | M49-current | 否 | 否 |
+| M49-BO | M49-current | 否 | 否 |
+| M49-BQ | M49-current | 否 | 否 |
+| M49-BR | M49-current | 否 | 否 |
+| M49-BS | M49-current | 否 | 否 |
+| M49-BV | M49-current | 否 | 否 |
+| M49-BW-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-BZ | M49-current | 否 | 否 |
+| M49-CA | M49-current | 否 | 否 |
+| M49-CD-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-CF-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-CG-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-CHE | 2026 inventory | 否 | 否 |
+| M49-CI-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-CL | M49-current | 否 | 否 |
+| M49-CM-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-CO | M49-current | 否 | 否 |
+| M49-CR | M49-current | 否 | 否 |
+| M49-CU | M49-current | 否 | 否 |
+| M49-CV-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-CW | M49-current | 否 | 否 |
+| M49-CY-ESG-current | current/unknown | 否 | 否 |
+| M49-CY-ESG-history | historical versions (search required) | 否 | 否 |
+| M49-CY-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-CZE | 2026 inventory | 否 | 否 |
+| M49-DEU | 2026 inventory | 否 | 否 |
+| M49-DJ-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-DM | M49-current | 否 | 否 |
+| M49-DNK | 2026 inventory | 否 | 否 |
+| M49-DO | M49-current | 否 | 否 |
+| M49-DZ-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-EC | M49-current | 否 | 否 |
+| M49-EG-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-EH-ESG-current | current/unknown | 否 | 否 |
+| M49-EH-ESG-history | historical versions (search required) | 否 | 否 |
+| M49-EH-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-ER-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-ESP | 2026 inventory | 否 | 否 |
+| M49-EST | 2026 inventory | 否 | 否 |
+| M49-ET-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-FIN | 2026 inventory | 否 | 否 |
+| M49-FK | M49-current | 否 | 否 |
+| M49-FRA | 2026 inventory | 否 | 否 |
+| M49-FRO | 2026 inventory | 否 | 否 |
+| M49-GA-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-GBR | 2026 inventory | 否 | 否 |
+| M49-GD | M49-current | 否 | 否 |
+| M49-GE-ESG-current | current/unknown | 否 | 否 |
+| M49-GE-ESG-history | historical versions (search required) | 否 | 否 |
+| M49-GE-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-GF | M49-current | 否 | 否 |
+| M49-GGY | 2026 inventory | 否 | 否 |
+| M49-GH-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-GIB | 2026 inventory | 否 | 否 |
+| M49-GL | M49-current | 否 | 否 |
+| M49-GM-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-GN-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-GP | M49-current | 否 | 否 |
+| M49-GQ-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-GRC | 2026 inventory | 否 | 否 |
+| M49-GS | M49-current | 否 | 否 |
+| M49-GT | M49-current | 否 | 否 |
+| M49-GW-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-GY | M49-current | 否 | 否 |
+| M49-HN | M49-current | 否 | 否 |
+| M49-HRV | 2026 inventory | 否 | 否 |
+| M49-HT | M49-current | 否 | 否 |
+| M49-HUN | 2026 inventory | 否 | 否 |
+| M49-IL-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-IMN | 2026 inventory | 否 | 否 |
+| M49-IO-ESG-current | current/unknown | 否 | 否 |
+| M49-IO-ESG-history | historical versions (search required) | 否 | 否 |
+| M49-IO-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-IQ-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-IRL | 2026 inventory | 否 | 否 |
+| M49-ISL | 2026 inventory | 否 | 否 |
+| M49-ITA | 2026 inventory | 否 | 否 |
+| M49-JEY | 2026 inventory | 否 | 否 |
+| M49-JM | M49-current | 否 | 否 |
+| M49-JO-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-KE-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-KM-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-KN | M49-current | 否 | 否 |
+| M49-KW-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-KY | M49-current | 否 | 否 |
+| M49-LB-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-LC | M49-current | 否 | 否 |
+| M49-LIE | 2026 inventory | 否 | 否 |
+| M49-LR-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-LS-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-LTU | 2026 inventory | 否 | 否 |
+| M49-LUX | 2026 inventory | 否 | 否 |
+| M49-LVA | 2026 inventory | 否 | 否 |
+| M49-LY-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-MA-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-MCO | 2026 inventory | 否 | 否 |
+| M49-MDA | 2026 inventory | 否 | 否 |
+| M49-MF | M49-current | 否 | 否 |
+| M49-MG-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-MKD | 2026 inventory | 否 | 否 |
+| M49-ML-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-MLT | 2026 inventory | 否 | 否 |
+| M49-MNE | 2026 inventory | 否 | 否 |
+| M49-MQ | M49-current | 否 | 否 |
+| M49-MR-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-MS | M49-current | 否 | 否 |
+| M49-MU-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-MW-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-MX | M49-current | 否 | 否 |
+| M49-MZ-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-NA-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-NE-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-NG-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-NI | M49-current | 否 | 否 |
+| M49-NLD | 2026 inventory | 否 | 否 |
+| M49-NOR | 2026 inventory | 否 | 否 |
+| M49-OM-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-PA | M49-current | 否 | 否 |
+| M49-PE | M49-current | 否 | 否 |
+| M49-PM | M49-current | 否 | 否 |
+| M49-POL | 2026 inventory | 否 | 否 |
+| M49-PR | M49-current | 否 | 否 |
+| M49-PRT | 2026 inventory | 否 | 否 |
+| M49-PS-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-PY | M49-current | 否 | 否 |
+| M49-QA-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-RE-ESG-current | current/unknown | 否 | 否 |
+| M49-RE-ESG-history | historical versions (search required) | 否 | 否 |
+| M49-RE-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-ROU | 2026 inventory | 否 | 否 |
+| M49-RUS | 2026 inventory | 否 | 否 |
+| M49-RW-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-SA-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-SC-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-SD-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-SH-ESG-current | current/unknown | 否 | 否 |
+| M49-SH-ESG-history | historical versions (search required) | 否 | 否 |
+| M49-SH-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-SJM | 2026 inventory | 否 | 否 |
+| M49-SL-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-SMR | 2026 inventory | 否 | 否 |
+| M49-SN-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-SO-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-SR | M49-current | 否 | 否 |
+| M49-SRB | 2026 inventory | 否 | 否 |
+| M49-SS-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-ST-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-SV | M49-current | 否 | 否 |
+| M49-SVK | 2026 inventory | 否 | 否 |
+| M49-SVN | 2026 inventory | 否 | 否 |
+| M49-SWE | 2026 inventory | 否 | 否 |
+| M49-SX | M49-current | 否 | 否 |
+| M49-SY-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-SZ-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-TC | M49-current | 否 | 否 |
+| M49-TD-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-TF-ESG-current | current/unknown | 否 | 否 |
+| M49-TF-ESG-history | historical versions (search required) | 否 | 否 |
+| M49-TF-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-TG-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-TN-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-TR-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-TT | M49-current | 否 | 否 |
+| M49-TZ-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-UG-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-UKR | 2026 inventory | 否 | 否 |
+| M49-US | M49-current | 否 | 否 |
+| M49-UY | M49-current | 否 | 否 |
+| M49-VAT | 2026 inventory | 否 | 否 |
+| M49-VC | M49-current | 否 | 否 |
+| M49-VE | M49-current | 否 | 否 |
+| M49-VG | M49-current | 否 | 否 |
+| M49-VI | M49-current | 否 | 否 |
+| M49-YE-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-YT-ESG-current | current/unknown | 否 | 否 |
+| M49-YT-ESG-history | historical versions (search required) | 否 | 否 |
+| M49-YT-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-ZA-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-ZM-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-ZW-inventory | UN M49 current scope inventory | 否 | 否 |
+| M49-audit | UN M49 overview checked 2026-12-15 | 否 | 否 |
+| MA-CMAS-ESG | latest | 否 | 否 |
+| ME-AE-ESG-history | historical versions (search required) | 否 | 否 |
+| ME-BH-ESG-current | current/unknown | 否 | 否 |
+| ME-BH-ESG-history | historical versions (search required) | 否 | 否 |
+| ME-IL-ESG-current | current/unknown | 否 | 否 |
+| ME-IL-ESG-history | historical versions (search required) | 否 | 否 |
+| ME-IQ-ESG-current | current/unknown | 否 | 否 |
+| ME-IQ-ESG-history | historical versions (search required) | 否 | 否 |
+| ME-JO-ESG-current | current/unknown | 否 | 否 |
+| ME-JO-ESG-history | historical versions (search required) | 否 | 否 |
+| ME-KW-ESG-current | current/unknown | 否 | 否 |
+| ME-KW-ESG-history | historical versions (search required) | 否 | 否 |
+| ME-LB-ESG-current | current/unknown | 否 | 否 |
+| ME-LB-ESG-history | historical versions (search required) | 否 | 否 |
+| ME-OM-ESG-current | current/unknown | 否 | 否 |
+| ME-OM-ESG-history | historical versions (search required) | 否 | 否 |
+| ME-PS-ESG-current | current/unknown | 否 | 否 |
+| ME-PS-ESG-history | historical versions (search required) | 否 | 否 |
+| ME-QA-ESG-current | current/unknown | 否 | 否 |
+| ME-QA-ESG-history | historical versions (search required) | 否 | 否 |
+| ME-SA-ESG-current | current/unknown | 否 | 否 |
+| ME-SA-ESG-history | historical versions (search required) | 否 | 否 |
+| ME-SY-ESG-current | current/unknown | 否 | 否 |
+| ME-SY-ESG-history | historical versions (search required) | 否 | 否 |
+| ME-TR-ESG-current | current/unknown | 否 | 否 |
+| ME-TR-ESG-history | historical versions (search required) | 否 | 否 |
+| ME-YE-ESG-current | current/unknown | 否 | 否 |
+| ME-YE-ESG-history | historical versions (search required) | 否 | 否 |
+| MH-APAC-COVERAGE | current | 否 | 否 |
+| MM-APAC-COVERAGE | current | 否 | 否 |
+| MN-APAC-COVERAGE | current | 否 | 否 |
+| MO-APAC-COVERAGE | current | 否 | 否 |
+| MP-APAC-COVERAGE | current | 否 | 否 |
+| MU-Green-Bonds-2021 | 2021 | 否 | 否 |
+| MV-APAC-COVERAGE | current | 否 | 否 |
+| MX_CNVB_sustainable_finance | 2024 | 否 | 否 |
+| MX_ESG | current | 否 | 否 |
+| MY-APAC-COVERAGE | current | 否 | 否 |
+| MY_Bursa_ESG | current | 否 | 否 |
+| NC-APAC-COVERAGE | current | 否 | 否 |
+| NF-APAC-COVERAGE | current | 否 | 否 |
+| NFRD | 2014/95/EU | 否 | 否 |
+| NG-NGX-ESG | latest | 否 | 否 |
+| NG-NSE-SDG-2018 | 2018 | 否 | 否 |
+| NGFS-Phase-I | 2020 | 否 | 否 |
+| NGFS-Phase-II | 2021 | 否 | 否 |
+| NGFS-Phase-III | 2022 | 否 | 否 |
+| NGFS-Phase-IV | 2023 | 否 | 否 |
+| NI_BCN | current | 否 | 否 |
+| NP-APAC-COVERAGE | current | 否 | 否 |
+| NR-APAC-COVERAGE | current | 否 | 否 |
+| NU-APAC-COVERAGE | current | 否 | 否 |
+| NZ-APAC-COVERAGE | current | 否 | 否 |
+| NZ_XRB_climate | current | 否 | 否 |
+| Netherlands-ESG | framework | 是 | 否 |
+| Norway-climate-disclosure | 2013-2022 | 否 | 否 |
+| OJK_PO51_2017_en | 2017 | 否 | 否 |
+| OM-MS-ESG | latest | 否 | 否 |
+| PA_SMV | current | 否 | 否 |
+| PCAF-Global-Standard-2022 | 2022 | 是 | 是 |
+| PCAF-Handbook-History | 2020-2023 | 是 | 否 |
+| PE_ESG | current | 否 | 否 |
+| PE_SMV | current | 否 | 否 |
+| PF-APAC-COVERAGE | current | 否 | 否 |
+| PG-APAC-COVERAGE | current | 否 | 否 |
+| PH-APAC-COVERAGE | current | 否 | 否 |
+| PH_SEC_ESG | current | 否 | 否 |
+| PK-APAC-COVERAGE | current | 否 | 否 |
+| PK_SECP_ESG | current | 否 | 否 |
+| PN-APAC-COVERAGE | current | 否 | 否 |
+| PR_OCIF | current | 否 | 否 |
+| PW-APAC-COVERAGE | current | 否 | 否 |
+| PY_BVPASA | current | 否 | 否 |
+| Poland-ESG | framework | 否 | 否 |
+| Portugal-ESG | framework | 否 | 否 |
+| QA-QSE-ESG | latest | 否 | 否 |
+| RU-XBRL-TAXONOMY | 7.5.1.0 | 否 | 否 |
+| Russia-ESG | framework | 否 | 否 |
+| SA-CMA-ESG | latest | 否 | 否 |
+| SA-SRB-Taxonomy | consultation/latest | 否 | 否 |
+| SASB-IFRS-Integration-Announcement | 2022 | 是 | 否 |
+| SASB-Industry-Standards-History | 2018-2023 | 是 | 否 |
+| SB-APAC-COVERAGE | current | 否 | 否 |
+| SBTi-FLAG-Guidance | 2022 | 是 | 否 |
+| SBTi-Net-Zero-Standard-v1 | v1.3.2 (served 2026); requested v1.0 (2021) | 否 | 否 |
+| SBTi-Net-Zero-Standard-v1.1 | 2023 | 否 | 否 |
+| SBTi-Net-Zero-Updates | 2022-2024 | 是 | 否 |
+| SEBI-BRSR | 2021 BRSR format | 否 | 否 |
+| SEBI-BRSR-CORE | 2023 FAQ | 否 | 否 |
+| SEBI-BRSR-CORE | 2023 circular 122 | 否 | 否 |
+| SEBI-BRSR-CORE | 2024 Industry Standards | 否 | 否 |
+| SEBI_BRSR_2021_direct | 2021 | 否 | 否 |
+| SFDR | EU 2019/2088 | 否 | 否 |
+| SFDR-Review-Proposal-2025 | proposal (COM/2025/841) | 是 | 否 |
+| SG-APAC-COVERAGE | current | 否 | 否 |
+| SG-MAS-SD | 2024-current | 是 | 否 |
+| SG-MAS-SGX | edition represented by seed registry entry; historical coverage not established | 是 | 否 |
+| SG_MAS | current | 否 | 否 |
+| SG_SGX_Rule_711 | 2021-current | 否 | 否 |
+| SN-BVMT-ESG | latest | 否 | 否 |
+| SR_CBM | current | 否 | 否 |
+| SV_BCR | current | 否 | 否 |
+| Spain-ESG | framework | 否 | 否 |
+| Sweden-ESG | framework | 是 | 否 |
+| Swiss-Taxonomy | 2024 | 否 | 否 |
+| Switzerland-SECO-climate | 2013-2024 | 否 | 否 |
+| Switzerland-SIX-ESG | 2021 | 否 | 否 |
+| TCFD-Final-Recommendations | 2017 | 否 | 否 |
+| TCFD-Scenario-Analysis-Guidance | 2017 | 是 | 否 |
+| TCFD-Status-Report-2021 | 2021 | 否 | 否 |
+| TCFD-Status-Report-2022 | 2022 | 否 | 否 |
+| TCFD-Status-Report-2023 | 2023 | 否 | 否 |
+| TCFD-Transfer-Announcement-2023 | 2023 | 是 | 否 |
+| TH-APAC-COVERAGE | current | 否 | 否 |
+| TH_SET_ESG | current | 否 | 否 |
+| TJ-APAC-COVERAGE | current | 否 | 否 |
+| TK-APAC-COVERAGE | current | 否 | 否 |
+| TL-APAC-COVERAGE | current | 否 | 否 |
+| TM-APAC-COVERAGE | current | 否 | 否 |
+| TN-CMF-ESG | latest | 否 | 否 |
+| TNFD-Beta-Materials | 2022-2023 | 否 | 否 |
+| TNFD-LEAP-Guidance-v2 | 2023 | 否 | 否 |
+| TNFD-Recommendations-v1 | 2023 | 否 | 否 |
+| TO-APAC-COVERAGE | current | 否 | 否 |
+| TT_SIA | current | 否 | 否 |
+| TV-APAC-COVERAGE | current | 否 | 否 |
+| Taxonomy-Disclosure | EU 2021/2178 | 否 | 否 |
+| Turkey-ESG | framework | 否 | 否 |
+| UK-FCA-SDR | 2023 policy statement | 否 | 否 |
+| UK-FCA-SDR | edition represented by seed registry entry; historical coverage not established | 否 | 否 |
+| UK-SRS | 2025 UK Sustainability Reporting Standards | 否 | 否 |
+| UK-SUST-TAC-REC-2024 | 2024-12-18 final recommendations | 否 | 否 |
+| UK-Taxonomy | framework | 是 | 否 |
+| UM-APAC-COVERAGE | current | 否 | 否 |
+| US-CAL-SB253 | edition represented by seed registry entry; historical coverage not established | 否 | 否 |
+| US-SEC-CLIMATE | Final rule 2024-03 | 是 | 否 |
+| US-SEC-CLIMATE-2024 | edition represented by seed registry entry; historical coverage not established | 是 | 否 |
+| US_CA_CAL_ESG_Taxonomy | current | 否 | 否 |
+| US_CA_CARB_SB253 | 2024 | 否 | 否 |
+| US_CA_SB253 | 2023 | 否 | 否 |
+| US_CA_SB261 | 2023 | 否 | 否 |
+| US_IL_ESG | 2021 | 否 | 否 |
+| US_NJ_ESG | 2023 | 是 | 否 |
+| US_NY_LL95 | 2019 | 否 | 否 |
+| US_OR_ESG | 2023 | 是 | 否 |
+| US_SEC_Climate_Rule | 2024 | 否 | 否 |
+| US_SEC_Cybersecurity | 2023 | 否 | 否 |
+| US_SEC_Human_Capital | 2020 | 否 | 否 |
+| US_SEC_climate | 2024 | 否 | 否 |
+| US_SEC_cyber | 2023 | 否 | 否 |
+| US_SEC_humancapital | 2020 | 否 | 否 |
+| US_WA_ESG | 2024 | 否 | 否 |
+| UY_BCU | current | 否 | 否 |
+| UY_ESG | current | 否 | 否 |
+| UZ-APAC-COVERAGE | current | 否 | 否 |
+| Ukraine-ESG | framework | 是 | 否 |
+| VC_ECCB | current | 否 | 否 |
+| VE_SUDEBAN | current | 否 | 否 |
+| VN-APAC-COVERAGE | current | 否 | 否 |
+| VN_Circular_96 | 2020 | 否 | 否 |
+| VU-APAC-COVERAGE | current | 否 | 否 |
+| WF-APAC-COVERAGE | current | 否 | 否 |
+| WS-APAC-COVERAGE | current | 否 | 否 |
+| ZA-Companies-Act-s51 | Companies Act 2008 s51 | 否 | 否 |
+| ZA-GFT | edition represented by seed registry entry; historical coverage not established | 否 | 否 |
+| ZA-GFT-2022 | 1st edition 2022 | 否 | 否 |
+| ZA-JSE-SDG-2022 | June 2022 | 否 | 否 |

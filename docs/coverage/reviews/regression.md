@@ -2,7 +2,7 @@
 
 - 基线：`ff3767fa61124b97783984365d4f3c8bb6ddca9d`（`git rev-parse HEAD` 核对一致）。
 - 项目构建：`PATH="$HOME/.elan/bin:$PATH" lake build GlobalESGLean`，成功（Build completed successfully）。
-- 独立断言：在项目根目录执行 `PATH="$HOME/.elan/bin:$PATH" lake env lean docs/coverage/reviews/A8Check.lean`，退出码 0。该临时 Lean 文件位于 reviews 目录，已由该命令实跑；文件中的 `example ... := by decide` 每条都是可编译断言，不仅是对已有结果的文字复述。它 import `GlobalESGLean.Business.Regression`，故同时检查实际公开组合入口。
+- 独立断言：在项目根目录执行 `PATH="$HOME/.elan/bin:$PATH" lake env lean tools/reviews/A8Check.lean`，退出码 0。该临时 Lean 文件位于 reviews 目录，已由该命令实跑；文件中的 `example ... := by decide` 每条都是可编译断言，不仅是对已有结果的文字复述。它 import `GlobalESGLean.Business.Regression`，故同时检查实际公开组合入口。
 
 ## 各试点区分案例
 

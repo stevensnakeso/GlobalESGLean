@@ -11,11 +11,11 @@
 | A7 text review | 18/18 pass | after A0 decisions on P02-C6-002 and P05-SOV-003 |
 | A6 implementation | 8 implemented / 6 partial / 4 none | bindings P01–P05.csv; no new tests (existing regressions reused) |
 | A8 code review | 18/18 pass | no items bounced back to A6; axioms limited to propext/Quot.sound |
-| A9 coverage tooling | delivered | check/test/generate_coverage.py; 11 failure samples rejected; generator stable |
+| A9 coverage tooling | delivered | check/test/generate_coverage.py; 8 failure samples rejected (+1 normal baseline); generator stable; report regenerated identically twice |
 
 ## A0 sync checks
 - [x] qualified_near_coverage_bounded restored to the audit manifest (id sbti-near-coverage-bounded);
-      qualified_c6_lower retained; audit count 20; check_axioms PASS.
+      qualified_c6_lower retained; audit count 19 (18 prior + sbti-near-coverage-bounded); check_axioms PASS.
 - [x] test_online_check.py + test_coverage.py + check_coverage.py added to the offline CI job.
 - [ ] Manual online-source-availability run: NOT EXECUTED yet (workflow_dispatch only);
       no run link recorded; it must not be counted as body-readable evidence.

@@ -151,3 +151,21 @@ The final release commit of this improvement round is the commit containing
 this record update (HEAD of `main` after it); its parent is `3ad7019`. Source
 register hashes and statistics were recomputed after the concurrent P1 edits
 settled (`1ed96cc`), so no further refresh is required.
+
+## 资料补全手册第一批（资料登记与试点框架）
+
+- 验收提交：`978088d9dc9775899e390986a612920eb1660424`（main）
+- CI：[#12](https://github.com/stevensnakeso/GlobalESGLean/actions/runs/50036476115) —
+  [build](https://github.com/stevensnakeso/GlobalESGLean/actions/runs/50036476115/job/154247290586)
+  与 [offline-source-validation](https://github.com/stevensnakeso/GlobalESGLean/actions/runs/50036476115/job/154247291353)
+  均 success；online-source-availability 按配置跳过（未执行，不计为正文可读证据）。
+- 公理审计：19 项指定定理（含本轮恢复的 `qualified_near_coverage_bounded`），
+  允许清单仍为 `propext` + `Quot.sound`。
+- 覆盖率工具：`check_coverage.py` / `test_coverage.py`（8 组故障样本 + 1 正常基线）/
+  `generate_coverage.py`；离线 CI 新增在线模拟测试、覆盖率检查与报告两次生成 cmp + git diff 步骤。
+- 分单与盘点：A1 17、A2 19、A3 8（44 个唯一版本键）；A4 五张清单与基线集合一致
+  （721/84/95/248）。
+- 首批核验结论（2026-12-17 核验报告）：工程检查通过，首批交付部分通过；覆盖率统计、
+  试点映射与验收记录的修订见后续提交。报告中的 31.8%/55.6% 等数值不作为资料完备或
+  规则实现指标采用。
+- 未决：A2 的 19 条历史记录需原文/替代证据；A3 受阻项需人工检索；手动在线任务未执行。

@@ -1,33 +1,39 @@
 #!/usr/bin/env python3
-"""Deterministic coverage report generation; runtime details intentionally omitted."""
-import csv,glob,collections
+"""Generate deterministic, evidence-backed coverage statistics."""
+import csv, glob, collections
 from pathlib import Path
 R=Path(__file__).resolve().parents[1]; C=R/'docs/coverage'
 def read(paths):
  out=[]
  for f in paths:
-  with open(f,encoding='utf-8-sig',newline='') as x: out.extend(list(csv.DictReader(x)))
+  with open(f,encoding='utf-8-sig',newline='') as x: out.extend(csv.DictReader(x))
  return out
+def val(r,k): return (r.get(k,'') or '').strip()
 def main():
- dispatch=read(sorted(glob.glob(str(C/'dispatch/*.csv')))); sources=read(sorted(glob.glob(str(C/'sources/*.csv')))); provisions=read(sorted(glob.glob(str(C/'provisions/*.csv')))); reviews=read(sorted(glob.glob(str(C/'reviews/*.csv'))))
- # A1/A2/A3 dispatch are work queues, not a full 44-item census.
- uniq={ (r.get('document_id','').strip(),r.get('version_or_period','').strip()):r for r in dispatch }
- allreq={r.get('requirement_id','').strip():r for r in provisions if r.get('requirement_id','').strip()}
- # Report precisely evidence-backed counts; unknown is not silently treated as zero.
- total=44; assessed=len(uniq); fulltext=sum(bool(r.get('local_file','').strip()) for r in uniq.values()); executable=sum(r.get('automation','').strip().lower()=='executable' for r in allreq.values()); reviewed={r.get('requirement_id','') for r in reviews if r.get('source_review','').lower() in ('pass','passed','approved') and r.get('code_review','').lower() in ('pass','passed','approved') and r.get('result_commit','').strip()}
- completed=len(reviewed & set(allreq)); pct=lambda n,d: f'{100*n/d:.1f}%' if d else '未知'
- lines=['# 覆盖率与自动验收报告','', '> 本报告由 `python3 tools/generate_coverage.py` 生成；来源下载状态如实保留。未提供的范围/字段标为“未知”，不得解释为零。','', '## 手册第 6 节：四个问题','', '| 问题 | 当前统计 | 口径 / 限制 |','|---|---:|---|',f'| 44 条查了多少？ | {assessed} 个唯一版本键；目标 44 条 | 只数 dispatch 中的唯一 `(document_id, version_or_period)`；不同分单表重复不重复计数。 |',f'| 正文可用比例？ | {fulltext}/{assessed} = {pct(fulltext,assessed)} | `local_file` 有值仅表示登记了本地文件；不代表正文质量已核验。可核验正文状态未知。 |',f'| 试点可执行比例？ | {executable}/{len(allreq)} 条需求标为 executable = {pct(executable,len(allreq))} | 只统计条款表 `automation=executable`；`human`、derived 等不计为完整执行。 |',f'| 完整复核比例？ | {completed}/{len(allreq)} = {pct(completed,len(allreq))} | 必须同时有 source_review、code_review 通过及结果 commit；当前 reviews 表缺失时为未知/0 条有证据，不等同于未复核。 |','', '## 按版本和试点','', '### 来源版本（dispatch 唯一键）','', '| 文档 ID | 版本/期间 | 状态 | 本地证据 | 备注/阻塞 |','|---|---|---|---|---|']
- for (did,v),r in sorted(uniq.items()): lines.append('| '+' | '.join((did or '未知',v or '未知',r.get('status','待补'),r.get('local_file','') or '未知',(r.get('notes','') or '').replace('|','\\|').replace('\n',' ')))+' |')
- lines+=['','### 试点条款','', '| Pilot | 来源版本 | 条款数 | 可执行 | 完整双审 | 未完成要求 / 阻塞 |','|---|---|---:|---:|---:|---|']
- groups=collections.defaultdict(list)
- for r in allreq.values(): groups[r.get('pilot_id','未知')].append(r)
- for pilot,rs in sorted(groups.items()):
-  vers=sorted({r.get('document_id','')+' / '+r.get('version_or_period','') for r in rs}); exe=sum(r.get('automation','').lower()=='executable' for r in rs); rev=sum(r.get('requirement_id','') in reviewed for r in rs)
-  pending=[]
-  for r in sorted(rs,key=lambda z:z.get('requirement_id','')):
-   if r.get('automation','').lower()!='executable' or r.get('blocker','').strip() or r.get('requirement_id','') not in reviewed:
-    pending.append(f"{r.get('requirement_id','?')}: {r.get('blocker','') or r.get('requirement','') or r.get('automation','review pending')}")
-  lines.append('| '+' | '.join((pilot, '<br>'.join(vers),str(len(rs)),str(exe),str(rev),'<br>'.join(pending) or '无已登记阻塞'))+' |')
- lines+=['','## 条款覆盖率与数据完整性','', '条款覆盖率：**未知**。虽然已有 inventory 来源/文档可用性记录，但它们不是完整条款清点范围，且未提供范围完整性标志；现存 provision 表只是试点要求清单，不能据此声称覆盖率。','',f'- 来源工作表记录：{len(sources)} 行；dispatch 版本：{assessed} 个唯一键。状态分布：'+('; '.join(f'{k or "未标注"} {v}' for k,v in sorted(collections.Counter(r.get('status','') for r in dispatch).items())) or '待补')+'.','- `inventory/` 和 `reviews/` 表缺失时按“待补”处理；因此完整清点、双审通过均没有可核验证据。','- 缺失不等于零：目前没有独立“未提供”的数值状态字段，不用 Nat/0 表示缺失。C6 覆盖字段若只允许 Nat，无法表达未提供；须以缺失标志/Option 化字段或显式 blocker 扩展，并保留失败样本。','- 自动验收只校验 CSV 字段、键、关联、路径/摘要、日期与状态一致性；原文语义、版本法律效力、替代关系仍需 A7/A8 独立复核。','']
- target=C/'report.md'; target.write_text('\n'.join(lines),encoding='utf-8'); print(f'Wrote {target}')
+ sources=read(sorted(glob.glob(str(C/'sources/*.csv')))); ledger=read(sorted(glob.glob(str(C/'inventory/inventory.csv')))); provisions=read(sorted(glob.glob(str(C/'provisions/*.csv')))); mods=read(sorted(glob.glob(str(C/'inventory/modules.csv'))))
+ keys={(val(r,'document_id'),val(r,'version_or_period')) for r in ledger if val(r,'document_id') and val(r,'version_or_period')}
+ # Main ledger keys are the inventory census; source result rows are independent evidence.
+ source_by_key={}
+ for r in sources:
+  k=(val(r,'document_id'),val(r,'version_or_period'))
+  if all(k): source_by_key.setdefault(k,[]).append(r)
+ checked=sum(bool(val(r,'checked_on')) for r in sources)
+ verified={k for k,rs in source_by_key.items() if any(val(x,'content_verified').lower() in ('yes','true','verified') for x in rs)}
+ readable={k for k,rs in source_by_key.items() if any(val(x,'content_verified').lower() in ('yes','true','verified') and val(x,'local_file') and (R/val(x,'local_file')).is_file() for x in rs)}
+ known=len(keys); body=len(readable & keys); unverified=len(keys-verified); unreadable=len((verified & keys)-readable)
+ req={val(r,'requirement_id'):r for r in provisions if val(r,'requirement_id')}
+ executable={i for i,r in req.items() if val(r,'kind').lower()=='source' and val(r,'automation').lower()=='executable'}
+ human={i for i,r in req.items() if val(r,'kind').lower()=='source' and val(r,'automation').lower()=='human'}
+ undecided={i for i,r in req.items() if val(r,'kind').lower()=='source' and val(r,'automation').lower() not in ('executable','human')}
+ partial={i for i,r in req.items() if val(r,'status').lower() in ('partial','partially implemented')}
+ def pct(n,d): return f'{100*n/d:.1f}%' if d else '不适用'
+ reviews={}
+ for category in ('text','code'):
+  reviews[category]={val(r,'requirement_id') for r in read([C/f'reviews/{category}.csv']) if val(r,'requirement_id') and val(r,'result').lower() in ('pass','passed','approved')}
+ double=reviews['text'] & reviews['code'] & set(req)
+ downloaded=sum(val(r,'availability').lower()=='available' or val(r,'ledger_status').lower()=='downloaded' for r in ledger)
+ lines=['# 覆盖率与自动验收报告','','> 由 `python3 tools/generate_coverage.py` 生成。所有数量按不同键或唯一 requirement_id 计。','', '## 手册第 6 节：核心统计','','| 指标 | 当前值 | 口径 |','|---|---:|---|',f'| 已核查结果数 | {checked} 条 | sources/*.csv 中具有 checked_on 的结果记录数（非分单数）。 |',f'| 正文可读版本 | {body}/{known} = {pct(body,known)} | 已核实且有本地正文文件的不同版本键 / inventory 主台账版本键。 |',f'| 未核版本 | {unverified} | 未有 content_verified 正向确认；不表示已确认缺失。 |',f'| 已核实但正文不可读 | {unreadable} | 主台账键中已核实但没有本地正文路径。 |',f'| 待识别来源键 | {len(keys-set(source_by_key))} | 主台账版本键在 sources 结果表中无匹配。 |',f'| 下载记录 | {downloaded} | availability=available 或 ledger_status=downloaded 的主台账行数，独立列示。 |',f'| 原文要求 | {len({i for i,r in req.items() if val(r,"kind").lower()=="source"})} | provisions 中 kind=source 的唯一 ID。 |',f'| 可执行 | {len(executable)}/{len({i for i,r in req.items() if val(r,"kind").lower()=="source"})} = {pct(len(executable),len({i for i,r in req.items() if val(r,"kind").lower()=="source"}))} | 仅 kind=source 且 automation=executable；排除 derived/metadata。 |',f'| 人工判断 / 未定 / 部分实现 | {len(human)} / {len(undecided)} / {len(partial)} | 唯一 ID；部分实现由状态字段识别。 |',f'| 完整双审 | {len(double)}/{len(req)} = {pct(len(double),len(req))} | text.csv 与 code.csv 均 result=pass 的 requirement_id 交集。 |','',f'- 实现模块记录：{len({val(x,"module_path") for x in mods if val(x,"module_path")})} 个不同路径。','', '## 版本结果','','| 文档 ID | 版本/期间 | 已核查 | 正文可读 |','|---|---|---:|---:|']
+ for did,v in sorted(keys):
+  rs=source_by_key.get((did,v),[]); lines.append(f"| {did} | {v} | {'是' if any(val(x,'checked_on') for x in rs) else '否'} | {'是' if (did,v) in readable else '否'} |")
+ (C/'report.md').write_text('\n'.join(lines)+'\n',encoding='utf-8'); print(f'Wrote {C}/report.md')
 if __name__=='__main__': main()

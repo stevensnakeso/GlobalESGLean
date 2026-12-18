@@ -48,10 +48,13 @@ jobs:
         run: |
           python3 tools/test_coverage.py
           python3 tools/check_coverage.py
-      - name: Verify generated statistics are current
+      - name: Verify generated coverage report is current
         run: |
-          python3 tools/generate_stats.py
-          git diff --exit-code -- official_sources/_reports/source-stats.md
+          python3 tools/generate_coverage.py
+          cp docs/coverage/report.md /tmp/coverage-report.first
+          python3 tools/generate_coverage.py
+          cmp /tmp/coverage-report.first docs/coverage/report.md
+          git diff --exit-code -- docs/coverage/report.md
       - name: Install Lean toolchain
         run: |
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o elan-init.sh
