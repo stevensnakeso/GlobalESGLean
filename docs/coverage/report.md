@@ -12,7 +12,9 @@
 | 未核版本 | 718 | 未有 content_verified 正向确认；不表示已确认缺失。 |
 | 已核实但正文不可读 | 2 | 主台账键中已核实但没有本地正文路径。 |
 | 待识别来源键 | 676 | 主台账版本键在 sources 结果表中无匹配。 |
-| 下载记录 | 118 | availability=available 或 ledger_status=downloaded 的主台账行数，独立列示。 |
+| 已下载记录 | 98 | 主台账 ledger_status=downloaded 的行数。 |
+| 历史不完整但有文件 | 20 | ledger_status 非 downloaded 但 availability=available 的行数；与已下载分开统计。 |
+| 在线正文（无本地副本） | 待识别 | 仅有链接、无本地副本的记录单列；不能仅凭缺少路径判定不可读。 |
 | 原文要求（kind=source） | 14 | provisions 中唯一 ID。绑定实现：4 已实现 / 6 部分 / 4 未实现。 |
 | 项目推导（derived/metadata） | 5 | 不计入原文要求；绑定实现：4 已实现 / 1 部分 / 0 未实现。 |
 | 全部条款绑定状态 | 19 条 | 8 已实现 / 7 部分 / 4 未实现；状态读取 bindings/*.csv 的 implementation 列。 |
