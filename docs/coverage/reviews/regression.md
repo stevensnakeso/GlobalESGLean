@@ -26,3 +26,12 @@
 - 核验入口包含 `validatePair` → `orderedChecks`/`pairQualified`、India `evaluate`、PCAF `verifiedDenominatorBool`，并经 `lake env lean` 对输入断言实跑。
 - 18 条均能按 A6 状态如实确认：implemented 8、partial 6、none 4；partial/none 是已确认的覆盖状态，不当作代码失败。
 - 发现需退回 A6 的代码映射问题：**无**。P02-C6-002 的 missing-vs-zero 仍是已披露、未覆盖限制，不能作为已实现要求；P05-SOV-003 的 evidence contract 正确是内部控制/derived，并非 PCAF 原文要求。
+
+
+## 第二轮复核（2026-12-18；基线 8362c47）
+
+- 本轮保留既有 CI #12 的实际运行证据及其原有基线记录，不将其表述为本轮运行。
+- 本轮复核按当前拆分的 P04-ENERGY-001…006 与绑定表逐条校正：001/002/003、006 为 none（披露义务需人工核对）；004 为 derived renewable≤total（100/100 通过、101/100 失败）；005 为 implemented 的身份/单位/证据控制。代码复核记录为 pass，含 004 的既有 Lean 断言证据（`tools/reviews/A8Check.lean`）；本轮并未重新运行构建。
+- 同步 P01 当前绑定：C5、R2 均为 partial；C5 的独立 500/501 边界测试，以及 R2 optional-emissions exclusion gate 已实现，其余会计/显著性/分类证据仍需人工确认。
+- 补录 PCAF 正式源键 `PCAF-Global-Standard-2022` / `2022`；A3 `content_verified` 规范为 yes/no/unknown，叙述性材料移至 `evidence_locator`。
+- 新运行时结果待推送后填写：运行 SHA `<待填：推送后的 commit SHA>`；CI/运行链接 `<待填：推送后链接>`。不得用占位符替代 CI #12 的既有实际证据。

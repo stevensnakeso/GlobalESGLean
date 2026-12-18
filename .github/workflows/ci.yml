@@ -33,6 +33,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v6
         with:
           python-version: '3.x'
@@ -55,6 +57,10 @@ jobs:
           python3 tools/generate_coverage.py
           cmp /tmp/coverage-report.first docs/coverage/report.md
           git diff --exit-code -- docs/coverage/report.md
+      - name: Verify generated source statistics are current
+        run: |
+          python3 tools/generate_stats.py
+          git diff --exit-code -- official_sources/_reports/source-stats.md
       - name: Install Lean toolchain
         run: |
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o elan-init.sh
@@ -76,6 +82,8 @@ jobs:
         run: python3 tools/test_negative.py
       - name: Audit transitive theorem axioms
         run: python3 tools/check_axioms.py
+      - name: Check A8 review module
+        run: lake env lean tools/reviews/A8Check.lean
 
   # Manual and non-blocking by design: probe each recorded target, not just its host root.
   online-source-availability:

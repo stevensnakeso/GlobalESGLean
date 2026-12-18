@@ -7,15 +7,21 @@
 | 指标 | 当前值 | 口径 |
 |---|---:|---|
 | 已核查结果数 | 46 条 | sources/*.csv 中具有 checked_on 的结果记录数（非分单数）。 |
-| 正文可读版本 | 1/721 = 0.1% | 已核实且有本地正文文件的不同版本键 / inventory 主台账版本键。 |
+| 正文可读版本 | 1/721 = 0.1% | 仅反映同时有正向 content_verified 核实标记及本地正文文件的版本键，不代表其余版本不可读。 |
+| 全库条款转换率 | 未知 | 当前证据不足以判断全库条款的转换完成率。 |
 | 未核版本 | 718 | 未有 content_verified 正向确认；不表示已确认缺失。 |
 | 已核实但正文不可读 | 2 | 主台账键中已核实但没有本地正文路径。 |
 | 待识别来源键 | 676 | 主台账版本键在 sources 结果表中无匹配。 |
 | 下载记录 | 118 | availability=available 或 ledger_status=downloaded 的主台账行数，独立列示。 |
-| 原文要求 | 14 | provisions 中 kind=source 的唯一 ID。 |
-| 可执行 | 5/14 = 35.7% | 仅 kind=source 且 automation=executable；排除 derived/metadata。 |
-| 人工判断 / 未定 / 部分实现 | 9 / 0 / 0 | 唯一 ID；部分实现由状态字段识别。 |
-| 完整双审 | 18/19 = 94.7% | text.csv 与 code.csv 均 result=pass 的 requirement_id 交集。 |
+| 原文要求（kind=source） | 14 | provisions 中唯一 ID。绑定实现：4 已实现 / 6 部分 / 4 未实现。 |
+| 项目推导（derived/metadata） | 5 | 不计入原文要求；绑定实现：4 已实现 / 1 部分 / 0 未实现。 |
+| 全部条款绑定状态 | 19 条 | 8 已实现 / 7 部分 / 4 未实现；状态读取 bindings/*.csv 的 implementation 列。 |
+| 可执行原文要求 | 5/14 = 35.7% | 仅 kind=source 且 automation=executable。 |
+| 人工判断 / 未定 | 9 / 0 | 仅统计 kind=source 的唯一 ID。 |
+| 双审（全部要求及推导项） | 18/19 = 94.7% | text.csv 与 code.csv 均通过的唯一 ID；含未实现项及 derived/metadata。 |
+| 双审（原文要求） | 13/14 = 92.9% | 限 kind=source，包含其中未实现项。 |
+| 双审（项目推导/元数据） | 5/5 = 100.0% | derived/metadata 单列。 |
+| 双审且已有实现 | 15/18 | 双审要求中排除 implementation=none 的口径；不将推导项自动等同原文要求。 |
 
 - 实现模块记录：95 个不同路径。
 

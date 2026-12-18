@@ -9,11 +9,32 @@ def rows(p):
  except Exception as x:e(p,1,f'CSV读取失败 {x}');return [],[]
 def main():
  result={}
+ seen_keys={}
+ ledger_digests={}
+ ledger=R/'official_sources/versions.csv'
+ if ledger.is_file():
+  _,vers=rows(ledger)
+  for item in vers:
+   ik=(item.get('document_id','').strip(),item.get('version_or_period','').strip())
+   m=re.search(r'sha256=([0-9a-f]{64})',item.get('notes','') or '')
+   if m and all(ik): ledger_digests[ik]=m.group(1)
  for p in sorted((B/'sources').glob('A*.csv')):
   h,rs=rows(p)
   for n,r in enumerate(rs,2):
    k=(r.get('document_id','').strip(),r.get('version_or_period','').strip())
    if not all(k):e(p,n,'版本键缺失')
+   if k in seen_keys:e(p,n,f'重复版本键 {k[0]}/{k[1]}（首见于 {seen_keys[k]}）')
+   else: seen_keys[k]=p.name
+   cv=r.get('content_verified','').strip().lower()
+   if cv in ('yes','true','是') and not r.get('evidence_locator','').strip():
+    e(p,n,'content_verified 为已核实但证据定位为空')
+   sha=r.get('sha256','').strip().lower()
+   k2=(r.get('document_id','').strip(), r.get('version_or_period','').strip())
+   if sha and re.fullmatch(r'0{64}',sha): e(p,n,'摘要与台账不符（全零摘要）')
+   if sha and k2 in ledger_digests and re.fullmatch(r'[0-9a-f]{64}',sha) and sha!=ledger_digests[k2]:
+    e(p,n,f'摘要与台账不符 {sha[:12]}… vs {ledger_digests[k2][:12]}…')
+   vf=r.get('valid_or_effective_from','').strip(); vt=r.get('valid_or_effective_to','').strip()
+   if vf and vt and vf>vt:e(p,n,f'日期倒置：生效结束 {vt} 早于起始 {vf}')
    result[k]=r
  dispatch={}
  for p in sorted((B/'dispatch').glob('*.csv')):
@@ -41,24 +62,37 @@ def main():
    for n,r in enumerate(rs,2):
     vals={v.strip() for v in re.split(r'[;|]',r.get('module_path','')) if v.strip()}
     if vals and not vals & module_set:e(p,n,f'缺失模块 {r.get("module_path","")}')
- provision={}; provision_keys={}
+ provision={}; provision_keys={}; obligation={}
  for p in sorted((B/'provisions').glob('*.csv')):
   h,rs=rows(p)
   for n,r in enumerate(rs,2):
    rid=r.get('requirement_id','').strip(); provision[rid]=r
+   text=r.get('requirement','').strip()
+   if rid in obligation and obligation[rid]!=text:e(p,n,f'ID 冲突 {rid}：同一编号对应不同义务')
+   obligation[rid]=text
    k=(r.get('document_id','').strip(),r.get('version_or_period','').strip()); provision_keys[rid]=k
    if k not in keys:e(p,n,f'无匹配的来源版本 {k[0]}/{k[1]}')
+ binding_ids=set()
+ for p in sorted((B/'bindings').glob('*.csv')):
+  h,rs=rows(p)
+  if 'requirement_id' not in h:continue
+  for n,r in enumerate(rs,2):
+   rid=r.get('requirement_id','').strip()
+   if rid: binding_ids.add(rid)
+   if rid and rid not in provision:e(p,n,f'实现映射断链：条款 {rid} 不存在')
  for p in sorted((B/'bindings').glob('*.csv')):
   h,rs=rows(p)
   if 'requirement_id' not in h:continue
   for n,r in enumerate(rs,2):
    if r.get('implementation','').strip().lower()=='implemented':
-    for x in ('lean_declaration','positive_test','negative_test','module_path'):
+    for x in ('lean_declaration','positive_test','negative_test','boundary_test','module_path'):
      if not r.get(x,'').strip() or r.get(x,'').strip().lower() in ('none','not applicable'):e(p,n,f'implemented 证据不足：{x}')
     refs={x.strip() for x in re.split(r'[;|]',r.get('module_path','')) if x.strip()}
     if refs and not refs & module_set:e(p,n,f'implemented 模块未登记 {r.get("module_path","")}')
     for m in refs:
      if not (R/m).is_file():e(p,n,f'implemented 模块不存在 {m}')
+ for rid,pr in provision.items():
+  if pr.get('automation','').strip().lower()=='executable' and rid not in binding_ids:e(B/'bindings',1,f'可执行要求缺失映射 {rid}')
  # two independent review files keyed by unique requirement ID
  for name in ('text','code'):
   p=B/'reviews'/f'{name}.csv'; h,rs=rows(p)
