@@ -38,6 +38,11 @@
   implemented. Full-repository regulation conversion rate remains unknown.
 
 ## Open items
+- Review-freshness binding to reviewed content requires an explicit material
+  revision/hash field in the review tables. Until then, pass records are anchored
+  to source commit ff3767f (business code) and material-version checks are
+  pending; the checker deliberately omits a git-diff freshness test that would
+  otherwise produce 38 false positives against the pre-material commits.
 - A2: 19 records need original-text/replacement-announcement evidence before status upgrades.
 - A3: blocked items (MAS maintenance, EUR-Lex bot-block, identity mismatches) need manual retrieval.
 - Manual online job: run once and record link/report/exception list.

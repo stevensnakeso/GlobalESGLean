@@ -35,3 +35,9 @@
 - 同步 P01 当前绑定：C5、R2 均为 partial；C5 的独立 500/501 边界测试，以及 R2 optional-emissions exclusion gate 已实现，其余会计/显著性/分类证据仍需人工确认。
 - 补录 PCAF 正式源键 `PCAF-Global-Standard-2022` / `2022`；A3 `content_verified` 规范为 yes/no/unknown，叙述性材料移至 `evidence_locator`。
 - 新运行时结果待推送后填写：运行 SHA `<待填：推送后的 commit SHA>`；CI/运行链接 `<待填：推送后链接>`。不得用占位符替代 CI #12 的既有实际证据。
+
+## 源码与复核材料版本锚定
+
+- 38 行复核记录的 `revision` 列值是对应的 `requirement_id`（行级记录键），不是源码版本或材料版本；`result_commit` 列现有的 `ff3767f...` 是源码/代码复核锚定（源码版本 `ff3767f`）。
+- 源码版本与材料版本分离：源码锚定 = `ff3767f`；材料锚定 = 待推送提交（占位），不得把尚未推送的版本虚填为提交哈希。待材料推送后，再将确切材料提交锚点补入记录。
+- 因此保留两份 CSV 的 38 行 `revision` 与 `result_commit` 现值，不将材料修订伪装成源码版本；本次仅修正 P04-ENERGY-005 的声明名/证据描述。
