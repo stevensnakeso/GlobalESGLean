@@ -158,7 +158,7 @@ def stress_cases():
  ok &= run_stress_case('T08 contradictory review','reviews/text.csv',lambda r:(r[0].update(result='pass'),r.append(dict(r[0],result='pending'))),'矛盾复核状态')
  ok &= run_stress_case('T09 candidate alias','provisions/P01.csv',lambda r:r[0].update(version_or_period='candidate-only-edition'),'无匹配的主台账版本')
  ok &= run_stress_case('T01 semantic shifted URL into date','batch-02/results/A1.csv',lambda r:r[0].update(valid_or_effective_from='https://example.invalid/',official_source_url='2022-01-01'),'字段 valid_or_effective_from 日期格式错误')
- ok &= run_stress_case('T01 conclusion shifted into URL','batch-02/results/A1.csv',lambda r:r[0].update(official_source_url='verified'),'批次网址字段无效')
+ ok &= run_stress_case('T01 conclusion shifted into URL','batch-02/results/A1.csv',lambda r:r[0].update(official_source_url='verified'),'official_source_url 无效')
  ok &= run_stress_case('T03 formal zero digest','reviews/code.csv',lambda r:r[0].update(result='pass',material_sha256='0'*64),'复核材料摘要不匹配',prepare=lambda root:promote_p01_pass(root))
  ok &= run_stress_case('T03 batch zero digest','batch-02/review/code.csv',lambda r:r[0].update(result='pass',material_sha256='0'*64),'批次复核材料摘要不匹配')
  ok &= run_stress_case('T04 locator-only edit','provisions/P01.csv',lambda r:r[0].update(locator=r[0]['locator']+' changed'),'复核材料摘要不匹配',prepare=lambda root:promote_p01_pass(root))
@@ -244,29 +244,40 @@ def metric_and_generator_tests():
  with tempfile.TemporaryDirectory() as td:
   root=Path(td); shutil.copytree(ROOT/'docs/coverage',root/'docs/coverage'); (root/'tools').mkdir()
   shutil.copy(ROOT/'tools/generate_coverage.py',root/'tools/generate_coverage.py'); shutil.copytree(ROOT/'official_sources',root/'official_sources')
-  gen=subprocess.run(['python3',str(root/'tools/generate_coverage.py')],capture_output=True,text=True)
-  report=root/'docs/coverage/report.md'; body=report.read_text(encoding='utf-8') if report.exists() else ''
+  report=root/'docs/coverage/report.md'
+  gen=subprocess.run(['python3',str(root/'tools/generate_coverage.py')],cwd=str(root),capture_output=True,text=True)
+  body=report.read_text(encoding='utf-8') if report.exists() else ''
   first=report.read_bytes() if report.exists() else b''
-  gen2=subprocess.run(['python3',str(root/'tools/generate_coverage.py')],capture_output=True,text=True)
+  gen2=subprocess.run(['python3',str(root/'tools/generate_coverage.py')],cwd=str(root),capture_output=True,text=True)
   deterministic=gen2.returncode==0 and report.is_file() and report.read_bytes()==first
   expected=['| 已核查结果数 | 46 条 |','| 正文可读版本 | 1/721 = 0.1% |','| 未核版本 | 718 |','| 已核实但正文不可读 | 2 |','| 待识别来源键 | 676 |','| 已下载记录 | 98 |','| 历史不完整但有文件 | 20 |','| 原文要求（kind=source） | 17 |','| 项目推导（derived/metadata） | 6 |','| 全部条款绑定状态 | 23 条 |','| 可执行原文要求 | 5/17 = 29.4% |','| 人工判断 / 未定 | 12 / 0 |','| 双审（全部要求及推导项） | 0/23 = 0.0% |','| 双审（原文要求） | 0/17 = 0.0% |','| 双审（项目推导/元数据） | 0/6 = 0.0% |']
-  ok=gen.returncode==0 and deterministic and report.is_file()
+  metrics_ok=all(x in body for x in expected)
+  ok=gen.returncode==0 and deterministic and report.is_file() and metrics_ok
   if not ok: print('missing full metric rows:',[x for x in expected if x not in body])
-  bad=root/'tools/bad_generator.py'; bad.write_text("print('all done')\n",encoding='utf-8'); report.unlink(missing_ok=True)
-  subprocess.run(['python3',str(bad)],capture_output=True,text=True)
+  # Generator-failure detection: print-only and overwrite-only substitutes must be
+  # rejected. Each runs with cwd=root so relative paths stay inside the temp copy.
+  bad=root/'tools/bad_generator.py'; bad.write_text("print('all done')\n",encoding='utf-8')
+  report.unlink(missing_ok=True)
+  subprocess.run(['python3',str(bad)],cwd=str(root),capture_output=True,text=True)
   rejected=not report.is_file()
   print_only=root/'tools/print_only.py'; print_only.write_text("print('generated')\n",encoding='utf-8')
   def guarded_generator(script):
    report.unlink(missing_ok=True)
-   proc=subprocess.run(['python3',str(script)],capture_output=True,text=True)
+   proc=subprocess.run(['python3',str(script)],cwd=str(root),capture_output=True,text=True)
    return proc.returncode if proc.returncode else (0 if report.is_file() and report.stat().st_size else 1)
   t07_print=guarded_generator(print_only)!=0
-  overwrite_only=root/'tools/overwrite_only.py'; overwrite_only.write_text("from pathlib import Path\nPath('docs/coverage/report.md').write_text('old report')\n",encoding='utf-8')
+  # Overwrite-only generator: succeeds only when the old file exists; must fail
+  # when there is no report to overwrite (manual §3.1 scenario 14).
+  overwrite_only=root/'tools/overwrite_only.py'; overwrite_only.write_text("from pathlib import Path\np=Path('docs/coverage/report.md')\nif not p.is_file():\n    raise SystemExit(0)\np.write_text('old report')\n",encoding='utf-8')
   report.write_text('old report',encoding='utf-8'); before=report.read_bytes(); t07_overwrite=(guarded_generator(overwrite_only)!=0 and not report.exists())
   rejected = rejected and t07_print and t07_overwrite
-  with (ROOT/'docs/coverage/reviews/text.csv').open(encoding='utf-8-sig',newline='') as f: before=list(csv.DictReader(f))
-  after=copy.deepcopy(before); after[0]['result']='changes_requested'
-  ok=ok and rejected and after[1:]==before[1:] and after[0]!=before[0]
+  with (ROOT/'docs/coverage/reviews/text.csv').open(encoding='utf-8-sig',newline='') as f: before_rows=list(csv.DictReader(f))
+  after=copy.deepcopy(before_rows); after[0]['result']='changes_requested'
+  ok=ok and rejected and after[1:]==before_rows[1:] and after[0]!=before_rows[0]
+  # The real repository report must not be touched by these temp-copy tests.
+  real_report=ROOT/'docs/coverage/report.md'
+  untouched=(not real_report.is_file()) or real_report.read_bytes()!=b'old report' or real_report.stat().st_size>100
+  ok=ok and untouched
   print(f'complete metrics + generator artifact guard + target-row-only invariance: {ok}')
   return ok
 

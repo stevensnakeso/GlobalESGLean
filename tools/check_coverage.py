@@ -78,11 +78,11 @@ def main():
    if sha and not re.fullmatch(r'[0-9a-f]{64}',sha):e(q,n,'批次 sha256 必须为完整 64 位十六进制摘要')
    if sha and re.fullmatch(r'0{64}',sha):e(q,n,'批次摘要与台账不符（全零摘要）')
    vf=r.get('valid_or_effective_from','').strip();vt=r.get('valid_or_effective_to','').strip()
-   for label,d in (('valid_or_effective_from',vf),('valid_or_effective_to',vt)):
+   for label,d in (('valid_or_effective_from',vf),('valid_or_effective_to',vt),('checked_on',r.get('checked_on','').strip())):
     if d and not re.fullmatch(r'\d{4}(?:-\d{2}){0,2}',d):e(q,n,f'字段 {label} 日期格式错误 {d!r}')
    if vf and vt and vf>vt:e(q,n,f'批次日期倒置：{vf}>{vt}')
-   url=r.get('official_source_url','').strip()
-   if url and not re.match(r'^https?://[^\s]+$',url):e(q,n,f'批次网址字段无效 {url!r}')
+   for label,url in (('official_source_url',r.get('official_source_url','').strip()),('final_url',r.get('final_url','').strip())):
+    if url and not re.match(r'^https?://[^\s]+$',url):e(q,n,f'批次网址字段 {label} 无效 {url!r}')
    if rel.endswith(('A2.csv','A4.csv')) and r.get('relationship_finding','').strip().lower() in ('confirmed','verified','yes') and not r.get('evidence_locator','').strip():e(q,n,'关系确认缺少证据定位')
    if rel.endswith(('A2.csv','A4.csv')) and r.get('relationship_finding','').strip().lower() in ('confirmed','verified','yes') and re.search(r'candidate relation rows|候选关系|summary|摘要',r.get('evidence_locator',''),re.I):e(q,n,'关系确认缺少直接关系依据；摘要/候选别名不能确认')
  seen_keys={}
@@ -96,6 +96,16 @@ def main():
    if all(ik): ledger_keys.add(ik)
    m=re.search(r'sha256=([0-9a-f]{64})',item.get('notes','') or '')
    if m and all(ik): ledger_digests[ik]=m.group(1)
+ relation_file=batch/'relations.csv'
+ if relation_file.is_file():
+  _,relation_rows=rows(relation_file)
+  for n,relrow in enumerate(relation_rows,2):
+   if relrow.get('review_status','').strip().lower() in ('confirmed','verified','yes'):
+    for idcol,vercol in (('from_document_id','from_version'),('to_document_id','to_version')):
+     endpoint=(relrow.get(idcol,'').strip(),relrow.get(vercol,'').strip())
+     if not all(endpoint) or endpoint not in ledger_keys:e(relation_file,n,f'关系端点键未在主台账登记 {endpoint[0]}/{endpoint[1]}')
+    if not relrow.get('evidence_url','').strip() or not relrow.get('evidence_locator','').strip():e(relation_file,n,'关系确认缺少直接依据（evidence_url/evidence_locator）；需核对 A7 结论')
+    elif re.search(r'candidate relation rows|候选关系|summary|摘要|仅为台账|仅为库存',relrow.get('evidence_locator',''),re.I):e(relation_file,n,'关系确认缺少直接关系依据；A7 结论不能由候选/摘要替代')
  for p in sorted((B/'sources').glob('A*.csv')):
   h,rs=rows(p)
   for n,r in enumerate(rs,2):
