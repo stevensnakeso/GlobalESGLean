@@ -42,17 +42,20 @@ where
   assess (n : Nat) : CoverageFinding :=
     if n < 6700 then .belowThreshold n else .sufficient n
 
-/-- Coverage checks do not rewrite Target.coverageBp or replace the existing pair validator. -/
+/-- Coverage checks do not rewrite Target.coverageBp or replace the existing pair validator.
+    Whole-input consistency: the external share, exception state and coverage value must all
+    agree with the validated input before the match is accepted. -/
 def coverageInputMatches (shareBp : Nat) (fossilException : Option Bool)
     (coverageBp : Option Nat) (input : ValidationInput) : Bool :=
   let shareConsistent := match input.scope3Share with
     | .valid s => s.basisPoints == shareBp
     | .invalid _ => false
+  let exceptionConsistent := input.fossilFuelSales == fossilException
   let coverageConsistent := match coverageBp with
     | none => input.nearTarget.coverageBp == 0 &&
         evaluateC6 shareBp fossilException coverageBp == .missingCoverage
     | some n => input.nearTarget.coverageBp == n
-  shareConsistent && coverageConsistent
+  shareConsistent && exceptionConsistent && coverageConsistent
 
 #guard evaluateC6 3999 (some false) none = .notApplicable "below 40% scope-3 share and exception confirmed absent"
 #guard evaluateC6 3999 none none = .applicabilityPending
@@ -67,6 +70,11 @@ def coverageInputMatches (shareBp : Nat) (fossilException : Option Bool)
 #guard evaluateC6 4000 (some false) (some 10001) = .outOfRange 10001
 #guard evaluateC6 3999 none none = .applicabilityPending
 #guard evaluateC6 3999 (some true) (some 6699) = .belowThreshold 6699
+
+def oldInput := { pairInputAtCoverages 3999 0 9000 with fossilFuelSales := some false }
+#guard coverageInputMatches 3999 (some false) (some 0) oldInput = true
+#guard coverageInputMatches 3999 (some true) (some 0) oldInput = false
+#guard coverageInputMatches 3999 none (some 0) oldInput = false
 
 /-- A triggered C6 with absent coverage cannot produce the pair's qualifying C6 pass state. -/
 theorem missing_triggered_coverage_not_qualified

@@ -35,6 +35,9 @@ example : remedyFinding .yes .notAchieved .blank = .unresolved := by decide
 example : remedyFinding .no .notAchieved .described = .followUpNotApplicable := by decide
 example : remedyApplicability .yes .notAchieved = true := by decide
 example : remedyApplicability .yes .achieved = false := by decide
+example : remedyFinding .unknown .notAchieved .unknown = .unresolved := by decide
+example : remedyFinding .unknown .unanswered .blank = .unresolved := by decide
+example : remedyFinding .yes .unanswered .described = .unresolved := by decide
 
 -- P02 C6 intake: complete boundary cross-product for 3999/4000 and
 -- exception false/true/unknown at missing coverage, plus explicit 0 and limits.

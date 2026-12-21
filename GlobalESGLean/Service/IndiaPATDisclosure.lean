@@ -39,15 +39,20 @@ def targetFinding (facility : Facility) (target : TargetResult) : Finding :=
   | _, .achieved | _, .notAchieved => .reported
   | _, .unanswered => .unresolved
 
-/-- The remedial question arises only for a designated facility with a not-achieved
-    result. The source condition "if any" is preserved: an explicit "none" is an
-    answer, not a failure. -/
+/-- The remedial question arises only once the target question is answered. An unknown
+    facility identity keeps the follow-up in "pending confirmation" rather than declaring
+    it inapplicable; an explicit "no" makes follow-up questions inapplicable. The source
+    condition "if any" is preserved: an explicit "none" is an answer, not a failure. -/
 def remedyApplicability (facility : Facility) (target : TargetResult) : Bool :=
   facility == .yes && target == .notAchieved
 
 def remedyFinding (facility : Facility) (target : TargetResult) (r : Remedy) : Finding :=
-  if not (remedyApplicability facility target) then .followUpNotApplicable
-  else match r with
+  match facility, target with
+  | .no, _ => .followUpNotApplicable
+  | _, .unanswered => .unresolved
+  | _, .achieved => .followUpNotApplicable
+  | _, .notAchieved =>
+    match r with
     | .described => .reported
     | .explicitlyNone => .notReported
     | .unknown | .blank => .unresolved
@@ -68,7 +73,10 @@ def remedyFinding (facility : Facility) (target : TargetResult) (r : Remedy) : F
 #guard remedyFinding .yes .notAchieved .explicitlyNone = .notReported
 #guard remedyFinding .no .notAchieved .described = .followUpNotApplicable
 #guard remedyFinding .yes .achieved .described = .followUpNotApplicable
-#guard remedyFinding .yes .unanswered .described = .followUpNotApplicable
+#guard remedyFinding .yes .unanswered .described = .unresolved
+#guard remedyFinding .unknown .notAchieved .unknown = .unresolved
+#guard remedyFinding .unknown .notAchieved .described = .reported
+#guard remedyFinding .unknown .unanswered .blank = .unresolved
 #guard remedyFinding .yes .notAchieved .blank = .unresolved
 
 end GlobalESGLean.Service.IndiaPATDisclosure

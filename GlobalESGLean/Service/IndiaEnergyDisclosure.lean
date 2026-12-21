@@ -59,10 +59,17 @@ structure EnergyDisclosure where
 -- Note: no derived DecidableEq instance for the recursive EnergyDisclosure structure;
 -- no current consumer requires it (additiveCheck/fixedPartsCheck operate on Amount/Check).
 
+/-- Public evaluation entry: fixed-slot component checks (A+B+C and D+E+F each have three
+    positions) plus the total reconciliation. -/
 def evaluate (d : EnergyDisclosure) : Check × Check × Check :=
-  (additiveCheck d.renewableTotal d.renewable,
-   additiveCheck d.nonRenewableTotal d.nonRenewable,
+  (fixedPartsCheck d.renewableTotal d.renewable 3,
+   fixedPartsCheck d.nonRenewableTotal d.nonRenewable 3,
    additiveCheck d.total [d.renewableTotal, d.nonRenewableTotal])
+
+/-- Prior-period evaluation: when the issuer discloses a previous-year table, the same
+    checks run on it so the output can point at the prior year and the specific field. -/
+def evaluatePreviousYear (d : EnergyDisclosure) : Option (Check × Check × Check) :=
+  d.previousYear.map evaluate
 
 /-- Energy intensity is unavailable for a missing or zero denominator. Integer division
     truncates toward zero (1/2 records as 0); `scale` pre-multiplies energy to keep the
