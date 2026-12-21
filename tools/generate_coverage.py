@@ -47,5 +47,14 @@ f'| 历史不完整但有文件 | {hist_with_files} | ledger_status 非 download
 f'| 在线正文（无本地副本） | 待识别 | 仅有链接、无本地副本的记录单列；不能仅凭缺少路径判定不可读。 |',f'| 原文要求（kind=source） | {len(source_ids)} | provisions 中唯一 ID。绑定实现：{source_counts["implemented"]} 已实现 / {source_counts["partial"]} 部分 / {source_counts["none"]} 未实现。 |',f'| 项目推导（derived/metadata） | {len(derived_ids)} | 不计入原文要求；绑定实现：{derived_counts["implemented"]} 已实现 / {derived_counts["partial"]} 部分 / {derived_counts["none"]} 未实现。 |',f'| 全部条款绑定状态 | {len(req)} 条 | {all_counts["implemented"]} 已实现 / {all_counts["partial"]} 部分 / {all_counts["none"]} 未实现；状态读取 bindings/*.csv 的 implementation 列。 |',f'| 可执行原文要求 | {len(executable)}/{len(source_ids)} = {pct(len(executable),len(source_ids))} | 仅 kind=source 且 automation=executable。 |',f'| 人工判断 / 未定 | {len(human)} / {len(undecided)} | 仅统计 kind=source 的唯一 ID。 |',f'| 双审（全部要求及推导项） | {len(double)}/{len(req)} = {pct(len(double),len(req))} | text.csv 与 code.csv 均通过的唯一 ID；含未实现项及 derived/metadata。 |',f'| 双审（原文要求） | {len(double_source)}/{len(source_ids)} = {pct(len(double_source),len(source_ids))} | 限 kind=source，包含其中未实现项。 |',f'| 双审（项目推导/元数据） | {len(double_derived)}/{len(derived_ids)} = {pct(len(double_derived),len(derived_ids))} | derived/metadata 单列。 |',f'| 双审且已有实现 | {len(double_with_impl)}/{len(double)} | 双审要求中排除 implementation=none 的口径；不将推导项自动等同原文要求。 |','',f'- 实现模块记录：{len({val(x,"module_path") for x in mods if val(x,"module_path")})} 个不同路径。','', '## 版本结果','','| 文档 ID | 版本/期间 | 已核查 | 正文可读 |','|---|---|---:|---:|']
  for did,v in sorted(keys):
   rs=source_by_key.get((did,v),[]); lines.append(f"| {did} | {v} | {'是' if any(val(x,'checked_on') for x in rs) else '否'} | {'是' if (did,v) in readable else '否'} |")
+ # Batch-02 remains raw delivery until A7/A8 sign-off; never merge it into formal totals.
+ batch_rows={}
+ for category in ('text','code'):
+  batch_rows[category]=read([C/f'batch-02/review/{category}.csv'])
+ def state_counts(rows):
+  return {state:sum(val(r,'result').lower() in aliases for r in rows) for state,aliases in {'pass':('pass','passed','approved'),'pending':('pending',),'other':('changes_requested','rejected')}.items()}
+ bcode=state_counts(batch_rows['code']); fcode=state_counts(read([C/'reviews/code.csv']))
+ pending_ids=sorted({val(r,'requirement_id') for r in read([C/'reviews/code.csv']) if val(r,'result').lower()=='pending' and val(r,'requirement_id')})
+ lines += ['', '## 本批原始交付（不并入正式表）', '', f'- 批次代码复核：通过 {bcode["pass"]}，待审 {bcode["pending"]}，其他 {bcode["other"]}。', f'- 批次文本复核：{len(batch_rows["text"])} 条原始记录。', '', '## 全库现状（正式表）', '', f'- 正式代码复核：通过 {fcode["pass"]}，待审 {fcode["pending"]}，其他 {fcode["other"]}。', f'- 净增量：本批原始通过记录 {bcode["pass"]} 条；在 A7/A8 签署并合并前，正式全库通过净增量记为 0。', '- 待审 ID：' + (', '.join(pending_ids) if pending_ids else '无') + '。']
  (C/'report.md').write_text('\n'.join(lines)+'\n',encoding='utf-8'); print(f'Wrote {C}/report.md')
 if __name__=='__main__': main()

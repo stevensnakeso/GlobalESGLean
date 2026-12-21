@@ -34,21 +34,24 @@ def facilityFinding : Facility → Finding
 def targetFinding (facility : Facility) (target : TargetResult) : Finding :=
   match facility, target with
   | .no, .notAchieved => .conflict
+  | .no, .achieved => .conflict
   | .no, .unanswered => .followUpNotApplicable
-  | .no, .achieved => .notReported
   | _, .achieved | _, .notAchieved => .reported
   | _, .unanswered => .unresolved
 
-/-- The remedial question arises only once the target question is answered. An unknown
-    facility identity keeps the follow-up in "pending confirmation" rather than declaring
-    it inapplicable; an explicit "no" makes follow-up questions inapplicable. The source
-    condition "if any" is preserved: an explicit "none" is an answer, not a failure. -/
+/-- The remedial question arises only once the target question is answered for a
+    designated facility. An unknown facility identity keeps the follow-up in
+    "pending confirmation" (unresolved) rather than declaring it inapplicable or
+    reporting an answer; an explicit "no" makes follow-up questions inapplicable.
+    The source condition "if any" is preserved: an explicit "none" is an answer,
+    not a failure. -/
 def remedyApplicability (facility : Facility) (target : TargetResult) : Bool :=
   facility == .yes && target == .notAchieved
 
 def remedyFinding (facility : Facility) (target : TargetResult) (r : Remedy) : Finding :=
   match facility, target with
   | .no, _ => .followUpNotApplicable
+  | .unknown, .notAchieved => .unresolved
   | _, .unanswered => .unresolved
   | _, .achieved => .followUpNotApplicable
   | _, .notAchieved =>
@@ -65,7 +68,7 @@ def remedyFinding (facility : Facility) (target : TargetResult) (r : Remedy) : F
 #guard targetFinding .yes .unanswered = .unresolved
 #guard targetFinding .no .notAchieved = .conflict
 #guard targetFinding .no .unanswered = .followUpNotApplicable
-#guard targetFinding .no .achieved = .notReported
+#guard targetFinding .no .achieved = .conflict
 #guard remedyApplicability .yes .notAchieved = true
 #guard remedyApplicability .no .notAchieved = false
 #guard remedyApplicability .yes .achieved = false
@@ -75,7 +78,8 @@ def remedyFinding (facility : Facility) (target : TargetResult) (r : Remedy) : F
 #guard remedyFinding .yes .achieved .described = .followUpNotApplicable
 #guard remedyFinding .yes .unanswered .described = .unresolved
 #guard remedyFinding .unknown .notAchieved .unknown = .unresolved
-#guard remedyFinding .unknown .notAchieved .described = .reported
+#guard remedyFinding .unknown .notAchieved .described = .unresolved
+#guard remedyFinding .unknown .notAchieved .explicitlyNone = .unresolved
 #guard remedyFinding .unknown .unanswered .blank = .unresolved
 #guard remedyFinding .yes .notAchieved .blank = .unresolved
 

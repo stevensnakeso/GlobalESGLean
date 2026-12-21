@@ -23,11 +23,31 @@ def reviewed_digest(rid, provision, binding, version):
  pr = provision.get(rid, {})
  fields = [version.get(rid, ()), pr.get('requirement',''), pr.get('subject',''),
            pr.get('period',''), pr.get('condition',''), pr.get('exceptions',''),
-           pr.get('unit',''), pr.get('automation',''),
+           pr.get('unit',''), pr.get('automation',''), pr.get('locator',''),
            binding.get(rid, {}).get('module_path',''), binding.get(rid, {}).get('lean_declaration',''),
            binding.get(rid, {}).get('positive_test',''), binding.get(rid, {}).get('negative_test',''),
            binding.get(rid, {}).get('boundary_test','')]
  return hashlib.sha256('\x1f'.join(str(x) for x in fields).encode()).hexdigest()
+def lean_declaration_exists(full_name):
+ parts=full_name.split('.')
+ if len(parts)<2:return False
+ short=parts[-1]; namespace='.'.join(parts[:-1])
+ for f in (R/'GlobalESGLean').rglob('*.lean'):
+  stack=[]
+  for line in f.read_text(encoding='utf-8',errors='ignore').splitlines():
+   m=re.match(r'^\s*namespace\s+([A-Za-z0-9_.]+)\s*$',line)
+   if m: stack.extend(m.group(1).split('.')); continue
+   m=re.match(r'^\s*end(?:\s+([A-Za-z0-9_.]+))?\s*$',line)
+   if m:
+    if m.group(1):
+     target=m.group(1).split('.')
+     if stack[-len(target):]==target: del stack[-len(target):]
+    elif stack: stack.pop()
+    continue
+   if re.match(r'^\s*(?:theorem|def|abbrev|structure|inductive|class|instance)\s+'+re.escape(short)+r'\b',line):
+    if '.'.join(stack)==namespace:return True
+ return False
+
 def main():
  result={}
  # Batch-02 raw deliveries remain independently authoritative inputs: never infer their presence from merged formal tables.
@@ -38,6 +58,33 @@ def main():
   else:
    hh,rr=rows(q)
    if not rr:e(q,2,'本批原始交付为空')
+ # Batch raw results are independently checked and never merged into formal review counts.
+ for rel in ('results/A1.csv','results/A2.csv','results/A3.csv','results/A4.csv'):
+  q=batch/rel
+  if not q.is_file(): continue
+  h,rs=rows(q)
+  required={'document_id','version_or_period','valid_or_effective_from','valid_or_effective_to','official_source_url','finding','evidence_locator','content_verified','sha256'}
+  for col in sorted(required-set(h)):e(q,1,f'缺失字段 {col}')
+  keys_seen={}
+  for n,r in enumerate(rs,2):
+   k=(r.get('document_id','').strip(),r.get('version_or_period','').strip())
+   if not all(k):e(q,n,'批次版本键缺失')
+   elif k in keys_seen:e(q,n,f'批次重复版本键 {k[0]}/{k[1]}（首见第 {keys_seen[k]} 行）')
+   else:keys_seen[k]=n
+   cv=r.get('content_verified','').strip().lower()
+   if cv in ('yes','true','是','verified') and not r.get('evidence_locator','').strip():e(q,n,'批次 content_verified 已核实但证据定位为空')
+   if 'FLAG' in r.get('document_id','') and '2022' in r.get('version_or_period','') and cv in ('yes','true','是','verified') and re.search(r'history|later|current|沿革|后版',r.get('evidence_locator','')+' '+r.get('notes',''),re.I):e(q,n,'2022 FLAG 仅有后版沿革证据，不能标记已核实')
+   sha=r.get('sha256','').strip().lower()
+   if sha and not re.fullmatch(r'[0-9a-f]{64}',sha):e(q,n,'批次 sha256 必须为完整 64 位十六进制摘要')
+   if sha and re.fullmatch(r'0{64}',sha):e(q,n,'批次摘要与台账不符（全零摘要）')
+   vf=r.get('valid_or_effective_from','').strip();vt=r.get('valid_or_effective_to','').strip()
+   for label,d in (('valid_or_effective_from',vf),('valid_or_effective_to',vt)):
+    if d and not re.fullmatch(r'\d{4}(?:-\d{2}){0,2}',d):e(q,n,f'字段 {label} 日期格式错误 {d!r}')
+   if vf and vt and vf>vt:e(q,n,f'批次日期倒置：{vf}>{vt}')
+   url=r.get('official_source_url','').strip()
+   if url and not re.match(r'^https?://[^\s]+$',url):e(q,n,f'批次网址字段无效 {url!r}')
+   if rel.endswith(('A2.csv','A4.csv')) and r.get('relationship_finding','').strip().lower() in ('confirmed','verified','yes') and not r.get('evidence_locator','').strip():e(q,n,'关系确认缺少证据定位')
+   if rel.endswith(('A2.csv','A4.csv')) and r.get('relationship_finding','').strip().lower() in ('confirmed','verified','yes') and re.search(r'candidate relation rows|候选关系|summary|摘要',r.get('evidence_locator',''),re.I):e(q,n,'关系确认缺少直接关系依据；摘要/候选别名不能确认')
  seen_keys={}
  ledger_digests={}
  ledger=R/'official_sources/versions.csv'
@@ -59,6 +106,7 @@ def main():
    cv=r.get('content_verified','').strip().lower()
    if cv in ('yes','true','是') and not r.get('evidence_locator','').strip():
     e(p,n,'content_verified 为已核实但证据定位为空')
+   if 'FLAG' in r.get('document_id','') and '2022' in r.get('version_or_period','') and cv in ('yes','true','是','verified') and re.search(r'history|later|current|沿革|后版',r.get('evidence_locator','')+' '+r.get('notes',''),re.I):e(p,n,'2022 FLAG 仅有后版沿革证据，不能标记已核实')
    if r.get('finding','').strip().lower()=='blocked' and cv in ('yes','true','是'):
     e(p,n,'被阻塞来源不得标记 content_verified=yes')
    sha=r.get('sha256','').strip().lower()
@@ -132,11 +180,9 @@ def main():
    # P02 carries Lean declaration references; prose descriptions elsewhere are not declarations.
    if p.name=='P02.csv' and decl and decl.lower() not in ('none','not applicable'):
     for name in (x.strip() for x in re.split(r'[;|]',decl) if x.strip()):
-     if '.' in name:
-      short=name.rsplit('.',1)[-1]
-      if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_']*",short):e(p,n,f'lean_declaration 格式无效 {name}')
-      elif not any(re.search(r'(?m)^\s*(?:theorem|def|abbrev|structure|inductive|class|instance)\s+'+re.escape(short)+r'\b',f.read_text(encoding='utf-8',errors='ignore')) for f in (R/'GlobalESGLean').rglob('*.lean')):
-       e(p,n,f'lean_declaration 未在 Lean 源码中找到 {name}')
+     if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_']*(?:\.[A-Za-z_][A-Za-z0-9_']*)+",name):
+      e(p,n,f'lean_declaration 格式无效 {name}')
+     elif not lean_declaration_exists(name):e(p,n,f'lean_declaration 未在 Lean 导入环境可解析 {name}')
  for p in sorted((B/'bindings').glob('*.csv')):
   h,rs=rows(p)
   if 'requirement_id' not in h:continue
@@ -170,7 +216,7 @@ def main():
     if rid in provision:
      digest=reviewed_digest(rid,provision,binding_rows,provision_keys)
      expected=r.get('material_sha256','').strip().lower()
-     if expected and expected!=digest:e(p,n,f'复核材料摘要不匹配（ID {rid}）；材料已变更，需重审')
+     if expected and expected!=digest:e(p,n,f'复核材料摘要不匹配（ID {rid}，表 {p.name}）；材料已变更，需重审')
      elif not expected:e(p,n,f'复核材料摘要缺失（ID {rid}）；通过项不能计入有效通过数')
    if result_state in ('pass','passed','approved'):
     if r.get('revision','').strip()!=rid:w(p,n,f'复核 revision 未绑定 requirement_id {rid}；原通过记录待确认')
@@ -185,10 +231,55 @@ def main():
        else:w(p,n,f'历史 result_commit {commit}：仅非 Lean 文件变更，复核继续有效')
       q=subprocess.run(['git','cat-file','-e',commit+'^{commit}'],cwd=R,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
       if q.returncode:e(p,n,f'不存在的提交 result_commit {commit}')
+      material=r.get('material_commit','').strip()
+      if not re.fullmatch(r'[0-9a-fA-F]{7,40}',material):
+       e(p,n,f'材料版本错误：无效 material_commit {material!r}（ID {rid}）')
+      else:
+       mq=subprocess.run(['git','cat-file','-e',material+'^{commit}'],cwd=R,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+       if mq.returncode:e(p,n,f'材料版本错误：不存在 material_commit {material}（ID {rid}）')
+       else:
+        changed=subprocess.run(['git','diff','--quiet',material+'^{commit}',head.stdout.strip() if head.returncode==0 else 'HEAD','--','GlobalESGLean'],cwd=R)
+        if changed.returncode==1:w(p,n,f'材料源码版本与当前不同：material_commit {material}（ID {rid}）；需确认材料基线')
+        elif changed.returncode>1:e(p,n,f'无法比较 material_commit {material}（ID {rid}）')
   for rid,states in statuses.items():
    if states & {'pass','passed','approved'} and states & {'pending','changes_requested'}:e(p,1,f'矛盾复核状态 {rid}：同一复核表同时存在相反结论')
  
 
+ # A pass in either formal table requires a matching row in the other review table.
+ formal_reviews={}
+ for cat in ('text','code'):
+  _, rr=rows(B/'reviews'/f'{cat}.csv')
+  formal_reviews[cat]={r.get('requirement_id','').strip() for r in rr if r.get('result','').strip().lower() in ('pass','passed','approved')}
+ for cat,other in (('text','code'),('code','text')):
+  _, rr=rows(B/'reviews'/f'{cat}.csv'); states={r.get('requirement_id','').strip():r.get('result','').strip().lower() for r in rr}
+  for rid in sorted(formal_reviews[other]):
+   if rid not in states:e(B/'reviews'/f'{cat}.csv',1,f'缺失复核 ID {rid}（对照另一正式复核表的通过记录）')
+   elif states[rid] not in ('pass','passed','approved'):e(B/'reviews'/f'{cat}.csv',1,f'单侧撤回复核 ID {rid}：另一正式复核表仍为通过')
+ # Validate raw batch reviews with the same review rules, but keep their counts separate.
+ for name in ('text','code'):
+  p=batch/'review'/f'{name}.csv'; h,rs=rows(p); seen={}
+  required={'requirement_id','reviewer','reviewed_on','revision','result','evidence'}
+  for col in sorted(required-set(h)):e(p,1,f'缺失字段 {col}')
+  for n,r in enumerate(rs,2):
+   rid=r.get('requirement_id','').strip(); state=r.get('result','').strip().lower()
+   if not rid:e(p,n,'缺失 requirement_id')
+   elif rid in seen:e(p,n,f'批次重复行 ID {rid}（首见第 {seen[rid]} 行）')
+   else:seen[rid]=n
+   if state not in ('pass','passed','approved','pending','changes_requested','rejected'):e(p,n,f'非法复核状态 {state!r}（ID {rid}）')
+   if state in ('pass','passed','approved'):
+    for field in ('reviewer','reviewed_on','evidence','material_sha256','result_commit','material_commit'):
+     if not r.get(field,'').strip():e(p,n,f'批次通过记录缺少 {field}（ID {rid}）')
+    if rid in provision:
+     dg=r.get('material_sha256','').strip().lower(); actual=reviewed_digest(rid,provision,binding_rows,provision_keys)
+     if dg and dg!=actual:e(p,n,f'批次复核材料摘要不匹配（ID {rid}，表 {p.name}）')
+    dg=r.get('material_sha256','').strip().lower()
+    if re.fullmatch(r'0{64}',dg):e(p,n,f'批次复核材料摘要不匹配（全零；ID {rid}，表 {p.name}）')
+    for field in ('result_commit','material_commit'):
+     ref=r.get(field,'').strip()
+     if ref and re.fullmatch(r'[0-9a-fA-F]{7,40}',ref):
+      q=subprocess.run(['git','cat-file','-e',ref+'^{commit}'],cwd=R,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+      if q.returncode:e(p,n,f'批次材料版本错误：不存在 {field} {ref}（ID {rid}）')
+     elif ref:e(p,n,f'批次无效 {field} {ref}（ID {rid}）')
  # report-linked downgrade: each binding declared implemented must map back to requirement state if present.
  for p in sorted((B/'bindings').glob('*.csv')):
   _,rs=rows(p)

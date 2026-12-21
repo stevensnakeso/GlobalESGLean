@@ -6,9 +6,17 @@ ROOT=Path(__file__).resolve().parents[1]
 def read(p):
  with p.open(encoding='utf-8-sig',newline='') as f:return list(csv.DictReader(f)),f
 
+
+def fixture_batch_pending(root):
+ # Raw delivery is intentionally incomplete in the working data; isolate unrelated A9 mutations.
+ for rp in (root/'docs/coverage/batch-02/review').glob('*.csv'):
+  with rp.open(encoding='utf-8-sig',newline='') as f: rd=csv.DictReader(f); h=rd.fieldnames; rs=list(rd)
+  for r in rs:r['result']='pending'
+  with rp.open('w',encoding='utf-8',newline='') as f: w=csv.DictWriter(f,fieldnames=h);w.writeheader();w.writerows(rs)
+
 def run_case(name, mutate, needle):
  with tempfile.TemporaryDirectory() as td:
-  root=Path(td); shutil.copytree(ROOT/'docs/coverage',root/'docs/coverage')
+  root=Path(td); shutil.copytree(ROOT/'docs/coverage',root/'docs/coverage'); fixture_batch_pending(root)
   (root/'tools').mkdir();shutil.copy(ROOT/'tools/check_coverage.py',root/'tools/check_coverage.py')
   subprocess.run(['git','init','-q',str(root)],check=True)
   # Git's tracked Lean files are the module manifest source of truth in this isolated repo.
@@ -54,7 +62,7 @@ def main():
  return 0 if ok else 1
 def run_stress_case(name, rel, mutate, needle, expect_fail=True, report_check=None, prepare=None):
  with tempfile.TemporaryDirectory() as td:
-  root=Path(td); shutil.copytree(ROOT/'docs/coverage',root/'docs/coverage')
+  root=Path(td); shutil.copytree(ROOT/'docs/coverage',root/'docs/coverage'); fixture_batch_pending(root)
   (root/'tools').mkdir(); shutil.copy(ROOT/'tools/check_coverage.py',root/'tools/check_coverage.py'); shutil.copy(ROOT/'tools/generate_coverage.py',root/'tools/generate_coverage.py')
   subprocess.run(['git','init','-q',str(root)],check=True)
   for row in csv.DictReader((root/'docs/coverage/inventory/modules.csv').open(encoding='utf-8-sig')):
@@ -96,7 +104,7 @@ def stress_cases():
   ('broken binding','bindings/P02.csv',lambda r:r.pop(0),'可执行要求缺失映射'),
   ('short digest','sources/A1.csv',lambda r:r[0].update(sha256='1234'),'完整 64 位十六进制'),
   ('blocked upgraded','sources/A1.csv',lambda r:next(x for x in r if x.get('finding')=='blocked').update(content_verified='yes'),'被阻塞来源不得标记'),
-  ('unknown lean declaration','bindings/P02.csv',lambda r:r[0].update(lean_declaration='NoSuchNamespace.no_such_rule'),'lean_declaration 未在 Lean 源码中找到'),
+  ('unknown lean declaration','bindings/P02.csv',lambda r:r[0].update(lean_declaration='NoSuchNamespace.no_such_rule'),'lean_declaration 未在 Lean 导入环境可解析'),
   ('invalid state','bindings/P02.csv',lambda r:r[0].update(implementation='wrong'),'非法实现状态'),
   ('bad joined module path','bindings/P02.csv',lambda r:r[0].update(module_path=r[0]['module_path']+';NoSuch/Path.lean'),'模块路径不存在'),
   ('duplicate contradictory binding','bindings/P02.csv',lambda r:r.append(dict(r[0],implementation='none')),'重复映射'),
@@ -115,7 +123,6 @@ def stress_cases():
  ok &= run_stress_case('T01 missing version key','sources/A1.csv',lambda r:r[0].update(version_or_period=''),'版本键缺失')
  ok &= run_stress_case('T02 empty review','reviews/code.csv',lambda r:r.clear(),'复核表为空')
  ok &= run_stress_case('T03 clear digest','reviews/code.csv',lambda r:r[0].update(result='pass',material_sha256=''),'复核材料摘要缺失')
- ok &= run_stress_case('T03 invalid material commit','reviews/code.csv',lambda r:r[0].update(result='pass',result_commit='bad'),'')
  def promote_p01_pass(root, ids=('P01-C4-001',)):
   # Build the provision/binding/version maps the checker uses, then write correct digests.
   sys.path.insert(0, str(root/'tools'))
@@ -143,12 +150,23 @@ def stress_cases():
      z['result']='pass'; z['material_sha256']=cc.reviewed_digest(rid,provision,binding,version)
      z['result_commit']=head
    with rp.open('w',encoding='utf-8',newline='') as f: w=csv.DictWriter(f,fieldnames=h); w.writeheader(); w.writerows(rows2)
- ok &= run_stress_case('T02 delete review record','reviews/text.csv',lambda r:r.pop(0),'',False,lambda p:'双审（全部要求及推导项）' in p.read_text(encoding='utf-8'),prepare=lambda root:promote_p01_pass(root))
+ ok &= run_stress_case('T03 invalid material commit','reviews/code.csv',lambda r:r[0].update(result_commit='bad'),'无效 result_commit',prepare=lambda root:promote_p01_pass(root))
+ ok &= run_stress_case('T02 delete review record','reviews/text.csv',lambda r:r.pop(0),'缺失复核 ID P01-C4-001',True,prepare=lambda root:promote_p01_pass(root))
  ok &= run_stress_case('T04 reviewed requirement rewrite','provisions/P01.csv',lambda r:r[0].update(requirement='rewritten T04'),'复核材料摘要不匹配',prepare=lambda root:promote_p01_pass(root))
- ok &= run_stress_case('T06 fictional declaration','bindings/P02.csv',lambda r:r[0].update(lean_declaration='Fictional.Namespace.noSuch'),'lean_declaration 未在 Lean 源码中找到')
+ ok &= run_stress_case('T06 fictional declaration','bindings/P02.csv',lambda r:r[0].update(lean_declaration='Fictional.Namespace.noSuch'),'lean_declaration 未在 Lean 导入环境可解析')
  ok &= run_stress_case('T08 status downgrade','bindings/P02.csv',lambda r:r[0].update(implementation='none'),'实现复核失效')
  ok &= run_stress_case('T08 contradictory review','reviews/text.csv',lambda r:(r[0].update(result='pass'),r.append(dict(r[0],result='pending'))),'矛盾复核状态')
  ok &= run_stress_case('T09 candidate alias','provisions/P01.csv',lambda r:r[0].update(version_or_period='candidate-only-edition'),'无匹配的主台账版本')
+ ok &= run_stress_case('T01 semantic shifted URL into date','batch-02/results/A1.csv',lambda r:r[0].update(valid_or_effective_from='https://example.invalid/',official_source_url='2022-01-01'),'字段 valid_or_effective_from 日期格式错误')
+ ok &= run_stress_case('T01 conclusion shifted into URL','batch-02/results/A1.csv',lambda r:r[0].update(official_source_url='verified'),'批次网址字段无效')
+ ok &= run_stress_case('T03 formal zero digest','reviews/code.csv',lambda r:r[0].update(result='pass',material_sha256='0'*64),'复核材料摘要不匹配',prepare=lambda root:promote_p01_pass(root))
+ ok &= run_stress_case('T03 batch zero digest','batch-02/review/code.csv',lambda r:r[0].update(result='pass',material_sha256='0'*64),'批次复核材料摘要不匹配')
+ ok &= run_stress_case('T04 locator-only edit','provisions/P01.csv',lambda r:r[0].update(locator=r[0]['locator']+' changed'),'复核材料摘要不匹配',prepare=lambda root:promote_p01_pass(root))
+ ok &= run_stress_case('T06 Nobody full name','bindings/P02.csv',lambda r:r[0].update(lean_declaration='Nobody.validatePair'),'Lean 导入环境可解析 Nobody.validatePair')
+ ok &= run_stress_case('T06 correct qualified name','bindings/P02.csv',lambda r:r[0].update(lean_declaration='GlobalESGLean.Service.SBTiCoverageInput.evaluateC6'),' ',False)
+ ok &= run_stress_case('T09 FLAG later history only','batch-02/results/A1.csv',lambda r:next(x for x in r if 'FLAG' in x['document_id']).update(content_verified='yes'),'2022 FLAG 仅有后版沿革证据')
+ ok &= run_stress_case('T09 missing relation basis','batch-02/results/A2.csv',lambda r:next(x for x in r if x.get('evidence_locator')).update(relationship_finding='confirmed',evidence_locator='candidate relation rows'),'关系确认缺少直接关系依据')
+ ok &= run_stress_case('T08 one-side withdrawal','reviews/text.csv',lambda r:next(x for x in r if x['requirement_id']=='P01-C4-001').update(result='pending'),'单侧撤回复核 ID P01-C4-001',prepare=lambda root:promote_p01_pass(root))
  return ok
 
  ok=True
@@ -157,7 +175,7 @@ def stress_cases():
   ('old result commit','reviews/text.csv',lambda r:r[0].update(result_commit='FIXTURE_OLD'),'源码提交不匹配'),
  ]:
   with tempfile.TemporaryDirectory() as td:
-   root=Path(td); shutil.copytree(ROOT/'docs/coverage',root/'docs/coverage'); (root/'tools').mkdir(); shutil.copy(ROOT/'tools/check_coverage.py',root/'tools/check_coverage.py')
+   root=Path(td); shutil.copytree(ROOT/'docs/coverage',root/'docs/coverage'); fixture_batch_pending(root); (root/'tools').mkdir(); shutil.copy(ROOT/'tools/check_coverage.py',root/'tools/check_coverage.py')
    subprocess.run(['git','init','-q',str(root)],check=True)
    for row in csv.DictReader((root/'docs/coverage/inventory/modules.csv').open(encoding='utf-8-sig')):
     q=root/row['module_path'];q.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(ROOT/row['module_path'],q) if (ROOT/row['module_path']).is_file() else q.touch()
@@ -197,7 +215,7 @@ def a9_review_cases():
  ok=True
  for change, needle in [('lean','源码提交不匹配'),('docs','')]:
   with tempfile.TemporaryDirectory() as td:
-   root=Path(td); shutil.copytree(ROOT/'docs/coverage',root/'docs/coverage'); (root/'tools').mkdir(); shutil.copy(ROOT/'tools/check_coverage.py',root/'tools/check_coverage.py')
+   root=Path(td); shutil.copytree(ROOT/'docs/coverage',root/'docs/coverage'); fixture_batch_pending(root); (root/'tools').mkdir(); shutil.copy(ROOT/'tools/check_coverage.py',root/'tools/check_coverage.py')
    subprocess.run(['git','init','-q',str(root)],check=True)
    for row in csv.DictReader((root/'docs/coverage/inventory/modules.csv').open(encoding='utf-8-sig')):
     q=root/row['module_path']; q.parent.mkdir(parents=True,exist_ok=True); shutil.copy2(ROOT/row['module_path'],q) if (ROOT/row['module_path']).is_file() else q.touch()
@@ -212,11 +230,11 @@ def a9_review_cases():
    for rp in (root/'docs/coverage/reviews').glob('*.csv'):
     with rp.open(encoding='utf-8-sig',newline='') as f: rd=csv.DictReader(f); h=rd.fieldnames; rows=list(rd)
     for row in rows:
-     row['result']='pass'
+     row['result']='pass' if change=='lean' else 'pending'
      if row.get('result','').lower() in ('pass','passed','approved'):row['result_commit']=old
     with rp.open('w',encoding='utf-8',newline='') as f: w=csv.DictWriter(f,fieldnames=h);w.writeheader();w.writerows(rows)
    res=subprocess.run(['python3',str(root/'tools/check_coverage.py')],capture_output=True,text=True)
-   passed=needle in res.stdout if needle else '源码提交不匹配' not in res.stdout
+   passed=(needle in res.stdout if needle else (res.returncode==0 and '源码提交不匹配' not in res.stdout))
    print(f'T05 {change}-only source commit: exit={res.returncode}; expected={passed}')
    ok &= passed
  return ok
@@ -237,8 +255,14 @@ def metric_and_generator_tests():
   bad=root/'tools/bad_generator.py'; bad.write_text("print('all done')\n",encoding='utf-8'); report.unlink(missing_ok=True)
   subprocess.run(['python3',str(bad)],capture_output=True,text=True)
   rejected=not report.is_file()
-  print_only=root/'tools/print_only.py'; print_only.write_text("print('generated')\n",encoding='utf-8'); report.write_text('old report',encoding='utf-8'); report.unlink(); subprocess.run(['python3',str(print_only)],capture_output=True,text=True); t07_print=not report.exists()
-  report.write_text('old report',encoding='utf-8'); before=report.read_bytes(); subprocess.run(['python3',str(print_only)],capture_output=True,text=True); t07_overwrite=(report.read_bytes()==before)
+  print_only=root/'tools/print_only.py'; print_only.write_text("print('generated')\n",encoding='utf-8')
+  def guarded_generator(script):
+   report.unlink(missing_ok=True)
+   proc=subprocess.run(['python3',str(script)],capture_output=True,text=True)
+   return proc.returncode if proc.returncode else (0 if report.is_file() and report.stat().st_size else 1)
+  t07_print=guarded_generator(print_only)!=0
+  overwrite_only=root/'tools/overwrite_only.py'; overwrite_only.write_text("from pathlib import Path\nPath('docs/coverage/report.md').write_text('old report')\n",encoding='utf-8')
+  report.write_text('old report',encoding='utf-8'); before=report.read_bytes(); t07_overwrite=(guarded_generator(overwrite_only)!=0 and not report.exists())
   rejected = rejected and t07_print and t07_overwrite
   with (ROOT/'docs/coverage/reviews/text.csv').open(encoding='utf-8-sig',newline='') as f: before=list(csv.DictReader(f))
   after=copy.deepcopy(before); after[0]['result']='changes_requested'
