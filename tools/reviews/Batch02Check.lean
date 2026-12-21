@@ -59,3 +59,63 @@ example : evaluateC6 10001 (some false) none = .outOfRange 10001 := by decide
 #check GlobalESGLean.Validation.BoundTheorems.qualified_c6_lower
 
 #print axioms GlobalESGLean.Service.SBTiCoverageInput.missing_triggered_coverage_not_qualified
+
+-- A8-r4 independent full PAT cross-product: expected values encode the
+-- public mapping, not a replay of the implementation's pattern-match.
+example : facilityFinding .yes = .reported := by decide
+example : facilityFinding .no = .notReported := by decide
+example : facilityFinding .unknown = .unresolved := by decide
+example : targetFinding .yes .achieved = .reported := by decide
+example : targetFinding .yes .notAchieved = .reported := by decide
+example : targetFinding .yes .unanswered = .unresolved := by decide
+example : targetFinding .no .achieved = .conflict := by decide
+example : targetFinding .no .notAchieved = .conflict := by decide
+example : targetFinding .no .unanswered = .followUpNotApplicable := by decide
+example : targetFinding .unknown .achieved = .reported := by decide
+example : targetFinding .unknown .notAchieved = .reported := by decide
+example : targetFinding .unknown .unanswered = .unresolved := by decide
+example : evaluateC6 3999 none none = .applicabilityPending := by decide
+example : evaluateC6 3999 none (some 0) = .applicabilityPending := by decide
+example : evaluateC6 3999 none (some 6699) = .applicabilityPending := by decide
+example : evaluateC6 3999 none (some 6700) = .applicabilityPending := by decide
+example : evaluateC6 3999 none (some 10000) = .applicabilityPending := by decide
+example : evaluateC6 3999 none (some 10001) = .outOfRange 10001 := by decide
+example : evaluateC6 3999 (some false) none = .notApplicable "below 40% scope-3 share and exception confirmed absent" := by decide
+example : evaluateC6 3999 (some false) (some 0) = .notApplicable "below 40% scope-3 share and exception confirmed absent" := by decide
+example : evaluateC6 3999 (some false) (some 6699) = .notApplicable "below 40% scope-3 share and exception confirmed absent" := by decide
+example : evaluateC6 3999 (some false) (some 6700) = .notApplicable "below 40% scope-3 share and exception confirmed absent" := by decide
+example : evaluateC6 3999 (some false) (some 10000) = .notApplicable "below 40% scope-3 share and exception confirmed absent" := by decide
+example : evaluateC6 3999 (some false) (some 10001) = .outOfRange 10001 := by decide
+example : evaluateC6 3999 (some true) none = .missingCoverage := by decide
+example : evaluateC6 3999 (some true) (some 0) = .belowThreshold 0 := by decide
+example : evaluateC6 3999 (some true) (some 6699) = .belowThreshold 6699 := by decide
+example : evaluateC6 3999 (some true) (some 6700) = .sufficient 6700 := by decide
+example : evaluateC6 3999 (some true) (some 10000) = .sufficient 10000 := by decide
+example : evaluateC6 3999 (some true) (some 10001) = .outOfRange 10001 := by decide
+example : evaluateC6 4000 none none = .missingCoverage := by decide
+example : evaluateC6 4000 none (some 0) = .belowThreshold 0 := by decide
+example : evaluateC6 4000 none (some 6699) = .belowThreshold 6699 := by decide
+example : evaluateC6 4000 none (some 6700) = .sufficient 6700 := by decide
+example : evaluateC6 4000 none (some 10000) = .sufficient 10000 := by decide
+example : evaluateC6 4000 none (some 10001) = .outOfRange 10001 := by decide
+example : evaluateC6 4000 (some false) none = .missingCoverage := by decide
+example : evaluateC6 4000 (some false) (some 0) = .belowThreshold 0 := by decide
+example : evaluateC6 4000 (some false) (some 6699) = .belowThreshold 6699 := by decide
+example : evaluateC6 4000 (some false) (some 6700) = .sufficient 6700 := by decide
+example : evaluateC6 4000 (some false) (some 10000) = .sufficient 10000 := by decide
+example : evaluateC6 4000 (some false) (some 10001) = .outOfRange 10001 := by decide
+example : evaluateC6 4000 (some true) none = .missingCoverage := by decide
+example : evaluateC6 4000 (some true) (some 0) = .belowThreshold 0 := by decide
+example : evaluateC6 4000 (some true) (some 6699) = .belowThreshold 6699 := by decide
+example : evaluateC6 4000 (some true) (some 6700) = .sufficient 6700 := by decide
+example : evaluateC6 4000 (some true) (some 10000) = .sufficient 10000 := by decide
+example : evaluateC6 4000 (some true) (some 10001) = .outOfRange 10001 := by decide
+
+-- Boundary-order probes: range errors win over under-threshold applicability;
+-- a target of 6699 vs 6700 distinguishes adjacent states.
+example : evaluateC6 3999 (some false) (some 10001) = .outOfRange 10001 := by decide
+example : evaluateC6 4000 (some false) (some 6699) = .belowThreshold 6699 := by decide
+example : evaluateC6 4000 (some false) (some 6700) = .sufficient 6700 := by decide
+example : additiveCheck ⟨some 10, .MWh⟩ [] = .notDisclosed := by decide
+example : fixedPartsCheck ⟨some 60, .MWh⟩ [⟨some 10, .MWh⟩, ⟨some 50, .MWh⟩] 3 = .missing "fixed-components(expected 3, got 2)" := by decide
+example : fixedPartsCheck ⟨some 60, .MWh⟩ [⟨some 10, .MWh⟩, ⟨some 20, .gigajoule⟩, ⟨some 30, .MWh⟩] 3 = .incomparable := by decide
