@@ -6,7 +6,17 @@ def e(p,n,s): ERR.append(f'{p}:{n}: {s}')
 def w(p,n,s): WARN.append(f'{p}:{n}: WARNING: {s}')
 def rows(p):
  try:
-  with p.open(encoding='utf-8-sig',newline='') as f: d=csv.DictReader(f); return d.fieldnames or [],list(d)
+  with p.open(encoding='utf-8-sig',newline='') as f:
+   d=csv.DictReader(f); records=list(d); header=d.fieldnames or []
+   for line,row in enumerate(records,2):
+    if None in row:e(p,line,'列数错位：多余字段')
+    if any(v is None for k,v in row.items() if k is not None):e(p,line,'列数错位：缺少字段')
+   # Normalize None (short rows) to '' so downstream .strip() calls stay safe.
+   for row in records:
+    for k in list(row):
+     if row[k] is None: row[k]=''
+    if row.get(None) is not None: row.pop(None,None)
+   return header,records
  except Exception as x:e(p,1,f'CSV读取失败 {x}');return [],[]
 def reviewed_digest(rid, provision, binding, version):
  # Review conclusion is deliberately excluded: digest binds the material's fixed fields.
@@ -20,6 +30,14 @@ def reviewed_digest(rid, provision, binding, version):
  return hashlib.sha256('\x1f'.join(str(x) for x in fields).encode()).hexdigest()
 def main():
  result={}
+ # Batch-02 raw deliveries remain independently authoritative inputs: never infer their presence from merged formal tables.
+ batch=B/'batch-02'
+ for rel in ('results/A1.csv','results/A2.csv','results/A3.csv','results/A4.csv','review/sources.csv','review/text.csv','review/code.csv'):
+  q=batch/rel
+  if not q.is_file(): e(q,1,'本批原始交付缺失')
+  else:
+   hh,rr=rows(q)
+   if not rr:e(q,2,'本批原始交付为空')
  seen_keys={}
  ledger_digests={}
  ledger=R/'official_sources/versions.csv'
@@ -153,14 +171,18 @@ def main():
      digest=reviewed_digest(rid,provision,binding_rows,provision_keys)
      expected=r.get('material_sha256','').strip().lower()
      if expected and expected!=digest:e(p,n,f'复核材料摘要不匹配（ID {rid}）；材料已变更，需重审')
-     elif not expected:w(p,n,f'复核材料版本绑定待补（ID {rid}）：material_sha256 缺失')
+     elif not expected:e(p,n,f'复核材料摘要缺失（ID {rid}）；通过项不能计入有效通过数')
    if result_state in ('pass','passed','approved'):
     if r.get('revision','').strip()!=rid:w(p,n,f'复核 revision 未绑定 requirement_id {rid}；原通过记录待确认')
     commit=r.get('result_commit','').strip()
     if not re.fullmatch(r'[0-9a-fA-F]{7,40}',commit):e(p,n,f'无效 result_commit {commit}')
     else:
       head=subprocess.run(['git','rev-parse','HEAD'],cwd=R,capture_output=True,text=True)
-      if head.returncode==0 and commit.lower()!=head.stdout.strip().lower():w(p,n,f'历史 result_commit {commit}：仅锚定既有源码提交，材料版本仍待确认')
+      if head.returncode==0 and commit.lower()!=head.stdout.strip().lower():
+       changed=subprocess.run(['git','diff','--quiet',commit+'^{commit}',head.stdout.strip(),'--','GlobalESGLean'],cwd=R)
+       if changed.returncode==1:e(p,n,f'源码提交不匹配 result_commit {commit}；源码已变更，复核失效，需重审')
+       elif changed.returncode>1:e(p,n,f'无法比较 result_commit {commit} 与当前源码')
+       else:w(p,n,f'历史 result_commit {commit}：仅非 Lean 文件变更，复核继续有效')
       q=subprocess.run(['git','cat-file','-e',commit+'^{commit}'],cwd=R,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
       if q.returncode:e(p,n,f'不存在的提交 result_commit {commit}')
   for rid,states in statuses.items():

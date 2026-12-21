@@ -6,6 +6,9 @@ import GlobalESGLean.Sources.Status.DocumentStatus
 import GlobalESGLean.Standards.GHGProtocol.Scope3
 import GlobalESGLean.Service.IndiaBRSRFlow
 import GlobalESGLean.Service.StructuredIO
+import GlobalESGLean.Service.SBTiCoverageInput
+import GlobalESGLean.Service.IndiaEnergyDisclosure
+import GlobalESGLean.Service.IndiaPATDisclosure
 
 /-!
 # Business regression assertions (A1–A9 and B1–B5)
@@ -191,5 +194,39 @@ example : pairQualified (validatePair (pairInputAtCoverages 3999 6699 9000)) = t
 it combines required, optional, unresolved, and non-applicable criteria, so a single
 local predicate neither characterizes nor is characterized by the aggregate result. -/
 
+
+/-- A6 integrated input-to-finding regressions: exception mismatch rejects an intake
+consistent-match, confirmed exception activates the coverage threshold, and unknown facility
+identity leaves a PAT target answer unresolved at the facility gate. -/
+example : GlobalESGLean.Service.SBTiCoverageInput.coverageInputMatches
+    3999 (some true) (some 6700)
+    { GlobalESGLean.Standards.SBTi.pairInputAtCoverages 3999 6700 9000 with
+      fossilFuelSales := some false } = false := by decide
+example : GlobalESGLean.Service.SBTiCoverageInput.evaluateC6
+    3999 (some true) (some 6700) = .sufficient 6700 := by decide
+example : GlobalESGLean.Service.IndiaPATDisclosure.targetFinding
+    .unknown .achieved = .reported := by decide
+example : GlobalESGLean.Service.IndiaPATDisclosure.facilityFinding
+    .unknown = .unresolved := by decide
+
+/-- Cross-year energy regression: public evaluation enforces fixed A/B/C slots in the
+current year and applies the same check to the supplied previous-year table. -/
+def energyThreeParts : List GlobalESGLean.Service.IndiaEnergyDisclosure.Amount :=
+  [⟨some 10, .MWh⟩, ⟨some 20, .MWh⟩, ⟨some 30, .MWh⟩]
+def energyTwoParts : List GlobalESGLean.Service.IndiaEnergyDisclosure.Amount :=
+  [⟨some 10, .MWh⟩, ⟨some 50, .MWh⟩]
+def energyCurrent : GlobalESGLean.Service.IndiaEnergyDisclosure.EnergyDisclosure :=
+  { total := ⟨some 120, .MWh⟩, renewableTotal := ⟨some 60, .MWh⟩,
+    renewable := energyThreeParts, nonRenewableTotal := ⟨some 60, .MWh⟩,
+    nonRenewable := energyThreeParts }
+def energyPrevious : GlobalESGLean.Service.IndiaEnergyDisclosure.EnergyDisclosure :=
+  { total := ⟨some 120, .MWh⟩, renewableTotal := ⟨some 60, .MWh⟩,
+    renewable := energyTwoParts, nonRenewableTotal := ⟨some 60, .MWh⟩,
+    nonRenewable := energyThreeParts }
+def energyTwoYearInput : GlobalESGLean.Service.IndiaEnergyDisclosure.EnergyDisclosure :=
+  { energyCurrent with previousYear := some energyPrevious }
+example : GlobalESGLean.Service.IndiaEnergyDisclosure.evaluate energyTwoYearInput =
+    (.consistent, .consistent, .consistent) := by decide
+example : (GlobalESGLean.Service.IndiaEnergyDisclosure.evaluatePreviousYear energyTwoYearInput).isSome = true := by decide
 
 end GlobalESGLean.Business.Regression

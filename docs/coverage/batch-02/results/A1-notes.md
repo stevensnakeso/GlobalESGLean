@@ -1,26 +1,23 @@
-# A1 follow-up evidence notes (2026-12-18, UTC+8)
+# A1 正文检索复核记录（2026-12-21）
 
-Scope: 16 dispatch records from `docs/coverage/batch-02/dispatch/A1.csv`. This check used web_fetch and web_search. A landing page or HTTP success was not treated as normative text. Full access limitations remain explicitly partial/blocked.
+范围：分单 16 项；只更新本批 A1 结果文件。finding 使用合法值 `verified` / `partial` / `blocked`，owner 均保持 A1。在线正文和本地文件分别记录：本轮没有下载/保存任何本地规范正文；可检索正文均为仅在线证据。
 
-| document_id | Evidence/locator | Result |
-|---|---|---|
-| EU-ESRS | EUR-Lex TXT/?uri=CELEX:32023R2772 returned HTTP 202, no body. | blocked; retry ELI/HTML/PDF |
-| GHG-Product-Standard | Official Product Standard page: names Product Life Cycle Accounting and Reporting Standard and links 041613 PDF + E-Reader. | partial; attachment body itself not fetched |
-| GHG-Value-Chain-Guidance | Dispatch URL official 404; official Scope 3 Calculation Guidance page resolves to companion material, describes methods for 15 categories and links category documents dated Apr 2013. | partial; cannot establish requested 2014 edition |
-| GRI-Industry-Series | Official Sector Program page dates GRI 11 (Oct 2021/Jan 2023 effective), GRI 12 (Mar 2022/Jan 2024), GRI 13 (Jun 2022/Jan 2024), GRI 14 (Feb 2024/Jan 2026). | partial; dynamic catalogue and no complete series bodies |
-| IFRS-S1-2023 | Navigator states free access to 2023 Issued Standards HTML/PDF for registered users; logged-out view asks sign-in. | partial; no normative paragraphs visible |
-| IFRS-S2-2023 | Same Navigator limitation as S1. | partial; no normative paragraphs visible |
-| ISSB-Adoption-Status-2023 | Search result: IFRS Advisory Council Nov 2023 update notes roadmap supporting jurisdictional adoption. | partial; no dated jurisdictional status list verified |
-| PCAF-Handbook-History | Official PCAF-hosted Korean translation search excerpt cites PCAF (2020), Global GHG Accounting and Reporting Standard, Version 1.0, Nov 18 2020. | partial; incomplete 2020–23 history |
-| SASB-IFRS-Integration-Announcement | IFRS official article URL resolved by search as “IFRS Foundation completes consolidation with Value Reporting Foundation”; dated 1 Aug 2022; indexed excerpt states consolidation. | partial; direct full body not fetched |
-| SASB-Industry-Standards-History | IFRS SASB Standards navigator remains current/dynamic; no archived period-specific versions verified. | partial |
-| SBTi-FLAG-Guidance | Official PDF at files.sciencebasedtargets.org indexed text includes “ABOUT SBTI”, contents and version history: 0.1 released Sep 28 2022; effective Sep 28 2022–Dec 15 2023. | verified, online only; section/version history locator available in PDF text index; still download/check for independent integrity |
-| SBTi-Net-Zero-Updates | Current SBTi corporate net-zero page contains Version 1.3 and Version 2 navigation, but not date-complete change history for 2022–24. | partial |
-| SFDR-Review-Proposal-2025 | EUR-Lex official print endpoint search result identifies 52025PC0841 / procedure 2025/0361/COD and proposal subject; full English text/annex not verified. | partial |
-| TCFD-Scenario-Analysis-Guidance | Dispatch URL filename says 2020 guidance; target record is 2017 Technical Supplement. No 2017 body evidence retrieved. | blocked |
-| TCFD-Transfer-Announcement-2023 | FSB official search result “FSB outlines next steps on climate roadmap…” (12 Jul 2023) states monitoring transfers from TCFD to ISSB in 2024; not proven to be the claimed “phase out” titled record. | partial |
-| US-SEC-CLIMATE | SEC target returns HTTP 403 Request Rate Threshold Exceeded notice, not the rule; no litigation/rescission check done. | blocked |
+| document_id | 本地正文 | 仅在线正文证据 / locator | 结论与障碍 |
+|---|---|---|---|
+| EU-ESRS | 无 | EUR-Lex 官方检索命中原始 OJ `CELEX:32023R2772`，显示 2023-07-31 法规、Article 1、Annex I 与 ESRS 1 标题；[原始 OJ HTML](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32023R2772) | partial。web_fetch 对 EUR-Lex 返回 HTTP 202；只有官方检索正文片段/标题，未能直接取得完整规范正文。不可将 2025 consolidated text 当作目标原版。 |
+| GHG-Product-Standard | 无 | [GHG Protocol 官方产品页](https://ghgprotocol.org/product-standard)确认标准名称及正式下载链接 `Product-Life-Cycle-Accounting-Reporting-Standard_041613.pdf`、E-Reader，并说明全生命周期范围 | partial。附件虽由官方页链接，本轮未打开附件正文/封面，故无条款级 locator；尚不能宣称已核验正文。 |
+| IFRS-S1-2023 | 无 | [IFRS S1 June 2023 issued HTML](https://www.ifrs.org/content/dam/ifrs/publications/html-standards-issb/english/2023/issued/issbs1.html)：标准标题/June 2023、批准说明，¶¶1–86、Appendices A–E；Objective ¶1、Scope ¶5、Core content ¶25 | verified；官方 2023 指定版正文在线可读，无本地副本。 |
+| IFRS-S2-2023 | 无 | [IFRS S2 June 2023 issued HTML](https://www.ifrs.org/content/dam/ifrs/publications/html-standards-issb/english/2023/issued/issbs2.html)：标题/June 2023、批准说明，¶¶1–37、Appendices A–C；Objective ¶1、Scope ¶3、Core content ¶5 | verified；官方 2023 指定版正文在线可定位，无本地副本。 |
+| SBTi-FLAG-Guidance | 无 | [SBTi 官方当前 PDF](https://files.sciencebasedtargets.org/production/files/SBTiFLAGGuidance.pdf)索引文本仅见版本历史表 v0.1：2022-09-28 发布、有效期至 2023-12-15 | partial；这是后版中的版本历史证据，不是 2022 版正文。delta 已更正为“沿革证据”，不得计作新增正文；找到 2022 版正文后再复审。 |
 
-No local normative file was produced. `content_verified=yes` is reserved for SBTi FLAG, where the official PDF's body and version-history text were exposed by the indexed document result. All other rows are marked no; blocked rows are never yes. File `A1.csv` records final URLs, access labels, blockers and next steps per row. Redistribution and SHA-256 remain unknown/not computed; no files downloaded.
+其余 11 项保持上轮结论与障碍，未宣称新增规范正文。GHG 标准页面能定位附件但未读附件；不能把 landing page 当作附件正文。EU 也仅有检索片段，finding 保持 partial。
 
-CC Safety Net clarification: `rw_exec` tool description explicitly says it executes shell commands on the remote host. Therefore the requested local-machine declaration is inapplicable; no `cc-safety-net rule tool add rw_exec` command was run.
+## 完成统计
+- 领取：16 项。
+- 完成/核实：2 项（IFRS-S1-2023、IFRS-S2-2023）。
+- 部分：12 项（包括 EU-ESRS、GHG-Product-Standard、SBTi-FLAG-Guidance）。
+- 受阻：2 项（沿用表中 blocked）。
+- 新增正文：2 项，均仅在线、无本地文件（IFRS S1/S2 June 2023）。
+- 待审 ID：EU-ESRS（HTTP 202，全文待取）；GHG-Product-Standard（附件正文待取）；SBTi-FLAG-Guidance（2022 版正文待找）；其他 partial/blocked 项依 A1.csv `next_action` 处理。
+
+CC Safety Net：`rw_exec` 工具说明明确表示命令在远端主机执行；不在本机运行，因此不声明本地 shell tool。未运行 `cc-safety-net rule tool add`。

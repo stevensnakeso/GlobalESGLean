@@ -15,15 +15,15 @@
 | 已下载记录 | 98 | 主台账 ledger_status=downloaded 的行数。 |
 | 历史不完整但有文件 | 20 | ledger_status 非 downloaded 但 availability=available 的行数；与已下载分开统计。 |
 | 在线正文（无本地副本） | 待识别 | 仅有链接、无本地副本的记录单列；不能仅凭缺少路径判定不可读。 |
-| 原文要求（kind=source） | 17 | provisions 中唯一 ID。绑定实现：4 已实现 / 9 部分 / 4 未实现。 |
-| 项目推导（derived/metadata） | 6 | 不计入原文要求；绑定实现：4 已实现 / 2 部分 / 0 未实现。 |
-| 全部条款绑定状态 | 23 条 | 8 已实现 / 11 部分 / 4 未实现；状态读取 bindings/*.csv 的 implementation 列。 |
+| 原文要求（kind=source） | 17 | provisions 中唯一 ID。绑定实现：3 已实现 / 12 部分 / 2 未实现。 |
+| 项目推导（derived/metadata） | 6 | 不计入原文要求；绑定实现：2 已实现 / 4 部分 / 0 未实现。 |
+| 全部条款绑定状态 | 23 条 | 5 已实现 / 16 部分 / 2 未实现；状态读取 bindings/*.csv 的 implementation 列。 |
 | 可执行原文要求 | 5/17 = 29.4% | 仅 kind=source 且 automation=executable。 |
 | 人工判断 / 未定 | 12 / 0 | 仅统计 kind=source 的唯一 ID。 |
-| 双审（全部要求及推导项） | 13/23 = 56.5% | text.csv 与 code.csv 均通过的唯一 ID；含未实现项及 derived/metadata。 |
-| 双审（原文要求） | 10/17 = 58.8% | 限 kind=source，包含其中未实现项。 |
-| 双审（项目推导/元数据） | 3/6 = 50.0% | derived/metadata 单列。 |
-| 双审且已有实现 | 13/13 | 双审要求中排除 implementation=none 的口径；不将推导项自动等同原文要求。 |
+| 双审（全部要求及推导项） | 0/23 = 0.0% | text.csv 与 code.csv 均通过的唯一 ID；含未实现项及 derived/metadata。 |
+| 双审（原文要求） | 0/17 = 0.0% | 限 kind=source，包含其中未实现项。 |
+| 双审（项目推导/元数据） | 0/6 = 0.0% | derived/metadata 单列。 |
+| 双审且已有实现 | 0/0 | 双审要求中排除 implementation=none 的口径；不将推导项自动等同原文要求。 |
 
 - 实现模块记录：98 个不同路径。
 
