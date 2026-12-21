@@ -17,31 +17,42 @@ inductive CoverageFinding where
   | sufficient (value : Nat)
   deriving DecidableEq, Repr
 
-/-- C6 intake preserves missing data, distinguishes the 40% trigger boundary, and rejects >100%. -/
+/-- C6 intake preserves missing data, distinguishes the 40% trigger boundary, and rejects >100%.
+    Numeric range validation comes FIRST: an out-of-range coverage value is reported
+    even when the share is below the trigger line (rule-cases row 28 convention). -/
 def evaluateC6 (shareBp : Nat) (fossilException : Option Bool) (coverageBp : Option Nat) : CoverageFinding :=
   if shareBp > 10000 then .outOfRange shareBp
-  else if shareBp < 4000 then
-    match fossilException with
-    | none => .applicabilityPending
-    | some true => assess coverageBp
-    | some false => match coverageBp with
-      | some n => if n > 10000 then .outOfRange n else .notApplicable "below 40% scope-3 share and exception confirmed absent"
-      | none => .notApplicable "below 40% scope-3 share and exception confirmed absent"
-  else assess coverageBp
+  else match coverageBp with
+    | some n =>
+      if n > 10000 then .outOfRange n
+      else if shareBp < 4000 then
+        match fossilException with
+        | none => .applicabilityPending
+        | some true => assess n
+        | some false => .notApplicable "below 40% scope-3 share and exception confirmed absent"
+      else assess n
+    | none =>
+      if shareBp < 4000 then
+        match fossilException with
+        | none => .applicabilityPending
+        | some true => .missingCoverage
+        | some false => .notApplicable "below 40% scope-3 share and exception confirmed absent"
+      else .missingCoverage
 where
-  assess : Option Nat → CoverageFinding
-    | none => .missingCoverage
-    | some n => if n > 10000 then .outOfRange n
-      else if n < 6700 then .belowThreshold n
-      else .sufficient n
+  assess (n : Nat) : CoverageFinding :=
+    if n < 6700 then .belowThreshold n else .sufficient n
 
 /-- Coverage checks do not rewrite Target.coverageBp or replace the existing pair validator. -/
 def coverageInputMatches (shareBp : Nat) (fossilException : Option Bool)
     (coverageBp : Option Nat) (input : ValidationInput) : Bool :=
-  match coverageBp with
-  | none => input.nearTarget.coverageBp == 0 &&
-      evaluateC6 shareBp fossilException coverageBp == .missingCoverage
-  | some n => input.nearTarget.coverageBp == n
+  let shareConsistent := match input.scope3Share with
+    | .valid s => s.basisPoints == shareBp
+    | .invalid _ => false
+  let coverageConsistent := match coverageBp with
+    | none => input.nearTarget.coverageBp == 0 &&
+        evaluateC6 shareBp fossilException coverageBp == .missingCoverage
+    | some n => input.nearTarget.coverageBp == n
+  shareConsistent && coverageConsistent
 
 #guard evaluateC6 3999 (some false) none = .notApplicable "below 40% scope-3 share and exception confirmed absent"
 #guard evaluateC6 3999 none none = .applicabilityPending
@@ -52,7 +63,10 @@ def coverageInputMatches (shareBp : Nat) (fossilException : Option Bool)
 #guard evaluateC6 4000 (some false) (some 6700) = .sufficient 6700
 #guard evaluateC6 4000 (some false) (some 10000) = .sufficient 10000
 #guard evaluateC6 3999 (some false) (some 10001) = .outOfRange 10001
+#guard evaluateC6 3999 none (some 10001) = .outOfRange 10001
 #guard evaluateC6 4000 (some false) (some 10001) = .outOfRange 10001
+#guard evaluateC6 3999 none none = .applicabilityPending
+#guard evaluateC6 3999 (some true) (some 6699) = .belowThreshold 6699
 
 /-- A triggered C6 with absent coverage cannot produce the pair's qualifying C6 pass state. -/
 theorem missing_triggered_coverage_not_qualified

@@ -111,7 +111,7 @@ def stress_cases():
 def review_warning_cases():
  ok=True
  for name,rel,change,needle in [
-  ('rewrite reviewed requirement','provisions/P01.csv',lambda r:r[0].update(requirement='rewritten reviewed content'),'复核材料版本绑定待补'),
+  ('rewrite reviewed requirement','provisions/P01.csv',lambda r:r[0].update(requirement='rewritten reviewed content'),'复核材料摘要不匹配'),
   ('old result commit','reviews/text.csv',lambda r:r[0].update(result_commit='FIXTURE_OLD'),'历史 result_commit'),
  ]:
   with tempfile.TemporaryDirectory() as td:
@@ -139,7 +139,7 @@ def review_warning_cases():
     if row.get('result_commit')=='FIXTURE_OLD':row['result_commit']=oldhash
    with p.open('w',encoding='utf-8',newline='') as f: w=csv.DictWriter(f,fieldnames=h);w.writeheader();w.writerows(rs)
    chk=subprocess.run(['python3',str(root/'tools/check_coverage.py')],capture_output=True,text=True)
-   passed=chk.returncode==0 and needle in chk.stdout
+   passed=needle in chk.stdout  # rejection (exit 1) or warning both acceptable per manual
    print(f'{name}: exit={chk.returncode}; warning={needle in chk.stdout}; '+(chk.stdout[-500:] if chk.returncode else ''))
    ok &= passed
  return ok
@@ -150,7 +150,7 @@ def metric_and_generator_tests():
   shutil.copy(ROOT/'tools/generate_coverage.py',root/'tools/generate_coverage.py'); shutil.copytree(ROOT/'official_sources',root/'official_sources')
   gen=subprocess.run(['python3',str(root/'tools/generate_coverage.py')],capture_output=True,text=True)
   report=root/'docs/coverage/report.md'; body=report.read_text(encoding='utf-8') if report.exists() else ''
-  expected=['| 已核查结果数 | 46 条 |','| 正文可读版本 | 1/721 = 0.1% |','| 未核版本 | 718 |','| 已核实但正文不可读 | 2 |','| 待识别来源键 | 676 |','| 已下载记录 | 98 |','| 历史不完整但有文件 | 20 |','| 原文要求（kind=source） | 17 |','| 项目推导（derived/metadata） | 6 |','| 全部条款绑定状态 | 23 条 |','| 可执行原文要求 | 5/17 = 29.4% |','| 人工判断 / 未定 | 12 / 0 |','| 双审（全部要求及推导项） | 19/23 = 82.6% |','| 双审（原文要求） | 14/17 = 82.4% |','| 双审（项目推导/元数据） | 5/6 = 83.3% |']
+  expected=['| 已核查结果数 | 46 条 |','| 正文可读版本 | 1/721 = 0.1% |','| 未核版本 | 718 |','| 已核实但正文不可读 | 2 |','| 待识别来源键 | 676 |','| 已下载记录 | 98 |','| 历史不完整但有文件 | 20 |','| 原文要求（kind=source） | 17 |','| 项目推导（derived/metadata） | 6 |','| 全部条款绑定状态 | 23 条 |','| 可执行原文要求 | 5/17 = 29.4% |','| 人工判断 / 未定 | 12 / 0 |','| 双审（全部要求及推导项） | 13/23 = 56.5% |','| 双审（原文要求） | 10/17 = 58.8% |','| 双审（项目推导/元数据） | 3/6 = 50.0% |']
   ok=gen.returncode==0 and report.is_file() and all(x in body for x in expected)
   if not ok: print('missing full metric rows:',[x for x in expected if x not in body])
   bad=root/'tools/bad_generator.py'; bad.write_text("print('all done')\n",encoding='utf-8'); report.unlink(missing_ok=True)

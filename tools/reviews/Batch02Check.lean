@@ -30,8 +30,11 @@ example : targetFinding .no .notAchieved = .conflict := by decide
 example : targetFinding .yes .notAchieved = .reported := by decide
 example : targetFinding .yes .unanswered = .unresolved := by decide
 example : facilityFinding .unknown = .unresolved := by decide
-example : remedyFinding .explicitlyNone = .notReported := by decide
-example : remedyFinding .blank = .unresolved := by decide
+example : remedyFinding .yes .notAchieved .explicitlyNone = .notReported := by decide
+example : remedyFinding .yes .notAchieved .blank = .unresolved := by decide
+example : remedyFinding .no .notAchieved .described = .followUpNotApplicable := by decide
+example : remedyApplicability .yes .notAchieved = true := by decide
+example : remedyApplicability .yes .achieved = false := by decide
 
 -- P02 C6 intake: complete boundary cross-product for 3999/4000 and
 -- exception false/true/unknown at missing coverage, plus explicit 0 and limits.

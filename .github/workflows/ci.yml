@@ -84,6 +84,8 @@ jobs:
         run: python3 tools/check_axioms.py
       - name: Check A8 review module
         run: lake env lean tools/reviews/A8Check.lean
+      - name: Check Batch-02 review module
+        run: lake env lean tools/reviews/Batch02Check.lean
 
   # Manual and non-blocking by design: probe each recorded target, not just its host root.
   online-source-availability:

@@ -10,8 +10,10 @@ def rows(p):
  except Exception as x:e(p,1,f'CSV读取失败 {x}');return [],[]
 def reviewed_digest(rid, provision, binding, version):
  # Review conclusion is deliberately excluded: digest binds the material's fixed fields.
- fields = [version.get(rid, ()), provision.get(rid, {}).get('requirement',''),
-           provision.get(rid, {}).get('applicability',''), provision.get(rid, {}).get('conditions',''),
+ pr = provision.get(rid, {})
+ fields = [version.get(rid, ()), pr.get('requirement',''), pr.get('subject',''),
+           pr.get('period',''), pr.get('condition',''), pr.get('exceptions',''),
+           pr.get('unit',''), pr.get('automation',''),
            binding.get(rid, {}).get('module_path',''), binding.get(rid, {}).get('lean_declaration',''),
            binding.get(rid, {}).get('positive_test',''), binding.get(rid, {}).get('negative_test',''),
            binding.get(rid, {}).get('boundary_test','')]

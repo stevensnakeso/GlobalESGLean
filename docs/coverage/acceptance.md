@@ -47,3 +47,11 @@
 - A3: blocked items (MAS maintenance, EUR-Lex bot-block, identity mismatches) need manual retrieval.
 - Manual online job: run once and record link/report/exception list.
 - Provision coverage per document remains "未知" until full-text clause inventories are completed.
+
+
+## 第二批交付复核材料重新绑定（8a1c84c）
+
+- 正式 text/code 复核表各 19 条，共 38 条；第二批 code 复核表 10 条（P06 3 条及 P04-ENERGY-001…006）。三表均增加 `material_commit`、`material_sha256` 两列。材料版本暂绑定 `8a1c84c`（当前 HEAD，包含三个新模块）；推送后须核对并更新为远端实际提交。
+- 检查器摘要函数已修正为读取条款的 `subject`、`period`、`condition`、`exceptions`、`unit`、`automation` 等固定字段，并排除复核结论。三表各行的 `material_sha256` 已据该固定顺序计算并填充；本地检查器运行通过。
+- 仅 P04-ENERGY-001…006 因条款文字/绑定已变化而标为 pending，需按当前材料重新复核；其他 ID 保持原结论，不作全体失效处理。P04-ENERGY-005 如实注明内部身份/单位/证据控制；006 如实注明鉴证声明及机构名未建模，二者当前均未宣称通过独立代码复核。
+- `result_commit` 仍表示被复核源码版本，不改写为材料版本；材料版本单独记录于 `material_commit`。
