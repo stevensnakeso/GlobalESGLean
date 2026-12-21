@@ -31,21 +31,40 @@ def reviewed_digest(rid, provision, binding, version):
 def lean_declaration_exists(full_name):
  parts=full_name.split('.')
  if len(parts)<2:return False
- short=parts[-1]; namespace='.'.join(parts[:-1])
+ short=parts[-1]
+ # Constructor references like `...IndiaBRSRFlow.Issue.renewableExceedsTotal`
+ # name an inductive type in the middle; try the full prefix as namespace first,
+ # then the parent namespace (the type segment is not part of it).
+ namespaces=['.'.join(parts[:-1])]
+ if len(parts)>=3: namespaces.append('.'.join(parts[:-2]))
  for f in (R/'GlobalESGLean').rglob('*.lean'):
-  stack=[]
-  for line in f.read_text(encoding='utf-8',errors='ignore').splitlines():
-   m=re.match(r'^\s*namespace\s+([A-Za-z0-9_.]+)\s*$',line)
-   if m: stack.extend(m.group(1).split('.')); continue
-   m=re.match(r'^\s*end(?:\s+([A-Za-z0-9_.]+))?\s*$',line)
-   if m:
-    if m.group(1):
-     target=m.group(1).split('.')
-     if stack[-len(target):]==target: del stack[-len(target):]
-    elif stack: stack.pop()
-    continue
-   if re.match(r'^\s*(?:theorem|def|abbrev|structure|inductive|class|instance)\s+'+re.escape(short)+r'\b',line):
-    if '.'.join(stack)==namespace:return True
+  text=f.read_text(encoding='utf-8',errors='ignore')
+  for namespace in namespaces:
+   stack=[]; inductive=None
+   for line in text.splitlines():
+    m=re.match(r'^\s*namespace\s+([A-Za-z0-9_.]+)\s*$',line)
+    if m: stack.extend(m.group(1).split('.')); continue
+    m=re.match(r'^\s*end(?:\s+([A-Za-z0-9_.]+))?\s*$',line)
+    if m:
+     if m.group(1):
+      target=m.group(1).split('.')
+      if stack[-len(target):]==target: del stack[-len(target):]
+     elif stack: stack.pop()
+     inductive=None
+     continue
+    m=re.match(r'^\s*(?:theorem|def|abbrev|structure|inductive|class|instance)\s+([A-Za-z_][A-Za-z0-9_\']*)',line)
+    if m:
+     if m.group(1)==short and '.'.join(stack)==namespace:return True
+     inductive=m.group(1) if line.strip().startswith(('inductive','structure')) else None
+     continue
+    if inductive and '.'.join(stack)==namespace:
+     # constructor lines: | A | B | C  (possibly with : Type / = ... payloads)
+     if re.match(r'^\s*\|',line) or re.match(r'^\s*[A-Za-z_][A-Za-z0-9_\']*\s*(?::|=|$)',line):
+      for tok in re.findall(r"[A-Za-z_][A-Za-z0-9_']*",line):
+       if tok==short and tok not in ('inductive','structure'):
+        # token appears as a constructor candidate in this inductive block
+        if re.search(r'\|\s*'+re.escape(short)+r'\b|\b'+re.escape(short)+r'\s*(?::|=)',line):
+         return True
  return False
 
 def main():
@@ -187,9 +206,11 @@ def main():
     for module in (x.strip() for x in re.split(r'[;|]',r.get('module_path','')) if x.strip()):
      if not (R/module).is_file():e(p,n,f'模块路径不存在 {module}')
    decl=r.get('lean_declaration','').strip()
-   # P02 carries Lean declaration references; prose descriptions elsewhere are not declarations.
-   if p.name=='P02.csv' and decl and decl.lower() not in ('none','not applicable'):
+   # Pilot bindings carry Lean declaration references; prose descriptions are not declarations.
+   if p.name in ('P02.csv','P04.csv','P06.csv') and decl and decl.lower() not in ('none','not applicable'):
     for name in (x.strip() for x in re.split(r'[;|]',decl) if x.strip()):
+     if ' ' in name:
+      continue  # prose description, not a fully-qualified declaration
      if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_']*(?:\.[A-Za-z_][A-Za-z0-9_']*)+",name):
       e(p,n,f'lean_declaration 格式无效 {name}')
      elif not lean_declaration_exists(name):e(p,n,f'lean_declaration 未在 Lean 导入环境可解析 {name}')
@@ -266,6 +287,7 @@ def main():
    if rid not in states:e(B/'reviews'/f'{cat}.csv',1,f'缺失复核 ID {rid}（对照另一正式复核表的通过记录）')
    elif states[rid] not in ('pass','passed','approved'):e(B/'reviews'/f'{cat}.csv',1,f'单侧撤回复核 ID {rid}：另一正式复核表仍为通过')
  # Validate raw batch reviews with the same review rules, but keep their counts separate.
+ batch_states={}
  for name in ('text','code'):
   p=batch/'review'/f'{name}.csv'; h,rs=rows(p); seen={}
   required={'requirement_id','reviewer','reviewed_on','revision','result','evidence'}
@@ -275,6 +297,7 @@ def main():
    if not rid:e(p,n,'缺失 requirement_id')
    elif rid in seen:e(p,n,f'批次重复行 ID {rid}（首见第 {seen[rid]} 行）')
    else:seen[rid]=n
+   batch_states.setdefault(rid,{})[name]=state
    if state not in ('pass','passed','approved','pending','changes_requested','rejected'):e(p,n,f'非法复核状态 {state!r}（ID {rid}）')
    if state in ('pass','passed','approved'):
     for field in ('reviewer','reviewed_on','evidence','material_sha256','result_commit','material_commit'):
@@ -290,6 +313,11 @@ def main():
       q=subprocess.run(['git','cat-file','-e',ref+'^{commit}'],cwd=R,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
       if q.returncode:e(p,n,f'批次材料版本错误：不存在 {field} {ref}（ID {rid}）')
      elif ref:e(p,n,f'批次无效 {field} {ref}（ID {rid}）')
+ # Scenario 04: a batch text-side pass whose code-side row was deleted entirely
+ # must be listed (pending on the code side is allowed; a missing row is not).
+ for rid,states in sorted(batch_states.items()):
+  if states.get('text') in ('pass','passed','approved') and 'code' not in states:
+   e(batch/'review'/'code.csv',1,f'缺失批次复核 ID {rid}（批次原文侧为通过，代码侧行被删除）')
  # report-linked downgrade: each binding declared implemented must map back to requirement state if present.
  for p in sorted((B/'bindings').glob('*.csv')):
   _,rs=rows(p)

@@ -165,6 +165,19 @@ def stress_cases():
  ok &= run_stress_case('T06 Nobody full name','bindings/P02.csv',lambda r:r[0].update(lean_declaration='Nobody.validatePair'),'Lean 导入环境可解析 Nobody.validatePair')
  ok &= run_stress_case('T06 correct qualified name','bindings/P02.csv',lambda r:r[0].update(lean_declaration='GlobalESGLean.Service.SBTiCoverageInput.evaluateC6'),' ',False)
  ok &= run_stress_case('T09 FLAG later history only','batch-02/results/A1.csv',lambda r:next(x for x in r if 'FLAG' in x['document_id']).update(content_verified='yes'),'2022 FLAG 仅有后版沿革证据')
+ def batch_text_pass_p06(root):
+  # Make the batch text-side P06-PAT-001 a valid pass so deleting the
+  # code-side row is detectable (scenario 04).
+  rp=root/'docs/coverage/batch-02/review/text.csv'
+  with rp.open(encoding='utf-8-sig',newline='') as f: rd=csv.DictReader(f); h=rd.fieldnames; rs=list(rd)
+  for z in rs:
+   if z['requirement_id']=='P06-PAT-001':
+    z['result']='pass'
+    for fld in ('material_sha256','result_commit','material_commit'):
+     if not z.get(fld,'').strip(): z[fld]='0'*40 if fld!='material_sha256' else 'a'*64
+  with rp.open('w',encoding='utf-8',newline='') as f: w=csv.DictWriter(f,fieldnames=h); w.writeheader(); w.writerows(rs)
+ ok &= run_stress_case('scenario 04 deleted batch code pass','batch-02/review/code.csv',lambda r:r.remove(next(x for x in r if x['requirement_id']=='P06-PAT-001')),'缺失批次复核 ID P06-PAT-001',prepare=batch_text_pass_p06)
+ ok &= run_stress_case('scenario 10 relation evidence deleted','batch-02/relations.csv',lambda r:(r[0].update(evidence_url='',evidence_locator='',review_status='confirmed')),'关系确认缺少直接依据')
  ok &= run_stress_case('T09 missing relation basis','batch-02/results/A2.csv',lambda r:next(x for x in r if x.get('evidence_locator')).update(relationship_finding='confirmed',evidence_locator='candidate relation rows'),'关系确认缺少直接关系依据')
  ok &= run_stress_case('T08 one-side withdrawal','reviews/text.csv',lambda r:next(x for x in r if x['requirement_id']=='P01-C4-001').update(result='pending'),'单侧撤回复核 ID P01-C4-001',prepare=lambda root:promote_p01_pass(root))
  return ok
