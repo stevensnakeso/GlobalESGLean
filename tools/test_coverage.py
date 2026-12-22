@@ -178,6 +178,8 @@ def stress_cases():
   with rp.open('w',encoding='utf-8',newline='') as f: w=csv.DictWriter(f,fieldnames=h); w.writeheader(); w.writerows(rs)
  ok &= run_stress_case('scenario 04 deleted batch code pass','batch-02/review/code.csv',lambda r:r.remove(next(x for x in r if x['requirement_id']=='P06-PAT-001')),'缺失批次复核 ID P06-PAT-001',prepare=batch_text_pass_p06)
  ok &= run_stress_case('scenario 10 relation evidence deleted','batch-02/relations.csv',lambda r:(r[0].update(evidence_url='',evidence_locator='',review_status='confirmed')),'关系确认缺少直接依据')
+ ok &= run_stress_case('invalid calendar date 2026-02-31','batch-02/results/A1.csv',lambda r:r[0].update(checked_on='2026-02-31'),'不是有效日历日期')
+ ok &= run_stress_case('GRI candidate confirmed without A7 evidence','batch-02/relations.csv',lambda r:next(x for x in r if x.get('from_document_id')=='GRI-305-Emissions-2016-en').update(review_status='confirmed'),'关系确认缺少直接关系依据')
  ok &= run_stress_case('T09 missing relation basis','batch-02/results/A2.csv',lambda r:next(x for x in r if x.get('evidence_locator')).update(relationship_finding='confirmed',evidence_locator='candidate relation rows'),'关系确认缺少直接关系依据')
  ok &= run_stress_case('T08 one-side withdrawal','reviews/text.csv',lambda r:next(x for x in r if x['requirement_id']=='P01-C4-001').update(result='pending'),'单侧撤回复核 ID P01-C4-001',prepare=lambda root:promote_p01_pass(root))
  return ok
