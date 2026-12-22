@@ -53,6 +53,25 @@ example : evaluateC6 4000 (some false) (some 6700) = .sufficient 6700 := by deci
 example : evaluateC6 3999 (some false) (some 10001) = .outOfRange 10001 := by decide
 example : evaluateC6 10001 (some false) none = .outOfRange 10001 := by decide
 
+-- P02-C6-001 full intake: denominator from reported+excluded, coverage in bp,
+-- C4 trigger relationship, zero denominator, missing target method, double counting.
+example : c6Denominator (some 8000) (some 2000) = some 10000 := by decide
+example : c6Denominator (some 8000) none = none := by decide
+example : c6CoverageBp 6699 10000 = some 6699 := by decide
+example : c6CoverageBp 6700 10000 = some 6700 := by decide
+example : c6CoverageBp 2 3 = some 6666 := by decide
+example : c6CoverageBp 5 0 = none := by decide
+example : evaluateC6Full (some 8000) (some 2000) (some 6699) (some "absolute") 4000 (some false) = .belowThreshold 6699 := by decide
+example : evaluateC6Full (some 8000) (some 2000) (some 6700) (some "absolute") 4000 (some false) = .sufficient 6700 := by decide
+example : evaluateC6Full (some 8000) (some 2000) none (some "absolute") 4000 (some false) = .missingCoverage := by decide
+example : evaluateC6Full none none (some 6700) (some "absolute") 4000 (some false) = .missingCoverage := by decide
+example : evaluateC6Full (some 8000) (some 2000) (some 10001) (some "absolute") 4000 (some false) = .outOfRange 10001 := by decide
+example : evaluateC6Full (some 8000) (some 2000) (some 6700) none 4000 (some false) = .undetermined "target method missing" := by decide
+example : evaluateC6Full (some 8000) (some 2000) (some 6700) (some "absolute") 3999 none = .applicabilityPending := by decide
+example : evaluateC6Full (some 8000) (some 2000) (some 6700) (some "absolute") 3999 (some true) = .sufficient 6700 := by decide
+example : evaluateC6Full (some 8000) (some 2000) (some 6700) (some "absolute") 3999 (some false) = .notApplicable "below 40% scope-3 share and exception confirmed absent" := by decide
+example : evaluateC6Full (some 6000) (some 4000) (some 6700) (some "absolute") 4000 (some false) = .undetermined "covered volume exceeds reported volume; check double counting" := by decide
+
 -- The theorem's own hypotheses explicitly bound the triggered share.
 -- Existing pair-validation bound theorems remain available alongside the intake.
 #check GlobalESGLean.Validation.BoundTheorems.qualified_near_coverage_bounded
