@@ -72,6 +72,19 @@ example : evaluateC6Full (some 8000) (some 2000) (some 6700) (some "absolute") 3
 example : evaluateC6Full (some 8000) (some 2000) (some 6700) (some "absolute") 3999 (some false) = .notApplicable "below 40% scope-3 share and exception confirmed absent" := by decide
 example : evaluateC6Full (some 6000) (some 4000) (some 6700) (some "absolute") 4000 (some false) = .undetermined "covered volume exceeds reported volume; check double counting" := by decide
 
+-- A6-2 energy: disclosure selection states and positioned detailed evaluation.
+open GlobalESGLean.Service.IndiaEnergyDisclosure
+example : disclosureState ⟨⟨some 30, .MWh⟩, ⟨some 30, .MWh⟩, [], ⟨some 0, .MWh⟩, [], none⟩ = .notSelected := by decide
+example : missingSlots [⟨some 1, .MWh⟩] 3 = ["slot2", "slot3"] := by decide
+example : (evaluateDetailed ⟨⟨some 30, .MWh⟩, ⟨some 30, .MWh⟩, [⟨some 10, .MWh⟩, ⟨some 20, .MWh⟩, ⟨some 0, .MWh⟩], ⟨some 0, .MWh⟩, [⟨some 0, .MWh⟩, ⟨some 0, .MWh⟩, ⟨some 0, .MWh⟩], none⟩).length = 3 := by decide
+example : (evaluateDetailed ⟨⟨some 30, .MWh⟩, ⟨some 30, .MWh⟩, [⟨some 10, .MWh⟩, ⟨some 20, .MWh⟩, ⟨some 0, .MWh⟩], ⟨some 0, .MWh⟩, [⟨some 0, .MWh⟩, ⟨some 0, .MWh⟩, ⟨some 0, .MWh⟩], some ⟨⟨some 29, .MWh⟩, ⟨some 30, .MWh⟩, [⟨some 10, .MWh⟩, ⟨some 19, .MWh⟩, ⟨some 0, .MWh⟩], ⟨some 0, .MWh⟩, [⟨some 0, .MWh⟩, ⟨some 0, .MWh⟩, ⟨some 0, .MWh⟩], none⟩⟩)[3].year = "previous" := by decide
+
+-- A6-3 PAT: multi-facility records and per-facility answer requirements.
+open GlobalESGLean.Service.IndiaPATDisclosure
+example : ((evaluatePat002 [⟨"F1", some 2, .yes, some "ev", some "FY24"⟩, ⟨"F2", some 1, .yes, some "ev", some "FY24"⟩] [⟨"F1", "T1", "FY24", some .notAchieved⟩, ⟨"F2", "T2", "FY24", some .achieved⟩]).headD ⟨"", .unresolved, none⟩).finding = .reported := by decide
+example : ((evaluatePat002 [⟨"F1", some 2, .yes, some "ev", some "FY24"⟩] [⟨"F1", "T1", "FY24", some .notAchieved⟩, ⟨"F1", "T2", "FY24", some .achieved⟩]).headD ⟨"", .unresolved, none⟩).finding = .conflict := by decide
+example : ((evaluatePat001 [⟨"F1", some 2, .yes, none, some "FY24"⟩]).headD ⟨"", .unresolved, none⟩).reason = some "missing evidence reference" := by decide
+
 -- The theorem's own hypotheses explicitly bound the triggered share.
 -- Existing pair-validation bound theorems remain available alongside the intake.
 #check GlobalESGLean.Validation.BoundTheorems.qualified_near_coverage_bounded
