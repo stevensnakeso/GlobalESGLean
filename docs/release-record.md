@@ -169,3 +169,16 @@ settled (`1ed96cc`), so no further refresh is required.
   试点映射与验收记录的修订见后续提交。报告中的 31.8%/55.6% 等数值不作为资料完备或
   规则实现指标采用。
 - 未决：A2 的 19 条历史记录需原文/替代证据；A3 受阻项需人工检索；手动在线任务未执行。
+
+## 第六轮（恢复 CI，交付可复核的原文与 Lean 规则）
+
+- 起点：`fa44dc95158f3efb9734073e89bd262781957ff1`
+- 本轮提交：`5e6b1df`（报告修复）、`8c32b70`（A6-1 测试依赖）、`b7764f6`（A9 补充对照 + A7 IFRS）、
+  `22f00c4`（正式表补全）、`a664a87`（evaluateC6Full）、`32cf3d8`（A6-2/A6-3）、
+  `e5e754b`（批次复核转待审）、`1e1a1df`（A8 断言）、`ac960de`（A7 GHG/FCA）、`64909f3`（签收记录）
+- 已核实正文（A7 独立确认）：IFRS S1 2023、IFRS S2 2023、GHG 产品标准 2011、
+  FCA PS23/16、ESRS 原版 OJ 2023/2772（共 5 份，在线正文）
+- 新增公开入口：evaluateC6Full、disclosureState/evaluateDetailed/missingSlots、
+  evaluatePat001/evaluatePat002（PatFacility/PatTargetRecord）
+- 自动检查：14 场景中 01/13/14 关闭；附录 C 6 组导入 0 失败；附录 D SBTi/PAT 各 36/36、能源跨年通过
+- 待远端核验：推送后核对候选提交的 build 与 offline-source-validation；在线任务如未执行记"未执行"
